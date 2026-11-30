@@ -155,23 +155,19 @@ The hub is built so other tools can create and update tasks. Each task records:
 
 Tasks live in a person's list (`personal/<login>/items`) and belong to that person's main department; MGMT tasks live in `tasks`. People, roles and departments are in `meta/directory`.
 
-### DISPO DAILY (Grok + Slack)
+### DISPO DAILY (Grok)
 
-The hub runs the DISPO DAILY bot (`api/_lib/ddbot.js`; setup: [`docs/DISPO-DAILY-BOT.md`](docs/DISPO-DAILY-BOT.md)): a
-Google Apps Script (`docs/dispo-daily-transcripts.gs`) sends each DISPO meeting transcript from Google Docs
-(`action: "transcript"`); Grok (xAI, `api/_lib/grok.js`, `XAI_API_KEY`) lists the action items; the hub saves the meeting
-and posts it in Slack (the channel `SLACK_DISPO_CHANNEL`, and each person's items with Done buttons, `api/slack.js`,
-`SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`); every two hours from 8 AM to 8 PM Eastern (Vercel Cron, hourly 12:00 to
-01:00 UTC; `DISPO_DAILY_REMIND`) it reminds people in Slack: at 8 AM their whole open list, later only what's overdue or
-due before the next round. Slack and the hub change the same task.
-
-Another tool can use the same meetings through `POST /api/dispo-daily` (signed with
-`DISPO_DAILY_SECRET`): one MGMT task per meeting day, **DISPO DAILY - Mon 11/30/2026**, tagged *Added by DISPO DAILY*,
-owned by Carlos (`HUB_DISPO_DAILY_OWNER`), one subtask per action item owned by its person. Two ways: Grok marks items
-done, reopened, renamed, re-dated, reassigned or removed (`update`), and asks every two hours from 8 AM to 8 PM what
-changed in the hub (`changes`, with a cursor; Grok's own changes are never sent back). Rules in `api/_lib/dispodaily.js`
-(`tests/dispodaily.test.js`); each item's last known state in `hubsync/dispo-daily-<id>`, changes in `dispoDailyChanges/`
-(server only). Grok's setup guide: [`docs/DISPO-DAILY-API.md`](docs/DISPO-DAILY-API.md).
+A Grok bot runs the daily DISPO meeting's follow-up: it reads the transcript in Google Drive, assigns the action items,
+and reminds people in Slack every two hours from 8 AM to 8 PM. The hub keeps the tasks and keeps them in step both ways:
+one MGMT task per meeting day, **DISPO DAILY - Mon 11/30/2026**, tagged *Added by DISPO DAILY*, owned by Carlos
+(`HUB_DISPO_DAILY_OWNER`), one subtask per action item owned by its person. The bot's calls, at
+`/api/dispo-daily/<action>` (`api/dispo-daily.js`; vercel.json rewrites the addresses): `team` (who's who, to assign by
+email), `open` (what to remind people about, including ticks made in the hub), `meeting` (save a meeting's items),
+`update` (what people told the bot: done, reopened, cancelled, renamed, re-dated, reassigned; recorded "<name> (via
+Grok)"), `changes` (what changed in the hub since a cursor). Key: `DISPO_DAILY_SECRET`, sent as a Bearer token,
+`X-API-Key` or `?key=`. Rules in `api/_lib/dispodaily.js`, saving in `api/_lib/ddstore.js`
+(`tests/dispodaily.test.js`). The bot maker's guide: [`docs/DISPO-DAILY-GROK.md`](docs/DISPO-DAILY-GROK.md), with the
+OpenAPI description [`docs/dispo-daily-openapi.json`](docs/dispo-daily-openapi.json).
 
 ### Title Commitment & Lien Agent
 

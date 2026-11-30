@@ -1,5 +1,5 @@
-// DISPO DAILY in the database: saving a meeting, applying changes and listing what changed in the hub, shared by
-// Grok's API (api/dispo-daily.js), the Slack bot (api/slack.js) and the morning reminders. Rules: api/_lib/dispodaily.js.
+// DISPO DAILY in the database: saving a meeting, applying changes, listing what changed in the hub and what's open,
+// for the Grok bot's API (api/dispo-daily.js). Rules: api/_lib/dispodaily.js.
 // Each meeting is MGMT task tasks/dd-<date>; each item's last known state is hubsync/dispo-daily-<id> (what the outside
 // side last knew); changes for Grok are dispoDailyChanges/ (server only).
 const { db, personKey } = require('./hub');
@@ -75,7 +75,7 @@ async function changesSince(who, since) {
     cursor: snap.docs.length ? String(snap.docs[snap.docs.length - 1].data().at) : String(Math.max(since, 0)), more: snap.docs.length === 500 };
 }
 
-/** Every open DISPO DAILY item, grouped by its owner's email: { email: [{ id, title, due, date, task }] } (for reminders). */
+/** Every open DISPO DAILY item, grouped by its owner's email: { email: [{ id, title, due, date, task }] } (what Grok reminds about). */
 async function openByPerson(who) {
   const { emailOf } = lookups(who), out = {};
   const tasks = await db().collection('tasks').where('source', '==', DD.APP).get();

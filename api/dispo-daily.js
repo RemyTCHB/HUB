@@ -1,31 +1,78 @@
-// POST /api/dispo-daily: DISPO DAILY's API for an outside bot (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js;
-// the guide: docs/DISPO-DAILY-API.md). The hub's own Slack bot (api/slack.js) uses the same saving code without this.
-// Signed like the other connected apps (X-Hub-Timestamp, X-Hub-Signature) with DISPO_DAILY_SECRET.
-//   { action: "meeting", date, items }  creates or adds to that day's task, "DISPO DAILY - Mon 11/30/2026" (MGMT)
-//   { action: "update", items }         changes items already in the hub (done, reopened, removed, renamed, re-dated…)
-//   { action: "changes", since }        what changed in the hub since the cursor; the caller's own changes are never sent
-//   { action: "transcript", doc, date, title, url, text }  a DISPO meeting transcript from Google Docs (the Apps Script in
-//        docs/dispo-daily-transcripts.gs): answered at once (202); Grok then lists its action items, the hub saves the
-//        meeting and posts it in Slack (api/_lib/ddbot.js). Each doc is read once, unless again: true.
-// Logs counts only.
-const { waitUntil } = require('@vercel/functions');
-const { db, rawBody, team, send } = require('./_lib/hub');
+// /api/dispo-daily: the two-way task sync for the DISPO DAILY Grok bot (owner 2026-11-30). Grok runs the meeting
+// follow-up (reads the transcript in Google Drive, assigns the action items, reminds people in Slack); the hub keeps the
+// tasks: one MGMT task per meeting, "DISPO DAILY - Mon 11/30/2026", tagged "Added by DISPO DAILY", one subtask per
+// action item owned by its person (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
+// Grok's guide: docs/DISPO-DAILY-GROK.md; the calls as OpenAPI: docs/dispo-daily-openapi.json.
+//
+// Access, with DISPO_DAILY_SECRET (Vercel; Grok keeps the same value as its key), any one of:
+//   Authorization: Bearer <key>  ·  X-API-Key: <key>  ·  ?key=<key> (only for a tool that can't send headers)
+//   · or the signed headers the other connected apps use (X-Hub-Timestamp, X-Hub-Signature).
+// POST a JSON body, or GET with the same fields in the address (items as JSON text). Each action also has its own
+// address, /api/dispo-daily/<action> (vercel.json rewrites those here).
+//   team                          who's who: name, email, role, department (to assign items by email)
+//   open                          every open item: id, title, assignee, due, meeting (what to remind people about)
+//   meeting  { date, items }      create or add to that day's task
+//   update   { items } or id=…    change items: done, reopened, cancelled, renamed, re-dated, reassigned
+//   changes  { since }            what changed in the hub since the cursor; the bot's own changes are never sent back
+// Logs counts only, never the key.
+const crypto = require('crypto');
+const { rawBody, team, send } = require('./_lib/hub');
 const { verify } = require('./_lib/titleagent');
 const DD = require('./_lib/dispodaily');
 const store = require('./_lib/ddstore');
-const bot = require('./_lib/ddbot');
-const slack = require('./_lib/slack');
 
 const MAX = 200;
+const same = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
+
+function allowed(req, query, body, secret) {
+  if (req.headers['x-hub-signature']) return verify(secret, body, req.headers['x-hub-timestamp'], req.headers['x-hub-signature']);
+  const given = String(req.headers.authorization || '').replace(/^Bearer\s+/i, '').trim() || String(req.headers['x-api-key'] || '').trim() || String(query.get('key') || '').trim();
+  return !!given && same(given, secret);
+}
+
+// The request's fields: the JSON body (POST) or the address (GET). One item can also be given as id=…&status=… in the address.
+function fieldsOf(req, query, body) {
+  let p = {};
+  if (req.method === 'POST' && body.trim()) { p = JSON.parse(body); if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('bad'); }
+  for (const k of ['action', 'date', 'since']) if (p[k] === undefined && query.get(k) !== null) p[k] = query.get(k);
+  // /api/dispo-daily/<action> (vercel.json rewrites it here): the action from the address
+  const m = /^\/api\/dispo-daily\/(team|open|meeting|update|changes)\/?$/.exec(new URL(req.url || '/', 'https://hub.totalchb.com').pathname);
+  if (p.action === undefined && m) p.action = m[1];
+  if (p.items === undefined && query.get('items') !== null) p.items = JSON.parse(query.get('items'));
+  if (p.items === undefined && query.get('id') !== null) {
+    const it = { id: query.get('id') };
+    for (const k of ['title', 'assignee', 'due', 'status', 'note', 'by']) if (query.get(k) !== null) it[k] = query.get(k);
+    p.items = [it];
+  }
+  return p;
+}
 
 module.exports = async (req, res) => {
-  if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
-  const body = await rawBody(req), secret = process.env.DISPO_DAILY_SECRET;
+  if (req.method !== 'POST' && req.method !== 'GET') return send(res, 405, { error: 'GET or POST only' });
+  const secret = process.env.DISPO_DAILY_SECRET;
   if (!secret) return send(res, 503, { error: 'The hub is not set up for DISPO DAILY yet (DISPO_DAILY_SECRET).' });
-  if (!verify(secret, body, req.headers['x-hub-timestamp'], req.headers['x-hub-signature'])) return send(res, 401, { error: 'Bad signature.' });
-  let p; try { p = JSON.parse(body) || {}; } catch (e) { return send(res, 400, { error: 'Not JSON.' }); }
+  const query = new URL(req.url || '/', 'https://hub.totalchb.com').searchParams, body = req.method === 'POST' ? await rawBody(req) : '';
+  if (!allowed(req, query, body, secret)) return send(res, 401, { error: 'Missing or wrong key.' });
+  let p; try { p = fieldsOf(req, query, body); } catch (e) { return send(res, 400, { error: 'The request is not valid JSON (the body, or items in the address).' }); }
+  if (!['team', 'open', 'meeting', 'update', 'changes'].includes(p.action)) return send(res, 400, { error: 'action must be team, open, meeting, update or changes.' });
   try {
     const who = await team(), { nameOf } = store.lookups(who);
+
+    if (p.action === 'team') {
+      const people = [...new Set([...Object.keys(who.people), ...who.managers])].map(email => ({ email, name: who.nameOf(email),
+        role: who.managers.includes(email) ? 'Manager' : (who.people[email] || {}).role === 'lead' ? 'Team Leader' : 'Member', department: who.managers.includes(email) ? '' : (who.people[email] || {}).dept || '' }))
+        .filter(x => x.name && x.name !== x.email).sort((a, b) => a.name.localeCompare(b.name));
+      console.log(`dispo-daily team: ${people.length} people`);
+      return send(res, 200, { ok: true, people });
+    }
+
+    if (p.action === 'open') {
+      const byPerson = await store.openByPerson(who), now = Date.now();
+      const items = Object.entries(byPerson).flatMap(([email, list]) => list.map(it => ({ id: it.id, title: it.title, assignee: email, name: who.nameOf(email),
+        due: it.due ? new Date(it.due).toISOString() : null, overdue: !!(it.due && it.due <= now), meeting: it.task, date: it.date })));
+      console.log(`dispo-daily open: ${items.length} items`);
+      return send(res, 200, { ok: true, now: new Date(now).toISOString(), items });
+    }
 
     if (p.action === 'meeting') {
       if (!DD.isDate(p.date)) return send(res, 400, { error: 'date must be the meeting day as YYYY-MM-DD.' });
@@ -41,9 +88,9 @@ module.exports = async (req, res) => {
 
     if (p.action === 'update') {
       if (!Array.isArray(p.items) || !p.items.length || p.items.length > MAX) return send(res, 400, { error: `items: 1 to ${MAX} changes.` });
-      const bad = p.items.map(it => DD.badItem(it, false) || (it.by !== undefined && !/^[^@\s]+@[^@\s]+$/.test(String(it.by)) ? `${it.id}: by must be an email` : '')).find(Boolean);
+      const bad = p.items.map(it => DD.badItem(it, false) || (it.by !== undefined && it.by !== '' && !/^[^@\s]+@[^@\s]+$/.test(String(it.by)) ? `${it.id}: by must be an email` : '')).find(Boolean);
       if (bad) return send(res, 400, { error: bad });
-      // Each change is recorded as made by the person who told the bot (by), else by DISPO DAILY.
+      // Each change is recorded as made by the person who told Grok (by), else by DISPO DAILY.
       const r = await store.saveUpdates(who, p.items, it => (it.by ? `${nameOf(it.by) || String(it.by).toLowerCase()} (via Grok)` : DD.APP));
       console.log(`dispo-daily update: ${r.items.length} items, ${r.notFound.length} not found, ${r.unmatched.length} unmatched`);
       return send(res, 200, { ok: true, ...r });
@@ -57,25 +104,7 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, cursor: r.cursor, more: r.more, changes: r.changes });
     }
 
-    if (p.action === 'transcript') {
-      if (!DD.isDate(p.date)) return send(res, 400, { error: 'date must be the meeting day as YYYY-MM-DD.' });
-      if (typeof p.doc !== 'string' || !/^[\w-]{10,200}$/.test(p.doc)) return send(res, 400, { error: 'doc must be the Google Doc id.' });
-      if (typeof p.text !== 'string' || p.text.trim().length < 200) return send(res, 400, { error: 'text: the transcript (at least 200 characters).' });
-      if (p.text.length > 400000) return send(res, 400, { error: 'text is too long (400,000 characters at most).' });
-      const seen = db().doc('ddTranscripts/' + p.doc);
-      if (!p.again) { try { await seen.create({ date: p.date, at: Date.now() }); } catch (e) { return send(res, 200, { ok: true, skipped: 'already read' }); } }
-      else await seen.set({ date: p.date, at: Date.now() });
-      const title = String(p.title || '').slice(0, 200), url = /^https:\/\/docs\.google\.com\//.test(String(p.url || '')) ? String(p.url) : '';
-      waitUntil(bot.transcript(who, { date: p.date, text: p.text, title, url }).then(r => seen.set({ ...r, done: Date.now() }, { merge: true })).catch(async e => {
-        console.error('dispo-daily transcript failed', e.slack || e.code || '', e.message || '');
-        await seen.delete().catch(() => {});   // the script sends it again next time
-        if (process.env.SLACK_DISPO_CHANNEL && process.env.SLACK_BOT_TOKEN) await slack.api('chat.postMessage', { channel: process.env.SLACK_DISPO_CHANNEL,
-          text: `I couldn't turn the DISPO meeting of ${bot.longDate(p.date)} into tasks: ${e.message || 'unknown error'} I'll try again with the next check.` }).catch(() => {});
-      }));
-      return send(res, 202, { ok: true, accepted: true });
-    }
-
-    send(res, 400, { error: 'action must be meeting, update, changes or transcript.' });
+    send(res, 400, { error: 'action must be team, open, meeting, update or changes.' });
   } catch (e) {
     console.error('dispo-daily failed', p && p.action, e.code || '', e.message || '');
     send(res, 500, { error: 'The hub could not do that just now. Send it again.' });

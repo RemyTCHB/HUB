@@ -1,0 +1,173 @@
+# DISPO DAILY Bot: Build Guide for Grok
+
+Give this whole page to the Grok bot maker. It describes the bot to build, the connections it needs, and the five
+calls it makes to the Universal Team Hub. **Grok runs the bot; the hub keeps the tasks** and keeps them in step both ways.
+
+## 1. What the Bot Does
+
+The DISPO team meets every day. After each meeting, the bot turns the meeting into action items, puts them in the hub,
+and reminds each person in Slack until their items are done.
+
+1. **After the meeting**: read the meeting's transcript in Google Drive, list its action items, give each one to the
+   person it belongs to, and save them in the hub. The hub shows them as one task, **DISPO DAILY - Mon 11/30/2026**,
+   tagged *Added by DISPO DAILY*, with one subtask per action item owned by its person.
+2. **Tell the team in Slack**: post the meeting's action items in the DISPO channel, person by person, and send each
+   person their own items.
+3. **Remind, every 2 hours from 8 AM to 8 PM Eastern, every day** (8, 10, 12, 2, 4, 6, 8): ask the hub what's open and
+   remind people in Slack.
+   - **8 AM**: everyone with open items gets their full list.
+   - **The other rounds**: only people with something **overdue**, or **due before the next round**.
+4. **When someone tells the bot they did something** ("I sent the comps"): mark it done in the hub and confirm. The
+   same for "I didn't finish it after all" (reopen), a new due date, or handing it to someone else.
+5. **Ticks in the hub count too**: people can also tick their items in the hub. The bot doesn't need to track that,
+   because each reminder round asks the hub what's still open, so nobody is reminded about something they finished.
+
+## 2. Connections
+
+| Connection | What for |
+| --- | --- |
+| **Google Drive** | Read the DISPO meeting transcripts (Google Docs; Google Meet saves them in the organizer's **Meet Recordings** folder, named like "DISPO Daily (2026-11-30 09:00 GMT-5) - Transcript") |
+| **Slack** | Post in the DISPO channel; message people; read their replies to the bot |
+| **The Universal Team Hub** | The five calls below, with the DISPO DAILY key |
+
+**The key**: the hub's `DISPO_DAILY_SECRET` (it's already set in the hub's Vercel settings). Store the same value in
+the bot's **secrets / credentials** setting. **Never** put it in the bot's instructions, a Slack message or a chat. To
+replace it, change it in both places.
+
+## 3. The Hub's Calls
+
+Base address: `https://hub.totalchb.com/api/dispo-daily/`
+
+**Sending the key**, any one of these (the first is best):
+- a header `Authorization: Bearer <key>`
+- a header `X-API-Key: <key>`
+- `?key=<key>` at the end of the address, only if the bot can't send headers. Addresses can end up in logs, so use
+  this only when there's no other way.
+
+**OpenAPI description** (import it as the bot's tools/actions):
+`https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/dispo-daily-openapi.json`
+
+Every answer is JSON with `"ok": true`, or an `"error"` in plain words.
+
+### `team`: Who's Who
+
+`GET https://hub.totalchb.com/api/dispo-daily/team`
+
+```json
+{ "ok": true, "people": [ { "name": "Sara Albert", "email": "sara@totalchb.com", "role": "Member", "department": "DISPO" } ] }
+```
+
+Use it to match the names said in the meeting (usually first names) to emails. Ask it again before each meeting, since
+people join and leave.
+
+### `meeting`: Save the Meeting's Action Items
+
+`POST https://hub.totalchb.com/api/dispo-daily/meeting`
+
+```json
+{ "date": "2026-11-30",
+  "items": [
+    { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
+      "due": "2026-12-02T17:00:00-05:00", "note": "The buyer asked twice." },
+    { "id": "dd-20261130-02", "title": "Order the title search for 48 Elm Ave", "assignee": "monz@totalchb.com", "due": "2026-12-01" }
+  ] }
+```
+
+- `date`: the meeting day, `YYYY-MM-DD`.
+- `id`: **the bot chooses it and never changes it**, for example `dd-<date without dashes>-<number>`. Letters, digits and
+  `. _ : @ -`, up to 100 characters. It is how the bot and the hub find the same item later.
+- `title` (needed for a new item): a short instruction starting with a verb, with the property address or buyer when
+  one was named.
+- `assignee`: the owner's email from `team`. Leave it out when unsure: the item is added unassigned, and a manager can
+  assign it in the hub.
+- `due`: an ISO time, or just a day (`2026-12-01` means 5:00 PM Eastern that day). Leave it out when no deadline was said.
+- `note`: optional context.
+
+Sending the same day again adds new items and updates the ones it already has, without duplicates. The answer lists
+each item's state, and `unmatched` lists any email that isn't on the hub's team.
+
+### `open`: What to Remind People About
+
+`GET https://hub.totalchb.com/api/dispo-daily/open`
+
+```json
+{ "ok": true, "now": "2026-12-01T15:00:00.000Z",
+  "items": [ { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
+               "name": "Sara Albert", "due": "2026-12-02T22:00:00.000Z", "overdue": false,
+               "meeting": "DISPO DAILY - Mon 11/30/2026", "date": "2026-11-30" } ] }
+```
+
+Every item that is still open, from every meeting, with its owner. This is the hub's current state, including ticks
+made in the hub, so use it at **every reminder round** and when someone asks "what do I still have?".
+
+### `update`: Someone Told the Bot
+
+`POST https://hub.totalchb.com/api/dispo-daily/update`
+
+```json
+{ "items": [ { "id": "dd-20261130-01", "status": "done", "by": "sara@totalchb.com" } ] }
+```
+
+- `status`: `done`, `open` (reopen) or `cancelled` (no longer needed).
+- `title`, `due`, `assignee`, `note`: send any of them to change them.
+- `by`: the email of the person who told the bot. The hub records the change as theirs, "Sara Albert (via Grok)".
+- To find the right item when someone says "I sent the comps", look at their items from `open` and pick the match. If
+  more than one could match, ask them which.
+
+### `changes`: What Changed in the Hub (Optional)
+
+`GET https://hub.totalchb.com/api/dispo-daily/changes?since=<cursor>`
+
+What people changed in the hub since the bot last asked: ticked, reopened, renamed, re-dated, reassigned, removed, and
+items someone added to a DISPO DAILY task in the hub (`"new": true`, with an id starting `hub-`). Save the `cursor` from
+each answer and send it next time; leave `since` out the first time. The bot's own changes are never included. The bot
+doesn't need this when it uses `open` for reminders; it's there if the bot keeps its own list.
+
+### Without Headers or a JSON Body
+
+If the bot can only open web addresses, every call also works as a link, with its fields in the address and the key at
+the end:
+
+```
+https://hub.totalchb.com/api/dispo-daily/open?key=<key>
+https://hub.totalchb.com/api/dispo-daily/update?id=dd-20261130-01&status=done&by=sara@totalchb.com&key=<key>
+https://hub.totalchb.com/api/dispo-daily/meeting?date=2026-11-30&items=<the items list as JSON, URL-encoded>&key=<key>
+```
+
+## 4. How the Bot Should Write Action Items
+
+- An action item is a concrete task someone agreed to do or was asked to do. Leave out updates, opinions and small talk.
+- One item per task; a short instruction that starts with a verb (at most 120 characters), with the property address or
+  buyer when one was named, e.g. "Send comps to the buyer for 12 Oak St".
+- The owner is the person who took it on, matched to an email from `team`. Never guess an email.
+- A deadline that was said ("tomorrow", "by Friday", "end of day") becomes the due date, worked out from the meeting
+  date in Eastern time.
+- Never make up tasks, people or dates the transcript doesn't support.
+
+## 5. Slack Messages
+
+- **After the meeting, in the DISPO channel**: the meeting's name ("DISPO DAILY - Mon 11/30/2026"), then each person
+  (mentioned with @) and their items with due dates; then anything unassigned, flagged for a manager to assign in the hub.
+- **To each person**: "Your action items from DISPO DAILY - Mon 11/30/2026", their items with due dates, and how to tell
+  the bot when one is done (and that ticking it in the hub works too).
+- **Reminders**: overdue items first, marked overdue; then what's due today or soon. Short and friendly; one message per
+  person per round.
+- Use the hub's wording for times: Eastern time, 12-hour, e.g. "Due Wed 12/2, 5:00 PM".
+
+## 6. Errors
+
+| Answer | Meaning | What to do |
+| --- | --- | --- |
+| 400 | The `error` says what's wrong (a missing title, a bad date or email) | Fix that item and send again |
+| 401 | The key is missing or wrong | Check the bot's key matches the hub's `DISPO_DAILY_SECRET` |
+| 503 | The hub's key isn't set up | Tell Remy |
+| 500 | The hub couldn't save just then | Send the same call again a minute later; sending twice is safe |
+
+## 7. Try It First
+
+1. Call `team` and check the team comes back.
+2. Save a test meeting for today with one made-up item assigned to yourself, titled "Test item, please ignore".
+3. Check the hub's MGMT tab shows **DISPO DAILY - <today>** with that item.
+4. Tell the bot "done" for it, and check it's ticked in the hub. Untick it in the hub, then call `open` and check it's
+   back.
+5. Afterwards, a manager deletes the test task in the hub.

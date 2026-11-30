@@ -3,7 +3,7 @@
 // DISPO Team Leader; each action item is a subtask owned by the person it belongs to. Two ways: Grok marks items done,
 // reopened, renamed, re-dated, reassigned or removed (api/dispo-daily.js "meeting" / "update"), and Grok asks every two
 // hours what changed in the hub ("changes"), so it stops reminding people who ticked their item in the hub.
-// Pure functions (no Firebase) so they can be tested with made-up data. docs/DISPO-DAILY-API.md is Grok's side.
+// Pure functions (no Firebase) so they can be tested with made-up data. docs/DISPO-DAILY-GROK.md is Grok's side.
 const crypto = require('crypto');
 
 const APP = 'DISPO DAILY';

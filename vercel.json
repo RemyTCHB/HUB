@@ -7,70 +7,12 @@
     {
       "path": "/api/hub/digest",
       "schedule": "0 13 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 12 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 13 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 14 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 15 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 16 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 17 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 18 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 19 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 20 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 21 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 22 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 23 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 0 * * *"
-    },
-    {
-      "path": "/api/slack",
-      "schedule": "0 1 * * *"
     }
   ],
-  "functions": {
-    "api/dispo-daily.js": {
-      "maxDuration": 60
-    },
-    "api/slack.js": {
-      "maxDuration": 60
+  "rewrites": [
+    {
+      "source": "/api/dispo-daily/:action",
+      "destination": "/api/dispo-daily?action=:action"
     }
-  }
+  ]
 }

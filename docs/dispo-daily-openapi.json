@@ -1,0 +1,572 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Universal Team Hub: DISPO DAILY",
+    "version": "1.0.0",
+    "description": "The task store for the DISPO DAILY Grok bot. Each meeting day is one task in the hub's MGMT tab, 'DISPO DAILY - Mon 11/30/2026', tagged 'Added by DISPO DAILY'; each action item is a subtask owned by its person. Grok creates the items, marks what people tell it is done, asks what's open before reminding, and can ask what changed in the hub. Send the key as 'Authorization: Bearer <key>' (or X-API-Key, or ?key= only if headers aren't possible). Guide: https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/DISPO-DAILY-GROK.md"
+  },
+  "servers": [
+    {
+      "url": "https://hub.totalchb.com"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    },
+    {
+      "apiKeyHeader": []
+    },
+    {
+      "apiKeyQuery": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The DISPO DAILY key"
+      },
+      "apiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "apiKeyQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "key",
+        "description": "Only for a tool that can't send headers"
+      }
+    },
+    "schemas": {
+      "ItemIn": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:@-]{1,100}$",
+            "description": "Grok's own id for the item; never changes (e.g. dd-20261130-01). For items someone added in the hub, the hub- id from changes."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The action item. Required for a new item."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "The owner's @totalchb.com email (from team)."
+          },
+          "due": {
+            "type": "string",
+            "description": "ISO time (2026-12-02T17:00:00-05:00) or a day (2026-12-02 = 5:00 PM Eastern)."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ]
+          }
+        }
+      },
+      "ItemOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Email, or empty when unassigned"
+          },
+          "due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          }
+        }
+      }
+    }
+  },
+  "paths": {
+    "/api/dispo-daily/team": {
+      "get": {
+        "operationId": "getTeam",
+        "summary": "Who's who: names, emails, roles and departments, to assign each action item by email",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "people": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "Manager",
+                              "Team Leader",
+                              "Member"
+                            ]
+                          },
+                          "department": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/dispo-daily/open": {
+      "get": {
+        "operationId": "getOpenItems",
+        "summary": "Every open DISPO DAILY item with its owner and due date: what to remind people about",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "assignee": {
+                            "type": "string"
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "due": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "format": "date-time"
+                          },
+                          "overdue": {
+                            "type": "boolean"
+                          },
+                          "meeting": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/dispo-daily/meeting": {
+      "post": {
+        "operationId": "saveMeeting",
+        "summary": "After a meeting: create that day's DISPO DAILY task with its action items, or add to it / update it",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "items"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The meeting day, YYYY-MM-DD (Eastern)"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                      "$ref": "#/components/schemas/ItemIn"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "task": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    },
+                    "created": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ItemOut"
+                      }
+                    },
+                    "unmatched": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Emails not on the hub's team; those items were added unassigned"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/dispo-daily/update": {
+      "post": {
+        "operationId": "updateItems",
+        "summary": "Someone told Grok: mark items done, reopen, cancel, rename, re-date or reassign them",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ItemIn"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "description": "Email of the person who told Grok; the hub records the change as theirs, via Grok"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ItemOut"
+                      }
+                    },
+                    "notFound": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "unmatched": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/dispo-daily/changes": {
+      "get": {
+        "operationId": "getChanges",
+        "summary": "What changed in the hub since the last cursor (ticks, reopens, edits, removed and new items). Grok's own changes are never included.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The cursor from the last answer; leave out the first time (last 24 hours)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "cursor": {
+                      "type": "string"
+                    },
+                    "more": {
+                      "type": "boolean"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "task": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "assignee": {
+                            "type": "string"
+                          },
+                          "due": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "done",
+                              "cancelled"
+                            ]
+                          },
+                          "removed": {
+                            "type": "boolean"
+                          },
+                          "new": {
+                            "type": "boolean"
+                          },
+                          "changedAt": {
+                            "type": "string"
+                          },
+                          "changedBy": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    }
+  }
+}
