@@ -6,14 +6,15 @@ calls it makes to the Universal Team Hub. **Grok runs the bot; the hub keeps the
 ## 1. What the Bot Does
 
 The DISPO team meets every day. After each meeting, the bot turns the meeting into action items, puts them in the hub,
-and reminds each person in Slack until their items are done. **All Slack contact is by direct message with the bot's
-own Slack app**: it messages people one to one, and people message it back. It never posts in a channel.
+and reminds each person in Slack until their items are done. **Slack goes through the bot's own Slack app**: one
+summary per meeting in the **DISPO summary channel**; everything else by direct message, one to one, and people
+message the bot back there.
 
 1. **After the meeting**: read the meeting's transcript in Google Drive, list its action items, give each one to the
    person it belongs to, and save them in the hub. The hub shows them as one task, **DISPO DAILY - Mon 11/30/2026**,
    tagged *Added by DISPO DAILY*, with one subtask per action item owned by its person.
-2. **Tell each person in Slack, by direct message**: each person gets their own items. The meeting's owner (Carlos)
-   also gets the whole meeting's list, person by person, so he has the overview.
+2. **Tell the team in Slack**: post the meeting's summary in the DISPO summary channel (the whole list, person by
+   person), and send each person their own items by direct message.
 3. **Remind, every 2 hours from 8 AM to 8 PM Eastern, every day** (8, 10, 12, 2, 4, 6, 8): ask the hub what's open and
    remind each person by direct message.
    - **8 AM**: everyone with open items gets their full list.
@@ -28,7 +29,7 @@ own Slack app**: it messages people one to one, and people message it back. It n
 | Connection | What for |
 | --- | --- |
 | **Google Drive** | Read the DISPO meeting transcripts (Google Docs; Google Meet saves them in the organizer's **Meet Recordings** folder, named like "DISPO Daily (2026-11-30 09:00 GMT-5) - Transcript") |
-| **Slack** | The bot's own Slack app: send direct messages to people and read their direct messages back (no channel posts) |
+| **Slack** | The bot's own Slack app: post the meeting summary in the DISPO summary channel (the bot must be invited to it); send direct messages to people and read their direct messages back |
 | **The Universal Team Hub** | The five calls below, with the DISPO DAILY key |
 
 **The key**: the hub's `DISPO_DAILY_SECRET` (it's already set in the hub's Vercel settings). Store the same value in
@@ -81,7 +82,7 @@ since people join and leave. Use the same email to find the person in Slack.
 - `title` (needed for a new item): a short instruction starting with a verb, with the property address or buyer when
   one was named.
 - `assignee`: the owner's email from `team`. Everyone in the meeting is on the team, so leave it out only when the
-  meeting didn't say who would do it; the item is then added unassigned, and Carlos is asked to assign it.
+  meeting didn't say who would do it; the item is then added unassigned and flagged in the summary for Carlos to assign.
 - `due`: an ISO time, or just a day (`2026-12-01` means 5:00 PM Eastern that day). Leave it out when no deadline was said.
 - `note`: optional context.
 
@@ -147,15 +148,19 @@ https://hub.totalchb.com/api/dispo-daily/meeting?date=2026-11-30&items=<the item
   date in Eastern time.
 - Never make up tasks, people or dates the transcript doesn't support.
 
-## 5. Slack Messages (Direct Messages Only)
+## 5. Slack Messages
 
-Every message is a direct message from the bot's Slack app to one person. Find each person in Slack by their email from
-`team`. People reply to the bot in the same conversation.
+Find each person in Slack by their email from `team`. The summary channel's ID is in the bot's settings (given with
+this guide, not written here).
+
+- **The summary, after the meeting, in the DISPO summary channel**: the meeting's name ("DISPO DAILY - Mon 11/30/2026"),
+  then each person (mentioned with @) and their items with due dates; then anything the meeting didn't give to anyone,
+  flagged for Carlos to assign (by replying to the bot, which then sends `update` with the `assignee`, or in the hub).
+  One summary per meeting; if the meeting is saved again, post the new items in the same summary's thread.
 
 - **To each person, after the meeting**: "Your action items from DISPO DAILY - Mon 11/30/2026", their items with due
   dates, and how to tell the bot when one is done (just reply, e.g. "done with the comps"; ticking it in the hub works too).
-- **To Carlos, after the meeting**: the whole meeting's list, person by person, and any item the meeting didn't give to
-  anyone, asking him to assign it (by replying to the bot, which then sends `update` with the `assignee`, or in the hub).
+- **Everything else is a direct message** to one person, and people reply to the bot in that conversation.
 - **Reminders**: overdue items first, marked overdue; then what's due today or soon. Short and friendly; one direct
   message per person per round, and none to people with nothing to remind.
 - **Replies**: when someone says something is done, match it to their items from `open`, send `update`, and confirm in
