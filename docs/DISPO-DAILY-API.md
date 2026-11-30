@@ -1,4 +1,7 @@
-# DISPO DAILY: Connecting Grok to the Universal Team Hub
+# DISPO DAILY: The API for Another Tool
+
+**DISPO DAILY runs inside the hub** (Google Docs transcript → Grok → the hub → Slack): set it up with
+[`DISPO-DAILY-BOT.md`](DISPO-DAILY-BOT.md). This page is only for connecting a different tool to the same meetings.
 
 After each daily DISPO meeting, Grok sends the meeting's action items to the hub. The hub makes one task per meeting,
 **DISPO DAILY - Mon 11/30/2026**, in the MGMT tab, tagged **Added by DISPO DAILY**, owned by Carlos, with one subtask

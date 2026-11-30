@@ -155,9 +155,17 @@ The hub is built so other tools can create and update tasks. Each task records:
 
 Tasks live in a person's list (`personal/<login>/items`) and belong to that person's main department; MGMT tasks live in `tasks`. People, roles and departments are in `meta/directory`.
 
-### DISPO DAILY (Grok)
+### DISPO DAILY (Grok + Slack)
 
-The Grok bot in the daily DISPO meeting sends its action items to `POST /api/dispo-daily` (signed with
+The hub runs the DISPO DAILY bot (`api/_lib/ddbot.js`; setup: [`docs/DISPO-DAILY-BOT.md`](docs/DISPO-DAILY-BOT.md)): a
+Google Apps Script (`docs/dispo-daily-transcripts.gs`) sends each DISPO meeting transcript from Google Docs
+(`action: "transcript"`); Grok (xAI, `api/_lib/grok.js`, `XAI_API_KEY`) lists the action items; the hub saves the meeting
+and posts it in Slack (the channel `SLACK_DISPO_CHANNEL`, and each person's items with Done buttons, `api/slack.js`,
+`SLACK_BOT_TOKEN`, `SLACK_SIGNING_SECRET`); every two hours from 8 AM to 8 PM Eastern (Vercel Cron, hourly 12:00 to
+01:00 UTC; `DISPO_DAILY_REMIND`) it reminds people in Slack: at 8 AM their whole open list, later only what's overdue or
+due before the next round. Slack and the hub change the same task.
+
+Another tool can use the same meetings through `POST /api/dispo-daily` (signed with
 `DISPO_DAILY_SECRET`): one MGMT task per meeting day, **DISPO DAILY - Mon 11/30/2026**, tagged *Added by DISPO DAILY*,
 owned by Carlos (`HUB_DISPO_DAILY_OWNER`), one subtask per action item owned by its person. Two ways: Grok marks items
 done, reopened, renamed, re-dated, reassigned or removed (`update`), and asks every two hours from 8 AM to 8 PM what

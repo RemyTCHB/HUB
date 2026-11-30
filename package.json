@@ -2,8 +2,11 @@
   "name": "universal-team-hub",
   "private": true,
   "description": "The hub page is index.html (static). api/ holds the Vercel functions that connect other apps (the Title Commitment Agent).",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
+    "@vercel/functions": "3.11.3",
     "firebase-admin": "^12.7.0"
   }
 }
