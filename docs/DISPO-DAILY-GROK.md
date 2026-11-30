@@ -15,6 +15,8 @@ message the bot back there.
    tagged *Added by DISPO DAILY*, with one subtask per action item owned by its person.
 2. **Tell the team in Slack**: post the meeting's summary in the DISPO summary channel (the whole list, person by
    person), and send each person their own items by direct message.
+   Then add the meeting to the **DISPO notes** section in Aframe, on top of what's there: the meeting's name, each
+   person with their action items, and anything unassigned. **Add only; never edit or delete existing notes.**
 3. **Remind, every 2 hours from 8 AM to 8 PM Eastern, every day** (8, 10, 12, 2, 4, 6, 8): ask the hub what's open and
    remind each person by direct message.
    - **8 AM**: everyone with open items gets their full list.
@@ -30,6 +32,7 @@ message the bot back there.
 | --- | --- |
 | **Google Drive** | Read the DISPO meeting transcripts in the DISPO transcripts folder (its address is given with this guide; each meeting's transcript is a new document there; the bot's Google account needs access) |
 | **Slack** | The bot's own Slack app: post the meeting summary in the DISPO summary channel (the bot must be invited to it); send direct messages to people and read their direct messages back |
+| **Aframe** | Add each meeting's action items, grouped by person, to the **DISPO notes** section. Add only: never edit or delete what's there |
 | **The Universal Team Hub** | The five calls below, with the DISPO DAILY key |
 
 **The key**: the hub's `DISPO_DAILY_SECRET` (it's already set in the hub's Vercel settings). Store the same value in
