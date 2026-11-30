@@ -155,6 +155,16 @@ The hub is built so other tools can create and update tasks. Each task records:
 
 Tasks live in a person's list (`personal/<login>/items`) and belong to that person's main department; MGMT tasks live in `tasks`. People, roles and departments are in `meta/directory`.
 
+### DISPO DAILY (Grok)
+
+The Grok bot in the daily DISPO meeting sends its action items to `POST /api/dispo-daily` (signed with
+`DISPO_DAILY_SECRET`): one MGMT task per meeting day, **DISPO DAILY - Mon 11/30/2026**, tagged *Added by DISPO DAILY*,
+owned by Carlos (`HUB_DISPO_DAILY_OWNER`), one subtask per action item owned by its person. Two ways: Grok marks items
+done, reopened, renamed, re-dated, reassigned or removed (`update`), and asks every two hours from 8 AM to 8 PM what
+changed in the hub (`changes`, with a cursor; Grok's own changes are never sent back). Rules in `api/_lib/dispodaily.js`
+(`tests/dispodaily.test.js`); each item's last known state in `hubsync/dispo-daily-<id>`, changes in `dispoDailyChanges/`
+(server only). Grok's setup guide: [`docs/DISPO-DAILY-API.md`](docs/DISPO-DAILY-API.md).
+
 ### Title Commitment & Lien Agent
 
 Only **Closing Blockers** come over: one task per deal, **Title - &lt;address&gt;**, in Monz's list (TC), tagged *Added by Title Commitment & Lien Agent* (stored as `source: "Title Commitment Agent"`, its name before 2026-11, so existing tasks stay linked) with a link back to the deal. Each blocker is a subtask (the item; a note with the action needed and the source; its due date at 9:00 AM Eastern). Ticking or unticking a blocker in either app updates the other.
