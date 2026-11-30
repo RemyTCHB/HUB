@@ -10,7 +10,7 @@ and reminds each person in Slack until their items are done. **Slack goes throug
 summary per meeting in the **DISPO summary channel**; everything else by direct message, one to one, and people
 message the bot back there.
 
-1. **After the meeting**: read the meeting's transcript in Google Drive, list its action items, give each one to the
+1. **After the meeting**: read the meeting's new transcript in the DISPO transcripts folder, list its action items, give each one to the
    person it belongs to, and save them in the hub. The hub shows them as one task, **DISPO DAILY - Mon 11/30/2026**,
    tagged *Added by DISPO DAILY*, with one subtask per action item owned by its person.
 2. **Tell the team in Slack**: post the meeting's summary in the DISPO summary channel (the whole list, person by
@@ -28,7 +28,7 @@ message the bot back there.
 
 | Connection | What for |
 | --- | --- |
-| **Google Drive** | Read the DISPO meeting transcripts (Google Docs; Google Meet saves them in the organizer's **Meet Recordings** folder, named like "DISPO Daily (2026-11-30 09:00 GMT-5) - Transcript") |
+| **Google Drive** | Read the DISPO meeting transcripts in the DISPO transcripts folder (its address is given with this guide; each meeting's transcript is a new document there; the bot's Google account needs access) |
 | **Slack** | The bot's own Slack app: post the meeting summary in the DISPO summary channel (the bot must be invited to it); send direct messages to people and read their direct messages back |
 | **The Universal Team Hub** | The five calls below, with the DISPO DAILY key |
 
