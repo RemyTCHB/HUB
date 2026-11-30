@@ -158,7 +158,7 @@ Tasks live in a person's list (`personal/<login>/items`) and belong to that pers
 ### DISPO DAILY (Grok)
 
 A Grok bot runs the daily DISPO meeting's follow-up: it reads the transcript in Google Drive, assigns the action items,
-and reminds people in Slack every two hours from 8 AM to 8 PM. The hub keeps the tasks and keeps them in step both ways:
+and reminds people by Slack direct message (the bot's own app) every two hours from 8 AM to 8 PM. The hub keeps the tasks and keeps them in step both ways:
 one MGMT task per meeting day, **DISPO DAILY - Mon 11/30/2026**, tagged *Added by DISPO DAILY*, owned by Carlos
 (`HUB_DISPO_DAILY_OWNER`), one subtask per action item owned by its person. The bot's calls, at
 `/api/dispo-daily/<action>` (`api/dispo-daily.js`; vercel.json rewrites the addresses): `team` (who's who, to assign by
