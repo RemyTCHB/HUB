@@ -1,7 +1,7 @@
 // /api/dispo-daily: the two-way task sync for the DISPO DAILY Grok bot (owner 2026-11-30). Grok runs the meeting
 // follow-up (reads the transcript in Google Drive, assigns the action items, reminds people in Slack); the hub keeps the
-// tasks: one MGMT task per meeting, "DISPO DAILY - Mon 11/30/2026", tagged "Added by DISPO DAILY", one subtask per
-// action item owned by its person (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
+// tasks: one task per meeting in DISPO (the DISPO owner's list, owner 2026-12-03), "DISPO DAILY - Mon 11/30/2026", tagged
+// "Added by DISPO DAILY", one subtask per action item owned by its person (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
 // Grok's guide: docs/DISPO-DAILY-GROK.md; the calls as OpenAPI: docs/dispo-daily-openapi.json.
 //
 // Access, with DISPO_DAILY_SECRET (Vercel; Grok keeps the same value as its key), any one of:
@@ -57,6 +57,7 @@ module.exports = async (req, res) => {
   if (!['team', 'open', 'meeting', 'update', 'changes'].includes(p.action)) return send(res, 400, { error: 'action must be team, open, meeting, update or changes.' });
   try {
     const who = await team(), { nameOf } = store.lookups(who);
+    await store.moveFromMgmt(who);   // meetings first saved in MGMT move to DISPO
 
     if (p.action === 'team') {
       const people = [...new Set([...Object.keys(who.people), ...who.managers])].map(email => ({ email, name: who.nameOf(email),

@@ -1,5 +1,5 @@
 // DISPO DAILY (owner 2026-11-30): the Grok bot that sits in the daily DISPO meeting sends its action items here.
-// Each meeting day is one MGMT task, "DISPO DAILY - Mon 11/30/2026", tagged "Added by DISPO DAILY", owned by the
+// Each meeting day is one task in DISPO (the DISPO owner's list), "DISPO DAILY - Mon 11/30/2026", tagged "Added by DISPO DAILY", owned by the
 // DISPO Team Leader; each action item is a subtask owned by the person it belongs to. Two ways: Grok marks items done,
 // reopened, renamed, re-dated, reassigned or removed (api/dispo-daily.js "meeting" / "update"), and Grok asks every two
 // hours what changed in the hub ("changes"), so it stops reminding people who ticked their item in the hub.

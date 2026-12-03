@@ -3,7 +3,7 @@
   "info": {
     "title": "Universal Team Hub: DISPO DAILY",
     "version": "1.0.0",
-    "description": "The task store for the DISPO DAILY Grok bot. Each meeting day is one task in the hub's MGMT tab, 'DISPO DAILY - Mon 11/30/2026', tagged 'Added by DISPO DAILY'; each action item is a subtask owned by its person. Grok creates the items, marks what people tell it is done, asks what's open before reminding, and can ask what changed in the hub. Send the key as 'Authorization: Bearer <key>' (or X-API-Key, or ?key= only if headers aren't possible). Guide: https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/DISPO-DAILY-GROK.md"
+    "description": "The task store for the DISPO DAILY Grok bot. Each meeting day is one task in the hub's DISPO department (the DISPO Team Leader's list), 'DISPO DAILY - Mon 11/30/2026', tagged 'Added by DISPO DAILY'; each action item is a subtask owned by its person. Grok creates the items, marks what people tell it is done, asks what's open before reminding, and can ask what changed in the hub. Send the key as 'Authorization: Bearer <key>' (or X-API-Key, or ?key= only if headers aren't possible). Guide: https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/DISPO-DAILY-GROK.md"
   },
   "servers": [
     {

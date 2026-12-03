@@ -183,7 +183,8 @@ this guide, not written here).
 
 1. Call `team` and check the team comes back.
 2. Save a test meeting for today with one made-up item assigned to yourself, titled "Test item, please ignore".
-3. Check the hub's MGMT tab shows **DISPO DAILY - <today>** with that item.
+3. Check the hub shows **DISPO DAILY - <today>** under DISPO (the Team tab's DISPO department, in Carlos's list) with
+   that item.
 4. Tell the bot "done" for it, and check it's ticked in the hub. Untick it in the hub, then call `open` and check it's
    back.
 5. Afterwards, a manager deletes the test task in the hub.
