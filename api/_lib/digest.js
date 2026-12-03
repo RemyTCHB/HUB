@@ -37,7 +37,7 @@ const statusOf = t => { const s = t.subs || [];
 
 /** Where a task comes from, seen by this person (the app's card tags). */
 function tagOf(t, key, nameOf) {
-  if (t.source) return ['agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)];
+  if (t.source) return [{ [AGENT_TITLE]: 'title', 'DISPO OPS': 'dispo', 'DISPO DAILY': 'dispodaily' }[t.source] || 'agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)];
   if (t.upload) return ['upload', 'CSV Upload ' + (t.upload.template || '')];
   if ((t.deployed || []).length) return ['deploy', 'Task Deployment ' + t.deployed.join(' + ')];
   if (!t.list) return ['mgmt', 'Added by MGMT'];
@@ -95,7 +95,8 @@ const INK = '#211E33', BODY = '#47445A', MUTED = '#767388', LINE = '#EEEDF2', PA
 const RED_BG = '#FBF0F2', GREEN_BG = '#EAF7EF', ORANGE_BG = '#FFF1E0', INDIGO_BG = '#F5F4FA';
 const HEAD = "font-family:'Baloo 2','Nunito Sans',Arial,sans-serif;font-weight:700", TEXT = "font-family:'Nunito Sans',Arial,sans-serif";
 const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap';
-const TAG = { agent: ['#8A6100', '#FDF1D6'], upload: [ORANGE, ORANGE_BG], deploy: ['#2D669F', '#E6F0FA'], mgmt: [RED, RED_BG], shared: ['#2E7D4F', '#E3F4EA'], person: [INDIGO, INDIGO_BG] };
+// The hub's card tags (owner 2026-12-03): apps gold, the DISPO apps teal (DISPO DAILY outlined), CSV uploads slate.
+const TAG = { agent: ['#8A6100', '#FDF1D6'], title: ['#8A6100', '#FDF1D6'], dispo: ['#0F6E64', '#D7F3EE'], dispodaily: ['#0F6E64', '#FFFFFF'], upload: ['#3F4B5E', '#E6EBF2'], deploy: ['#2D669F', '#E6F0FA'], mgmt: [RED, RED_BG], shared: ['#2E7D4F', '#E3F4EA'], person: [INDIGO, INDIGO_BG] };
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const chip = (text, fg, bg, size = 11) => `<span style="${HEAD};display:inline-block;font-size:${size}px;letter-spacing:.04em;color:${fg};background:${bg};border-radius:999px;padding:3px 10px;white-space:nowrap">${esc(text)}</span>`;
 const table = (rows, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;${style}">${rows}</table>`;
@@ -134,7 +135,7 @@ function digestEmail(d, { first, now, site = SITE, company = 'tchb' }) {
       + `<td valign="top" align="right" style="white-space:nowrap">${dueChip(o.due, now, w)}</td></tr>`);
     const prog = o.total ? table(`<tr><td width="150" valign="middle" style="padding:8px 10px 6px 0">${bar(Math.round(100 * o.done / o.total), RED)}</td>`
       + `<td valign="middle" style="${TEXT};font-size:12px;font-weight:700;color:${MUTED};padding:6px 0 4px;white-space:nowrap">${o.done} of ${o.total} Subtasks Done</td></tr>`, 'width:auto') : '';
-    const tags = `<div style="padding:${o.total ? 0 : 8}px 0 ${o.items.length ? 8 : 0}px">${chip(o.tag[1].toUpperCase(), tf, tb, 10)} ${st}${kpi(o)}</div>`;
+    const tags = `<div style="padding:${o.total ? 0 : 8}px 0 ${o.items.length ? 8 : 0}px">${o.tag[0] === 'dispodaily' ? chip(o.tag[1].toUpperCase(), tf, tb, 10).replace('border-radius:999px', `border-radius:999px;border:1.5px solid ${tf}`) : chip(o.tag[1].toUpperCase(), tf, tb, 10)} ${st}${kpi(o)}</div>`;
     const lines = o.items.map(i => `<tr><td width="18" valign="top" style="padding:8px 0 0"><span style="display:inline-block;width:10px;height:10px;border:2px solid ${i.due && i.due <= now ? RED : '#B9B6C6'};border-radius:3px"></span></td>`
       + `<td valign="top" style="${TEXT};font-size:14px;line-height:1.4;color:${INK};padding:4px 8px 4px 0">${esc(i.title)}</td>`
       + `<td valign="top" align="right" style="padding:3px 0;white-space:nowrap">${dueChip(i.due, now, w)}</td></tr>`).join('');
