@@ -88,7 +88,9 @@ page fills from `POST /api/hub/passwords` (with the person's sign-in): managers 
 anyone's own, Team Leaders the departments they lead with Team view on, members none (`passwordsFor` in
 `api/_lib/deletes.js`, tested). The build refuses to write a password into the Help files. Screenshots use made-up tasks.
 
-Help also offers each guide as a PDF (Open / Download): `help/pdf/` holds the three guides without passwords. A Team
+Help also offers each guide as a PDF (Open / Download): `help/pdf/` holds the three guides without passwords, built
+from `help/guides.json` with `node tools/help-pdf.mjs` (cover, contents with page numbers, the guide; rebuild after any
+change to `guides.json`). A Team
 Leader's or manager's own copy gets a last page, *Your Delete Passwords*, built in the browser from the same
 `/api/hub/passwords` answer (pdf-lib and fontkit in `help/vendor/`, brand fonts cut to Latin in `help/fonts/`). Team
 Leaders can also open the User Guide, and managers all three, without passwords, to send to someone new.
