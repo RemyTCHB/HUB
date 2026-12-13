@@ -30,7 +30,7 @@ function phaseTitle(p) {
 /** DISPO OPS stores owners by first name ("Carlos", "Sarah", "Remy"); the hub knows people by email. */
 function nameFor(first, people, fallback) {
   let n = String(first || '').trim().toLowerCase(); if (!n || n === 'unassigned') return fallback;
-  if (n === 'sarah') n = 'sara'; if (n === 'remy') n = 'systems';
+  if (n === 'sarah') n = 'sara'; if (n === 'remy') n = 'systems'; if (n === 'will') n = 'nate';   // Will Robinson is now Nate Baker (nate@)
   const key = Object.keys(people || {}).find(k => /@totalchb\.com$/.test(k) && k.split('@')[0] === n);
   return key ? ((people[key].name || '').trim() || key) : fallback;
 }
