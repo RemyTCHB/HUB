@@ -1794,6 +1794,21 @@ h1, h2, h3, h4 {
     </div>
   </sc-if>
 
+  <sc-if value="{{ rnOpen }}" hint-placeholder-val="{{ false }}">
+    <div sc-camel-on-click="{{ rnCancel }}" style="position: fixed; inset: 0; z-index: 84; background: rgba(10, 12, 24, 0.4);"></div>
+    <div role="dialog" aria-label="Change Name / Email" sc-camel-on-key-down="{{ rnKey }}" style="position: fixed; z-index: 85; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 440px; box-sizing: border-box; padding: 20px; border-radius: var(--radius-lg); background-color: var(--surface-card); border: 1px solid var(--border-default); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 21px; color: var(--tchb-indigo-700);">Change Name / Email</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-body);">{{ rnText }}</p>
+      <label style="display: flex; flex-direction: column; gap: 5px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--tchb-indigo-700);">Full name<input value="{{ rnName }}" sc-camel-on-change="{{ rnOnName }}" style="border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 11px; font-family: var(--font-body); font-size: 14px; color: var(--text-body); outline: none; background: var(--surface-card); box-sizing: border-box; width: 100%; {{ mo.input16 }}" style-focus="border-color: var(--tchb-indigo-500); box-shadow: var(--focus-ring);"></label>
+      <label style="display: flex; flex-direction: column; gap: 5px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--tchb-indigo-700);">Sign-in email<input type="email" value="{{ rnEmail }}" sc-camel-on-change="{{ rnOnEmail }}" style="border: 1px solid var(--border-strong); border-radius: 8px; padding: 9px 11px; font-family: var(--font-body); font-size: 14px; color: var(--text-body); outline: none; background: var(--surface-card); box-sizing: border-box; width: 100%; {{ mo.input16 }}" style-focus="border-color: var(--tchb-indigo-500); box-shadow: var(--focus-ring);"></label>
+      <sc-if value="{{ rnHasErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: var(--status-error);">{{ rnErr }}</p></sc-if>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button sc-camel-on-click="{{ rnCancel }}" style="border: 1px solid var(--border-strong); cursor: pointer; border-radius: 8px; padding: 10px 16px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); background: var(--surface-card);" style-hover="background: var(--tchb-indigo-050);">Cancel</button>
+        <button sc-camel-on-click="{{ rnSave }}" style="border: none; cursor: pointer; border-radius: 8px; padding: 10px 18px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: #fff; background: var(--action-secondary, var(--tchb-indigo-700)); {{ rnBusy }}" style-hover="filter: brightness(0.94);" style-focus="box-shadow: var(--focus-ring);">{{ rnOk }}</button>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ delOpen }}" hint-placeholder-val="{{ false }}">
     <div sc-camel-on-click="{{ delCancel }}" style="position: fixed; inset: 0; z-index: 70; background: rgba(10, 12, 24, 0.4);"></div>
     <div role="dialog" aria-label="{{ delHead }}" style="position: fixed; z-index: 71; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 400px; box-sizing: border-box; padding: 20px; border-radius: var(--radius-lg); background-color: var(--surface-card); border: 1px solid var(--border-default); box-shadow: var(--shadow-raised); display: flex; flex-direction: column; gap: 12px;">
@@ -1844,6 +1859,9 @@ h1, h2, h3, h4 {
                   <span style="font-size: 12px; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ pr.email }}</span>
                   <sc-if value="{{ pr.canLoginAs }}" hint-placeholder-val="{{ false }}">
                     <button sc-camel-on-click="{{ pr.onLoginAs }}" title="Sign in as this person to see and work in the hub from their view" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: #b45309; background: #fff1e0; border: 1px solid rgba(180, 83, 9, 0.35); {{ pr.loginBusy }}" style-hover="filter: brightness(0.96);"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"></path></svg>{{ pr.loginLabel }}</button>
+                  </sc-if>
+                  <sc-if value="{{ pr.canRename }}" hint-placeholder-val="{{ false }}">
+                    <button sc-camel-on-click="{{ pr.onRename }}" title="Change this person's name or sign-in email everywhere in the hub" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tchb-indigo-700); background: var(--tchb-indigo-050); border: 1px solid var(--border-strong);" style-hover="filter: brightness(0.96);"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Change Name / Email</button>
                   </sc-if>
                 </div>
               </div>
@@ -1980,7 +1998,7 @@ const SEED = [
   ['Anas Abid', 'crm@kpidriver.com', 'member', 'OPS'], ['Jan Arpilleda', 'info@totalchb.com', 'member', 'OPS'],
   ['Tracksion', 'crm@totalchb.com', 'member', 'OPS'], ['Luke Pollack', 'luke@totalchb.com', 'lead', 'ACQ'],
   ['Jessie Uvino', 'jessie@totalchb.com', 'member', 'ACQ'], ['Bryan Lopez', 'bryan@totalchb.com', 'member', 'ACQ'],
-  ['Will Robbinson', 'will@totalchb.com', 'member', 'TC'], ['Chris Williams', 'chris@totalchb.com', 'member', 'TC'],
+  ['Nate Baker', 'nate@totalchb.com', 'member', 'TC'], ['Chris Williams', 'chris@totalchb.com', 'member', 'TC'],
   ['Carlos Caballero', 'carlos@totalchb.com', 'lead', 'DISPO', ['TC', 'DISPO']], ['Moe Al Amir', 'moe@totalchb.com', 'member', 'DISPO'],
   ['Sara Albert', 'sara@totalchb.com', 'member', 'DISPO'], ['Yanna Howard', 'yanna@totalchb.com', 'member', 'DISPO']];
 const DEFAULT_DIRECTORY = Object.fromEntries(SEED.map(([name, email, role, dept = '', sees], i) =>
@@ -2906,6 +2924,16 @@ class Component extends DCLogic {
       .then(url => { this.editPerson(k, r => ({ ...r, photo: url })); this.say('Photo added. Save Changes to keep it.'); })
       .catch(e => { console.warn(e); this.say('Could not upload the photo: ' + e.message); });
   }
+  renamePerson = () => {
+    const rn = this.state.rn, u = this.auth && this.auth.currentUser;
+    if (!rn || rn.busy || !u) return;
+    const name = rn.name.trim().replace(/\s+/g, ' '), to = rn.email.trim().toLowerCase();
+    this.setState({ rn: { ...rn, busy: true, err: '' } });
+    u.getIdToken().then(token => fetch('/api/hub/rename-person', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ from: rn.k, to, name }) }))
+      .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'Could not make the change. Try again.'); return b; }))
+      .then(b => { this.setState({ rn: null, pd: null }); this.say(`${b.name} (${b.email}) is set everywhere: ${b.renamed} task${b.renamed === 1 ? '' : 's'} updated${b.moved ? ', ' + b.moved + ' moved to their new list' : ''}`); })
+      .catch(e => this.setState(st => ({ rn: st.rn && { ...st.rn, busy: false, err: e.message || 'Could not make the change. Try again.' } })));
+  };
   removePerson(k) {
     if (ROOT_MANAGERS.includes(k)) return;
     if (this.state.pd.dir[k].role === 'manager' && this._key !== ADMIN) return this.say('Only Remy can remove a manager');
@@ -3078,7 +3106,8 @@ class Component extends DCLogic {
     const deptOpts = [{ v: '', label: 'No Dept' }, ...DEPTS.map(x => ({ v: x, label: x }))];
     const row = k => {
       const r = d[k], mgr = isM(k), root = ROOT_MANAGERS.includes(k), cos = mgr ? ['tchb', 'kpi'] : pd.cos[k] || ['tchb'];
-      return { canLoginAs: admin && !this._imp && k !== ADMIN, onLoginAs: () => this.loginAs(k), loginLabel: this.state.loginAsBusy === k ? 'Signing In…' : 'Login As User', loginBusy: this.state.loginAsBusy ? 'opacity: 0.6; pointer-events: none;' : '',
+      return { canRename: admin && !this._imp && !ROOT_MANAGERS.includes(k), onRename: () => this.setState({ rn: { k, name: r.name || '', email: k, busy: false, err: '' } }),
+        canLoginAs: admin && !this._imp && k !== ADMIN, onLoginAs: () => this.loginAs(k), loginLabel: this.state.loginAsBusy === k ? 'Signing In…' : 'Login As User', loginBusy: this.state.loginAsBusy ? 'opacity: 0.6; pointer-events: none;' : '',
         key: k, name: r.name || '', email: k, initials: initials(r.name || k) || '?', photo: r.photo || '', hasPhoto: !!r.photo,
         canPhoto: admin, photoCursor: admin ? 'cursor: pointer;' : '', photoTitle: admin ? 'Upload a profile photo' : '',
         onPhoto: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.setPhoto(k, f); },
@@ -3669,6 +3698,15 @@ class Component extends DCLogic {
       emptyTitle: tasks.length ? (filter === 'pending' && !q && !ownerFilter ? 'All caught up' : 'Nothing here') : { personal: 'No personal tasks yet', team: 'No team tasks yet', mgmt: 'No MGMT tasks yet', offline: 'No offline tasks' }[scope] || 'No tasks yet',
       emptyBody: tasks.length ? (q ? 'No tasks or subtasks match “' + this.state.search.trim() + '”.' : filter === 'pending' && !ownerFilter ? 'Every task here is done. They are under Done.' : 'No tasks match these filters.') : scope === 'team' ? 'Personal tasks in this department show up here as people add them.' : 'Add your first task above to get started.',
       hasUndo: !!undo, undoLabel: undo ? undo.t.title : '',
+      ...(() => { const rn = this.state.rn;   // Change Name / Email (Remy): api/_lib/hubops/rename-person.js
+        if (!rn) return { rnOpen: false };
+        const was = (this.state.dir[rn.k] || {}).name || rn.k, cancel = () => { if (!rn.busy) this.setState({ rn: null }); };
+        return { rnOpen: true, rnName: rn.name, rnEmail: rn.email, rnErr: rn.err, rnHasErr: !!rn.err, rnBusy: rn.busy ? 'opacity: 0.6; pointer-events: none;' : '',
+          rnOk: rn.busy ? 'Changing…' : 'Change Everywhere', rnCancel: cancel, rnSave: this.renamePerson,
+          rnText: `Changes ${was} (${rn.k}) everywhere in the hub: Team Members, their own list, their templates and settings, and their name on every task and subtask they own. Notes and activity keep the old name. Unsaved changes in Team Members are dropped.`,
+          rnOnName: e => { const v = e.target.value; this.setState(st => ({ rn: st.rn && { ...st.rn, name: v, err: '' } })); },
+          rnOnEmail: e => { const v = e.target.value; this.setState(st => ({ rn: st.rn && { ...st.rn, email: v, err: '' } })); },
+          rnKey: e => { if (e.key === 'Escape') cancel(); if (e.key === 'Enter') this.renamePerson(); } }; })(),
       ...(() => { const a = this.state.ask;
         if (!a) return { askOpen: false };
         const T = { danger: ['var(--tchb-red-050)', 'var(--tchb-red-500)', 'var(--action-primary)', 'M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2m3 0v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6'],

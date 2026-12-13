@@ -103,6 +103,17 @@ An orange bar shows whose view it is, with Back To Remy, which switches straight
 don't show as online, and each use is kept in `audit/` (server only). The service account in
 `HUB_FIREBASE_SERVICE_ACCOUNT` (hub-integrations) needs the Firebase Authentication Viewer role for this (it only looks people up; the sign-in is made with its own key).
 
+
+### Change Name / Email (Remy)
+
+Team Members → **Change Name / Email** on a person (Remy only, not the two root managers) changes their name and / or
+sign-in email everywhere in one go (`POST /api/hub/rename-person`, `api/_lib/hubops/rename-person.js`, rules in
+`api/_lib/people.js`, `tests/people.test.js`): their Team Members entry (role, departments, photo, order), manager and
+company access, their own list (moved to the new email), their task templates, Daily Digest setting and sign-in name,
+and their name as owner on every task and subtask and in every task's members. Notes and activity keep the old name.
+The tasks move first and Team Members last, so a run that stops part way can simply be run again. The other apps
+follow the hub's Team Members on their own; names already stored inside those apps (a deal's TC, a DISPO OPS assignee)
+are changed there.
 ## Task Templates, Upload Tasks And GHL
 
 - Saved lists live in `templates/<login>` (each person's own; managers can see them). Monz starts with TC Deal Tasks,
