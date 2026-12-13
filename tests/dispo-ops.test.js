@@ -19,6 +19,7 @@ test('first sync: DISPO OPS - <address> in Carlos\'s list, one subtask per phase
 
 test('names: first names to hub names (Sarah = sara@, Remy = systems@), company accounts only', () => {
   assert.equal(nameFor('Sarah', people, 'x'), 'Sara Test'); assert.equal(nameFor('Remy', people, 'x'), 'Remy Test');
+  assert.equal(nameFor('Will', { 'nate@totalchb.com': { name: 'Nate Test' } }, 'x'), 'Nate Test');   // will@ is now nate@ (DISPO OPS deals may still say Will)
   assert.equal(nameFor('Nobody', people, 'Fallback'), 'Fallback'); assert.equal(nameFor('Unassigned', people, 'Fallback'), 'Fallback');
 });
 
