@@ -1121,13 +1121,6 @@ h1, h2, h3, h4 {
           </sc-for>
         </div>
       </sc-if>
-      <sc-if value="{{ showDd }}" hint-placeholder-val="{{ false }}">
-        <div role="group" aria-label="DISPO view" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 100%;">
-          <sc-for list="{{ ddTabs }}" as="d" hint-placeholder-count="2">
-            <button sc-camel-on-click="{{ d.onClick }}" aria-pressed="{{ d.on }}" title="{{ d.hint }}" style="cursor: pointer; display: inline-flex; gap: 7px; align-items: center; border-radius: 12px; padding: 8px 16px; font-family: var(--font-display); font-weight: 800; font-size: 14px; white-space: nowrap; border: 1.5px solid {{ d.edge }}; background: {{ d.bg }}; color: {{ d.color }};"><sc-if value="{{ d.cal }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"></path></svg></sc-if>{{ d.label }}<span style="font-weight: 700; font-size: 12px; border-radius: 999px; padding: 0 8px; background: {{ d.countBg }};">{{ d.count }}</span></button>
-          </sc-for>
-        </div>
-      </sc-if>
       <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
         <button sc-camel-on-click="{{ goBack }}" style="border: 1px solid var(--border-strong); background: var(--surface-card); color: var(--tchb-indigo-700); cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 36px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 13px;" style-hover="background: var(--tchb-indigo-050);"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back To Sign In</button>
       </sc-if>
@@ -1202,9 +1195,16 @@ h1, h2, h3, h4 {
     </sc-if>
 
     <section style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; {{ mo.filterRow }}">
-      <div style="display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; {{ mo.filterLeft }}">
+      <div style="display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; {{ mo.filterLeft }} {{ ddWrap }}">
       <button sc-camel-on-click="{{ openFolders }}" title="Task folders: every file and link in this view" aria-label="Files" style="flex: none; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); border: 1px solid var(--border-strong); background: var(--surface-card);" style-hover="background: var(--tchb-indigo-050);" style-focus="box-shadow: var(--focus-ring);"><svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span style="{{ mo.hide }}">Files</span><span style="font-weight: 600; opacity: 0.7;">{{ folderCount }}</span></button>
-      <div ref="{{ filtRef }}" sc-camel-on-scroll="{{ onFadeScroll }}" style="display: flex; gap: 4px; padding: 4px; background: var(--tchb-gray-100); border-radius: 999px; {{ filtFade }} {{ mo.filterPills }}">
+      <sc-if value="{{ showDd }}" hint-placeholder-val="{{ false }}">
+        <div role="group" aria-label="DISPO view" style="flex: none; display: flex; gap: 6px; align-items: center;">
+          <sc-for list="{{ ddTabs }}" as="d" hint-placeholder-count="2">
+            <button sc-camel-on-click="{{ d.onClick }}" aria-pressed="{{ d.on }}" title="{{ d.hint }}" style="cursor: pointer; display: inline-flex; gap: 7px; align-items: center; height: 40px; box-sizing: border-box; border-radius: 999px; padding: 0 14px; font-family: var(--font-display); font-weight: 800; font-size: 13px; white-space: nowrap; border: 1.5px solid {{ d.edge }}; background: {{ d.bg }}; color: {{ d.color }};"><sc-if value="{{ d.cal }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"></path></svg></sc-if>{{ d.label }}<span style="font-weight: 700; font-size: 12px; border-radius: 999px; padding: 0 8px; background: {{ d.countBg }};">{{ d.count }}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
+      <div ref="{{ filtRef }}" sc-camel-on-scroll="{{ onFadeScroll }}" style="display: flex; gap: 4px; padding: 4px; background: var(--tchb-gray-100); border-radius: 999px; {{ filtFade }} {{ mo.filterPills }} {{ ddPills }}">
         <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
           <button sc-camel-on-click="{{ f.onClick }}" style="border: none; cursor: pointer; padding: 8px 16px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; background: {{ f.bg }}; color: {{ f.color }}; box-shadow: {{ f.shadow }}; transition: background 120ms; {{ mo.filterBtn }}">{{ f.label }}<span style="font-weight: 600; opacity: 0.7;">{{ f.count }}</span></button>
         </sc-for>
@@ -1270,6 +1270,7 @@ h1, h2, h3, h4 {
                       <sc-if value="{{ t.ringPhone }}" hint-placeholder-val="{{ false }}"><span title="{{ t.ringTitle }}" style="display: flex; flex: none;"><div aria-hidden="true" style="width: {{ ringBox }}; height: {{ ringBox }}; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: conic-gradient({{ t.ringColor }} {{ t.pct }}, var(--tchb-gray-100) 0);"><b style="width: {{ ringIn }}; height: {{ ringIn }}; border-radius: 999px; background: var(--surface-card); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: {{ ringFont }}; color: {{ t.ringText }}; font-variant-numeric: tabular-nums;">{{ t.pct }}</b></div></span></sc-if>
                       <sc-if value="{{ t.hasBar }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 260px; max-width: 420px; min-width: 0; {{ mo.barBlock }}"><div style="flex: 1 1 120px; min-width: 60px; height: 6px; border-radius: 999px; background: var(--tchb-gray-100); overflow: hidden;"><i style="display: block; height: 100%; width: {{ t.pct }}; border-radius: 999px; background: {{ t.barColor }}; transition: width 400ms cubic-bezier(0.2,0.8,0.3,1);"></i></div><span style="font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">{{ t.barLabel }}</span></div></sc-if>
                       <sc-if value="{{ t.hasTag }}" hint-placeholder-val="{{ false }}"><span title="{{ t.tagTitle }}" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 4px 10px; box-sizing: border-box; max-width: 100%; line-height: 1.3; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: normal; text-transform: uppercase; background: {{ t.tagBg }}; color: {{ t.tagFg }}; {{ t.tagEdge }}"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path sc-camel-d="{{ t.tagIcon }}"></path></svg>{{ t.tagText }}</span></sc-if>
+                      <sc-if value="{{ t.hasTagDate }}" hint-placeholder-val="{{ false }}"><span title="The DISPO meeting this was added in" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 2px; font-family: var(--font-display); font-weight: 700; font-size: 12px; white-space: nowrap; color: var(--text-muted); font-variant-numeric: tabular-nums;"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>{{ t.tagDate }}</span></sc-if>
                       <sc-if value="{{ t.canAddTpl }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ t.openAddTpl }}" title="Add another template's subtasks to this task" style="display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: {{ t.tagFg }}; background: transparent; border: 1px dashed {{ t.tagFg }};" style-hover="background: {{ t.tagBg }};"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Template</button></sc-if>
                       <sc-if value="{{ t.hasDue }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ t.openDue }}" title="{{ t.dueTitle }}" style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; border: none; cursor: pointer; font-variant-numeric: tabular-nums; background: {{ t.dueBg }}; color: {{ t.dueColor }}; {{ t.dueLock }}" style-hover="filter: brightness(0.96);"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>{{ t.dueLabel }}</button></sc-if>
                       <sc-if value="{{ t.hasExtLink }}" hint-placeholder-val="{{ false }}"><a href="{{ t.extUrl }}" target="_blank" rel="noopener" title="Open this deal in the Title Commitment &amp; Lien Agent" style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--tchb-indigo-500); color: var(--tchb-indigo-700); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; {{ mo.pushBtn }}" style-hover="background: var(--tchb-indigo-050);"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>{{ t.extLabel }}</a></sc-if>
@@ -1899,7 +1900,6 @@ h1, h2, h3, h4 {
                   <span style="width: 36px; height: 20px; flex: none; border-radius: 999px; position: relative; transition: background 140ms; background: {{ pr.trackBg }};"><span style="position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 140ms; transform: {{ pr.knobX }};"></span></span>Dept View
                 </button>
               </sc-if>
-              <sc-if value="{{ pr.isAdmRow }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: var(--tchb-green-600); white-space: nowrap;">{{ pr.admNote }}</span></sc-if>
               <div role="group" aria-label="Companies" title="Companies they can open" style="display: flex; align-items: center; gap: 4px;">
                 <sc-for list="{{ pr.cos }}" as="c" hint-placeholder-count="2">
                   <button sc-camel-on-click="{{ c.onClick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.border }}; cursor: pointer; padding: 4px 8px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; background: {{ c.bg }}; color: {{ c.fg }}; {{ c.lock }} {{ mo.chip }}">{{ c.label }}</button>
@@ -2074,6 +2074,17 @@ const sizeOf = b => b < 1024 * 1024 ? Math.max(1, Math.round(b / 1024)) + ' KB' 
 const subStatus = s => s.status || (s.done ? 'done' : 'todo');
 // Cancelled: a cancelled subtask leaves its task open and no longer counts; a cancelled task cancels every subtask.
 const isCancelled = s => s.status === 'cancelled';
+// DISPO DAILY (owner 2026-12-14): the meeting date shows beside the "Added by DISPO DAILY" tag, never in the notes, so
+// the notes hold only the real meeting notes. Older tasks had it as a note (and the bot sometimes wrote its own):
+// those notes are left out as tasks arrive, and drop out of the database with the task's next save.
+const DD_DATE_NOTE = /^(added|created|logged|assigned)\b.{0,40}\b(dispo|meeting)\b|^(dispo )?meeting( date)?\s*[:\-]|^date added\s*[:\-]/i;
+const ddDateNote = n => !!n && (String(n.id || '').endsWith('-date') || (String(n.text || '').length < 140 && DD_DATE_NOTE.test(String(n.text || '').trim())));
+const ddClean = t => t && t.source === 'DISPO DAILY' && (t.notes || []).some(ddDateNote) ? { ...t, notes: t.notes.filter(n => !ddDateNote(n)) } : t;
+const ddDate = t => { const d = t && t.source === 'DISPO DAILY' && t.ext && t.ext.date; if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+  const dt = new Date(d + 'T12:00:00Z'); return dt.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }) + ' ' + dt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }); };
+// The owner filter's "No Owner" choice (a value no person can have).
+const NO_OWNER = '\u0000none';
+const noOwnerIn = t => t.subs.length ? t.subs.some(s => !(s.owner || '').trim()) : !(t.owner || '').trim();
 const liveSubs = subs => (subs || []).filter(s => !isCancelled(s));
 const allDone = subs => { const l = liveSubs(subs); return l.length > 0 && l.every(s => s.done); };
 const isDone = t => t.subs.length ? allDone(t.subs) : !!t.done && !isCancelled(t);
@@ -2468,6 +2479,7 @@ class Component extends DCLogic {
     ['team', 'assigned'].forEach(k => this.part(k));
   }
   part(kind, id, list) {
+    if (list) list = list.map(ddClean);
     const p = this._parts[kind] = this._parts[kind] || {}; if (id) p[id] = list;
     this.applyRemote(kind, [].concat(...Object.values(p)));
   }
@@ -2490,6 +2502,7 @@ class Component extends DCLogic {
     this.flushSoon();
   }
   applyRemote(kind, list) {
+    list = list.map(ddClean);
     this._got = { ...this._got, [kind]: list };   // latest snapshot of each list this person can see
     if (!this._need.every(k => this._got[k])) return;
     const pend = this._pending || {};
@@ -2903,7 +2916,7 @@ class Component extends DCLogic {
     else if (m.kind === 'dlgUrg') { if (URG[v]) this.setState(st => st[m.dlg] ? { [m.dlg]: { ...st[m.dlg], urg: v, err: '' } } : null); }
     else if (m.kind === 'newSubOwner') this.setState(st => ({ newSubs: st.newSubs.map((s, j) => j === m.idx ? { ...s, owner: v } : s) }));
     else if (m.kind === 'forMember') this.setState({ forWho: v });
-    else if (m.kind === 'ownerFilter') this.setState(st => { const o = { ...st.openMap }; if (v) st.tasks.forEach(t => { if (t.subs.some(y => (y.owner || '').trim() === v)) o[t.id] = true; }); return { ownerFilter: v, openMap: o }; });
+    else if (m.kind === 'ownerFilter') this.setState(st => { const o = { ...st.openMap }; if (v) st.tasks.forEach(t => { if (t.subs.some(y => v === NO_OWNER ? !(y.owner || '').trim() : (y.owner || '').trim() === v)) o[t.id] = true; }); return { ownerFilter: v, openMap: o }; });
     else if (m.kind === 'status') {
       const tk = this.state.tasks.find(x => x.id === m.tid);
       if (m.sid) this.setSubStatus(m.tid, m.sid, v);
@@ -3008,8 +3021,15 @@ class Component extends DCLogic {
     const pd = this.state.pd; if (!pd) return;
     const dir = Object.fromEntries(Object.entries(pd.dir).map(([k, r]) => [k, { ...r, role: ROOT_MANAGERS.includes(k) || pd.mgrs.includes(k) ? 'manager' : pd.adms.includes(k) ? 'admin' : r.role === 'lead' ? 'lead' : 'member', name: (r.name || '').trim() || k }]));
     const b = this.db.batch(); b.set(this.db.doc('meta/directory'), { people: dir });
-    if (this._key === ADMIN) { b.set(this.db.doc('meta/managers'), { keys: pd.mgrs.filter(k => dir[k] && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/admins'), { keys: pd.adms.filter(k => dir[k] && !pd.mgrs.includes(k) && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/companies'), { access: pd.cos }); }
-    b.commit().then(() => this.say('Team members saved')).catch(e => this.say('Could not save: ' + e.message));
+    // The Admins list goes on its own, after the rest and only when it changed: until the database rules that know
+    // meta/admins are live, writing it is refused, and that must never stop the rest of Team Members from saving.
+    const adms = pd.adms.filter(k => dir[k] && !pd.mgrs.includes(k) && !ROOT_MANAGERS.includes(k));
+    const admChanged = this._key === ADMIN && [...adms].sort().join() !== [...(this.state.admins || [])].sort().join();
+    if (this._key === ADMIN) { b.set(this.db.doc('meta/managers'), { keys: pd.mgrs.filter(k => dir[k] && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/companies'), { access: pd.cos }); }
+    b.commit()
+      .then(() => admChanged ? this.db.doc('meta/admins').set({ keys: adms }).then(() => 'ok', () => 'admins') : 'ok')
+      .then(r => this.say(r === 'ok' ? 'Team members saved' : 'Team members saved, but the Admins list was refused: the database rules need updating'))
+      .catch(e => this.say('Could not save: ' + e.message));
     this.setState({ dir, ...(this._key === ADMIN ? { mgrs: pd.mgrs, admins: pd.adms, cos: pd.cos } : {}), pd: null }, () => this.syncListeners());
   };
   // ---------- Files (Firebase Storage) ----------
@@ -3169,7 +3189,7 @@ class Component extends DCLogic {
         onName: e => { const v = e.target.value; this.editPerson(k, x => ({ ...x, name: v })); },
         role: mgr ? 'manager' : adm ? 'admin' : r.role === 'lead' ? 'lead' : 'member', roleLabel: ROLE_LABEL[mgr ? 'manager' : adm ? 'admin' : r.role === 'lead' ? 'lead' : 'member'],
         roleLock: root || (boss && !admin) ? 'pointer-events: none; opacity: 0.55;' : '', openRole: e => this.openPd(e, { k, field: 'role', opts: roleOpts(admin) }),
-        notMgr: !boss, isAdmRow: adm, admNote: 'Every department · No MGMT tasks', dept: r.dept || '',
+        notMgr: !boss, isAdmRow: adm, dept: r.dept || '',
         deptLabel: r.dept || 'No Dept', openDept: e => this.openPd(e, { k, field: 'dept', opts: deptOpts }),
         sees: DEPTS.map(x => { const on = (r.sees || []).includes(x);
           return { label: x, ...chip(on, false), onClick: () => this.editPerson(k, y => ({ ...y, sees: on ? (y.sees || []).filter(z => z !== x) : DEPTS.filter(z => z === x || (y.sees || []).includes(z)) })) }; }),
@@ -3275,11 +3295,13 @@ class Component extends DCLogic {
         if (menu.kind === 'owner') { const tk = allTasks.find(x => x.id === menu.tid); menuCur = tk ? (menu.sid ? (tk.subs.find(y => y.id === menu.sid) || {}).owner : tk.owner) || '' : ''; }
         else if (menu.kind === 'newSubOwner') { const ns = this.state.newSubs[menu.idx]; menuCur = ns ? ns.owner ?? this.state.newOwner : ''; }
         else menuCur = menu.kind === 'newOwner' ? this.state.newOwner : ownerFilter;
-        menuItems = [{ value: '', label: menu.kind === 'ownerFilter' ? 'All Owners' : 'Unassigned', hasAvatar: true, initials: '—', avBg: 'var(--tchb-gray-100)', avFg: 'var(--tchb-gray-500)' }, ...ownerItems()];
+        menuItems = [{ value: '', label: menu.kind === 'ownerFilter' ? 'All Owners' : 'Unassigned', hasAvatar: true, initials: '—', avBg: 'var(--tchb-gray-100)', avFg: 'var(--tchb-gray-500)' },
+          ...(menu.kind === 'ownerFilter' ? [{ value: NO_OWNER, label: 'No Owner', hasAvatar: true, initials: '∅', avBg: 'var(--tchb-red-050)', avFg: 'var(--tchb-red-500)' }] : []), ...ownerItems()];
       }
       menuItems = menuItems.map(it => ({ hasAvatar: false, hasDot: false, isHeader: false, note: '', hasPhoto: false, photo: '', ...it, isItem: !it.isHeader, selected: it.value === menuCur, bg: it.value === menuCur ? 'var(--glass-hover, rgba(255,255,255,0.7))' : 'transparent', onClick: () => this.choose(it.value) }));
     }
-    const ownerMatch = t => !ownerFilter || (t.owner || '').trim() === ownerFilter || t.subs.some(s => (s.owner || '').trim() === ownerFilter);
+    // "No Owner": a task nobody owns (no owner and no subtasks), or one with a subtask nobody owns.
+    const ownerMatch = t => !ownerFilter || (ownerFilter === NO_OWNER ? noOwnerIn(t) : (t.owner || '').trim() === ownerFilter || t.subs.some(s => (s.owner || '').trim() === ownerFilter));
     // Search: a task shows when its title or one of its subtasks' titles has the words (any case); matches glow green.
     const q = (this.state.search || '').trim().toLowerCase(), test = searchTest(q), hit = txt => !!test && test(txt);
     const searchMatch = t => !q || hit(t.title) || t.subs.some(s => hit(s.title));
@@ -3362,7 +3384,7 @@ class Component extends DCLogic {
         // A member's view of a MGMT task: no moving, deleting or changing owners; only the task owner can tick or rename the whole task.
         lockMain: asg && !whole ? 'pointer-events: none; opacity: 0.55;' : '', readOnly: asg && !whole,
         hideEdit: noDelete ? 'display: none;' : '', hideGrip: asg ? 'visibility: hidden; pointer-events: none;' : '', ownerLock: asg ? 'pointer-events: none;' : '', addSubStyle: asg && !whole ? 'display: none;' : '',
-        hasTag: !!tag, tagText: tag ? tag[1] : '', tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
+        hasTag: !!tag, tagText: tag ? tag[1] : '', hasTagDate: !!ddDate(t), tagDate: ddDate(t), tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
         tagEdge: tc && tc[5] ? `box-shadow: inset 0 0 0 1.5px ${tc[dk ? 3 : 1]};` : '',   // outlined (DISPO DAILY)
         tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
         hasTagRow: !!tag || due.hasDue || !!(t.ext && t.ext.url),
@@ -3416,7 +3438,7 @@ class Component extends DCLogic {
           title: s.title, done: s.done, hasEdited: !!s.by, edited: s.by ? (s.by === AGENT_TITLE ? 'Title Agent' : firstName(this.canon(s.by))) + ' · ' + ago(s.at) : '', editedTitle: [s.by ? 'Last edited by ' + this.canon(s.by) : '', datesOf(s)].filter(Boolean).join(' · '),
           ...dueOf(s, s.done || isCancelled(s)), openDue: e => this.openMenu(e, { kind: 'due', tid: t.id, sid: s.id, due: s.due }),
           ...fileBtn((t.files || []).filter(f => f.sid === s.id).length, t.id + s.id, 'var(--tchb-gray-300)'), openFiles: e => this.openMenu(e, { kind: 'files', tid: t.id, sid: s.id }), ...chipOf(s.owner), status: s.status || (s.done ? 'done' : 'todo'),
-          matchStyle: (ownerFilter && (s.owner || '').trim() === ownerFilter) || hit(s.title) ? MATCH_GLOW : '',
+          matchStyle: (ownerFilter && (ownerFilter === NO_OWNER ? !(s.owner || '').trim() : (s.owner || '').trim() === ownerFilter)) || hit(s.title) ? MATCH_GLOW : '',
           statusBg: s.done ? 'var(--tchb-green-050)' : s.status === 'progress' ? 'var(--tchb-indigo-050)' : isCancelled(s) ? 'var(--tchb-red-050)' : 'var(--tchb-gray-100)',
           statusFg: s.done ? 'var(--tchb-green-600)' : s.status === 'progress' ? 'var(--tchb-indigo-700)' : isCancelled(s) ? 'var(--tchb-red-500)' : 'var(--tchb-gray-700)',
           openOwner: e => this.openMenu(e, { kind: 'owner', tid: t.id, sid: s.id }),
@@ -3511,6 +3533,8 @@ class Component extends DCLogic {
       // Team is split by department: All plus each department this person sees (one department: just that one).
       showDepts: scope === 'team' && teamDepts.length > 1,
       showDd: scope === 'team' && dept === 'DISPO',
+      // phones: with the two DISPO buttons beside Files, the status filters get their own line below them
+      ddWrap: scope === 'team' && dept === 'DISPO' && this.state.mob ? 'flex-wrap: wrap;' : '', ddPills: scope === 'team' && dept === 'DISPO' && this.state.mob ? 'flex: 1 1 100%;' : '',
       ddTabs: [['team', 'Team Tasks', 'Everything in DISPO except the DISPO DAILY action items'], ['daily', 'DISPO DAILY', 'Every action item from the DISPO meetings, one task each']].map(([k, label, hint]) => {
         const on = k === ddTab, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, 'DISPO') && (t.source === SRC_DD) === (k === 'daily')).length;
         return { label, hint, on, cal: k === 'daily', count: n, onClick: () => this.setState({ ddTab: k, ownerFilter: '', filter: 'pending' }),
@@ -3642,7 +3666,7 @@ class Component extends DCLogic {
       companyName: COMPANIES.find(c => c.key === company).name,
       newTask: this.state.newTask, newOwner: this.state.newOwner, owners, ownerFilter,
       newOwnerChip: chipOf(this.state.newOwner),
-      ownerFilterLabel: ownerFilter || 'All Owners',
+      ownerFilterLabel: ownerFilter === NO_OWNER ? 'No Owner' : ownerFilter || 'All Owners',
       openNewOwner: e => this.openMenu(e, { kind: 'newOwner' }),
       openOwnerFilter: e => this.openMenu(e, { kind: 'ownerFilter' }),
       // Signed in as someone else (Login As User): a bar across the top, and Back To Remy (signs Remy in with Google again).

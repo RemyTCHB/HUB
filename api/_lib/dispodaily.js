@@ -50,8 +50,19 @@ const mark = (o, was, is, now) => is === was ? o : { ...o, ...(is !== 'todo' && 
 // Urgency (owner 2026-12-14): Grok's words <-> the hub's keys; tasks from apps start Urgent & Important.
 const URG_IN = { 'urgent-important': 'ui', 'urgent-not-important': 'un', 'not-urgent-important': 'ni', 'not-urgent-not-important': 'nn' };
 const URG_OUT = Object.fromEntries(Object.entries(URG_IN).map(([k, v]) => [v, k]));
+// DISPO DAILY uses two levels only (owner 2026-12-14): urgent-important (ASAP, today, tomorrow; on a Friday also next
+// week or a Monday deadline) and not-urgent-important (later). Any other value is ignored, as if left out: a new item
+// then gets the default (Urgent & Important), an existing one keeps its urgency. Other apps keep all four levels.
+const DD_URG = { 'urgent-important': 'ui', 'not-urgent-important': 'ni' };
+const urgIn = v => DD_URG[String(v || '').trim().toLowerCase()] || '';
 /** The date note on each task: 'Added from the DISPO meeting on Mon 11/30/2026'. */
 const dateNote = date => 'Added from the DISPO meeting on ' + titleFor(date).slice(APP.length + 3);
+// Owner 2026-12-14: the meeting date shows beside the "Added by DISPO DAILY" tag (ext.date), never in the notes; notes
+// hold only the real meeting notes. A note that only says when or where it was added (ours from before, or the bot's)
+// is dropped. The page uses the same test (app/app.dc.html ddDateNote).
+const DATE_NOTE = /^(added|created|logged|assigned)\b.{0,40}\b(dispo|meeting)\b|^(dispo )?meeting( date)?\s*[:\-]|^date added\s*[:\-]/i;
+const isDateNote = n => !!n && (String(n.id || '').endsWith('-date') || (String(n.text || '').length < 140 && DATE_NOTE.test(String(n.text || '').trim())));
+const realNote = txt => { const v = String(txt || '').trim(); return v && !isDateNote({ text: v }) ? v : ''; };
 /** Same words, ignoring case, spacing and punctuation (for duplicates). */
 const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 
@@ -64,7 +75,6 @@ function badItem(it, needTitle) {
   if (it.assignee !== undefined && it.assignee !== '' && !/^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(String(it.assignee))) return `${it.id}: assignee must be an email`;
   if (it.due !== undefined && it.due !== null && it.due !== '' && dueMs(it.due) === null) return `${it.id}: due must be an ISO time or YYYY-MM-DD`;
   if (it.status !== undefined && !['open', 'done', 'cancelled'].includes(it.status)) return `${it.id}: status must be open, done or cancelled`;
-  if (it.urgency !== undefined && it.urgency !== null && it.urgency !== '' && !URG_IN[it.urgency]) return `${it.id}: urgency must be ${Object.keys(URG_IN).join(', ')}`;
   if (it.note !== undefined && (typeof it.note !== 'string' || it.note.length > 2000)) return `${it.id}: note must be text up to 2000 characters`;
   return '';
 }
@@ -80,10 +90,10 @@ function layTask(task, it, ctx) {
   const ownerOf = email => { if (!email) return ''; const n = ctx.nameOf(String(email).toLowerCase()); if (!n) unmatched = String(email).toLowerCase(); return n; };
   if (!task) {
     const id = taskIdOf(it.id), owner = ownerOf(it.assignee), due = dueMs(it.due), st = it.status === 'done' ? 'done' : it.status === 'cancelled' ? 'cancelled' : 'todo';
-    const notes = [{ id: id + '-date', text: dateNote(ctx.date), by: APP, at: now }, ...(it.note && it.note.trim() ? [{ id: id + '-note', text: it.note.trim(), by: APP, at: now }] : [])];
+    const notes = realNote(it.note) ? [{ id: id + '-note', text: realNote(it.note), by: APP, at: now }] : [];
     const log = [{ at: now, by, ev: 'created', title: it.title.trim() }];
     if (st !== 'todo') log.push({ at: now, by, ev: st });
-    const t = mark({ id, company: 'tchb', title: it.title.trim(), owner, status: st, done: st === 'done', order: now, urg: URG_IN[it.urgency] || 'ui',
+    const t = mark({ id, company: 'tchb', title: it.title.trim(), owner, status: st, done: st === 'done', order: now, urg: urgIn(it.urgency) || 'ui',
       ...(due ? { due, dueSet: now } : {}), subs: [], notes, files: [], source: APP, createdAt: now, createdBy: APP,
       ext: { app: EXT, item: it.id, date: ctx.date }, log, updatedBy: by, updatedAt: now }, 'todo', st, now);
     return { task: t, unmatched };
@@ -93,8 +103,8 @@ function layTask(task, it, ctx) {
   if (it.title !== undefined && it.title.trim() && it.title.trim() !== t.title) { add('renamed', { title: it.title.trim() }); t.title = it.title.trim(); }
   if (it.assignee !== undefined) { const owner = ownerOf(it.assignee); if (owner !== (t.owner || '')) { t.owner = owner; add('owner', { to: owner || 'Unassigned' }); } }
   if (it.due !== undefined) { const due = dueMs(it.due); if (due !== (t.due || null)) { t = { ...t, due, dueSet: due ? now : null }; add('due', { due }); } }
-  if (it.urgency && URG_IN[it.urgency] && URG_IN[it.urgency] !== t.urg) { t.urg = URG_IN[it.urgency]; add('urgency', { to: t.urg }); }
-  if (it.note !== undefined && it.note.trim() && !(t.notes || []).some(n => n.text === it.note.trim())) t.notes = [...(t.notes || []), { id: t.id + '-note-' + now, text: it.note.trim(), by: APP, at: now }];
+  if (urgIn(it.urgency) && urgIn(it.urgency) !== t.urg) { t.urg = urgIn(it.urgency); add('urgency', { to: t.urg }); }
+  if (realNote(it.note) && !(t.notes || []).some(n => n.text === realNote(it.note))) t.notes = [...(t.notes || []), { id: t.id + '-note-' + now, text: realNote(it.note), by: APP, at: now }];
   if (it.status !== undefined) {
     const was = taskStatus(t);
     if ((t.subs || []).length) {   // subtasks somebody added in the hub: done / cancelled reaches them all
@@ -159,7 +169,7 @@ function splitMeeting(day) {
       ...(day.log || []).filter(e => e.sid === s.id && e.ev !== 'subtask added').map(({ sid, ...e }) => e)];
     const task = { id, company: day.company || 'tchb', title: s.title || '', owner: s.owner || '', status: st, done: st === 'done', order: s.createdAt || at,
       urg: 'ui', ...(s.due ? { due: s.due, dueSet: s.dueSet || at } : {}), subs: [], files: [],
-      notes: [{ id: id + '-date', text: isDate(date) ? dateNote(date) : 'Added from a DISPO meeting', by: APP, at: s.createdAt || at }, ...(s.notes || [])],
+      notes: (s.notes || []).filter(n => !isDateNote(n)),
       source: APP, createdAt: s.createdAt || at, createdBy: APP, ext: { app: EXT, item, date },
       ...(s.startedAt ? { startedAt: s.startedAt } : {}), ...(s.doneAt ? { doneAt: s.doneAt } : {}),
       log: log.slice(-300), updatedBy: s.by || APP, updatedAt: s.at || at };
@@ -192,4 +202,4 @@ function diffChanges(tasks, links, emailOf, now) {
   return out;
 }
 
-module.exports = { APP, EXT, URG_IN, titleFor, dueMs, isDate, badItem, applyMeeting, applyUpdate, splitMeeting, diffChanges, stateOf, statusOf, itemIdOf, taskIdOf, subId, dateNote, norm };
+module.exports = { APP, EXT, URG_IN, DD_URG, urgIn, titleFor, dueMs, isDate, badItem, applyMeeting, applyUpdate, splitMeeting, diffChanges, stateOf, statusOf, itemIdOf, taskIdOf, subId, dateNote, isDateNote, norm };

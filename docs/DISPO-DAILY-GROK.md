@@ -12,8 +12,8 @@ message the bot back there.
 
 1. **After the meeting**: read the meeting's new transcript in the DISPO transcripts folder, list its action items, give each one to the
    person it belongs to, **check them against what's already open** (`open`), and save only what's new or changed.
-   In the hub **each action item is its own task**, owned by its person, tagged *Added by DISPO DAILY*, with the note
-   "Added from the DISPO meeting on Mon 11/30/2026". They make **one running list** (Team → DISPO → **DISPO DAILY**)
+   In the hub **each action item is its own task**, owned by its person, tagged *Added by DISPO DAILY* with the meeting
+   date beside the tag (Mon 11/30/2026). They make **one running list** (Team → DISPO → **DISPO DAILY**)
    that grows meeting after meeting; there is no task per day any more.
 2. **Tell the team in Slack**: post the meeting's summary in the DISPO summary channel (the whole list, person by
    person), and send each person their own items by direct message.
@@ -85,7 +85,7 @@ since people join and leave. Use the same email to find the person in Slack.
     { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
       "due": "2026-12-02T17:00:00-05:00", "note": "The buyer asked twice." },
     { "id": "dd-20261130-02", "title": "Order the title search for 48 Elm Ave", "assignee": "monz@totalchb.com", "due": "2026-12-01",
-      "urgency": "urgent-not-important" },
+      "urgency": "urgent-important" },
     { "id": "dd-20261126-04", "due": "2026-12-03" }
   ] }
 ```
@@ -100,10 +100,17 @@ since people join and leave. Use the same email to find the person in Slack.
 - `assignee`: the owner's email from `team`. Everyone in the meeting is on the team, so leave it out only when the
   meeting didn't say who would do it; the item is then added unassigned and flagged in the summary for Carlos to assign.
 - `due`: an ISO time, or just a day (`2026-12-01` means 5:00 PM Eastern that day). Leave it out when no deadline was said.
-- `urgency` (optional): `urgent-important` (the default), `urgent-not-important`, `not-urgent-important` or
-  `not-urgent-not-important`. Every task in the hub sits in one of these four sections. Leave it out unless the meeting
-  made it clear; people adjust it in the hub.
-- `note`: optional context. The hub adds the date note ("Added from the DISPO meeting on Mon 11/30/2026") itself.
+- `urgency`: DISPO DAILY uses **two levels only**, decided from the timing said in the meeting:
+  - `urgent-important`: **ASAP, today or tomorrow**. Also, when the meeting is on a **Friday**, **"next week"** or a
+    **Monday** deadline (the weekend is off; some people work Saturdays or Sundays, but the rule stays).
+  - `not-urgent-important`: anything due **after tomorrow**, such as "this week", "by Thursday" or later.
+  - **No timing said: leave `urgency` out**, and the hub uses its default (Urgent & Important).
+  - Never send `urgent-not-important` or `not-urgent-not-important` for DISPO DAILY; the hub ignores them.
+  - Examples for a Wednesday meeting: "ASAP" or "by tomorrow" → `urgent-important`; "Friday" or "next week" →
+    `not-urgent-important`. For a Friday meeting: "Monday" or "next week" → `urgent-important`; "by Wednesday" →
+    `not-urgent-important`.
+- `note`: optional, **the real meeting notes only** (context, what was said). Don't write when or in which meeting it was
+  added: the hub shows the meeting date beside the *Added by DISPO DAILY* tag, and drops notes that only say that.
 
 **The answer** gives each item's `result`:
 - `created`: a new task.
@@ -209,7 +216,7 @@ this guide, not written here).
 1. Call `team` and check the team comes back.
 2. Save a test meeting for today with one made-up item assigned to yourself, titled "Test item, please ignore".
 3. Check the hub shows the item as its own task under Team → DISPO → **DISPO DAILY**, tagged *Added by DISPO DAILY*,
-   with the note "Added from the DISPO meeting on <today>".
+   with today's date beside the tag, and no date in its notes.
 4. Save the same meeting again with the same title under a new `id`, and check the answer says `duplicate` with the
    first item's id (and no second task appears).
 5. Tell the bot "done" for it, and check it's ticked in the hub. Untick it in the hub, then call `open` and check it's

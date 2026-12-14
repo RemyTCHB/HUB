@@ -1,8 +1,8 @@
 // /api/dispo-daily: the two-way task sync for the DISPO DAILY Grok bot (owner 2026-11-30). Grok runs the meeting
 // follow-up (reads the transcript in Google Drive, assigns the action items, reminds people in Slack); the hub keeps the
 // tasks: since 2026-12-14 each action item is its own task in DISPO (the DISPO owner's list), owned by its person, tagged
-// "Added by DISPO DAILY", with the note "Added from the DISPO meeting on <date>": one running list, Team → DISPO → DISPO
-// DAILY (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
+// "Added by DISPO DAILY" with the meeting date beside the tag (ext.date; never a note): one running list, Team → DISPO →
+// DISPO DAILY. Two urgency levels only: urgent-important and not-urgent-important (owner 2026-12-14) (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
 // Grok's guide: docs/DISPO-DAILY-GROK.md; the calls as OpenAPI: docs/dispo-daily-openapi.json.
 //
 // Access, with DISPO_DAILY_SECRET (Vercel; Grok keeps the same value as its key), any one of:

@@ -3,7 +3,7 @@
   "info": {
     "title": "Universal Team Hub: DISPO DAILY",
     "version": "1.0.0",
-    "description": "The task store for the DISPO DAILY Grok bot. Each action item is its own task in the hub's DISPO department (the DISPO Team Leader's list, Team → DISPO → DISPO DAILY), owned by its person, tagged 'Added by DISPO DAILY', with the note 'Added from the DISPO meeting on <date>': one running list. Grok runs the meeting follow-up; the hub keeps the tasks in step both ways. Guide: https://github.com/RemyTCHB/HUB/blob/main/docs/DISPO-DAILY-GROK.md"
+    "description": "The task store for the DISPO DAILY Grok bot. Each action item is its own task in the hub's DISPO department (the DISPO Team Leader's list, Team → DISPO → DISPO DAILY), owned by its person, tagged 'Added by DISPO DAILY' with the meeting date beside the tag: one running list. Two urgency levels only (urgent-important, not-urgent-important). Grok runs the meeting follow-up; the hub keeps the tasks in step both ways. Guide: https://github.com/RemyTCHB/HUB/blob/main/docs/DISPO-DAILY-GROK.md"
   },
   "servers": [
     {
@@ -68,7 +68,7 @@
           "note": {
             "type": "string",
             "maxLength": 2000,
-            "description": "Optional context. The hub adds the date note (Added from the DISPO meeting on <date>) itself."
+            "description": "Optional: the real meeting notes only. Never when or in which meeting it was added: the hub shows the meeting date beside the tag and drops notes that only say that."
           },
           "status": {
             "type": "string",
@@ -82,11 +82,9 @@
             "type": "string",
             "enum": [
               "urgent-important",
-              "urgent-not-important",
-              "not-urgent-important",
-              "not-urgent-not-important"
+              "not-urgent-important"
             ],
-            "description": "Which of the hub's four urgency sections. A new item without one is urgent-important."
+            "description": "DISPO DAILY uses two levels only. urgent-important: ASAP, today or tomorrow; on a Friday meeting also next week or a Monday deadline. not-urgent-important: due after tomorrow (this week or later). No timing said: leave it out (the hub's default, urgent-important). Any other value is ignored."
           }
         }
       },
@@ -139,9 +137,7 @@
             ],
             "enum": [
               "urgent-important",
-              "urgent-not-important",
               "not-urgent-important",
-              "not-urgent-not-important",
               null
             ]
           },
@@ -386,7 +382,7 @@
             "description": "The hub couldn't do it just then; send it again"
           }
         },
-        "description": "Save a meeting's action items. Each item is its own task in the hub (Team → DISPO → DISPO DAILY), owned by its person, with the note 'Added from the DISPO meeting on <date>'. Call open first and don't send repeats of open items as new ones: send an existing item's id to update it. A new item that its person already has open under the same title comes back as duplicate."
+        "description": "Save a meeting's action items. Each item is its own task in the hub (Team → DISPO → DISPO DAILY), owned by its person, with the meeting date beside its tag. Call open first and don't send repeats of open items as new ones: send an existing item's id to update it. A new item that its person already has open under the same title comes back as duplicate."
       }
     },
     "/api/dispo-daily/update": {

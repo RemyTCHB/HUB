@@ -19,22 +19,32 @@ test('the task name, and due dates in Eastern time', () => {
   assert.equal(DD.badItem({ id: 'a b', title: 'x' }, true).startsWith('id:'), true);
   assert.equal(DD.badItem({ id: 'g-1', title: 'x', assignee: 'sara' }), 'g-1: assignee must be an email');
   assert.equal(DD.badItem({ id: 'g-1', title: 'x', status: 'finished' }), 'g-1: status must be open, done or cancelled');
-  assert.equal(DD.badItem({ id: 'g-1', title: 'x', urgency: 'asap' }).startsWith('g-1: urgency must be'), true);
   assert.equal(DD.badItem({ id: 'g-1', title: 'Send comps', assignee: 'sara@totalchb.com', due: '2026-12-02', urgency: 'not-urgent-important' }, true), '');
   assert.equal(DD.dateNote('2026-11-30'), 'Added from the DISPO meeting on Mon 11/30/2026');
 });
 
-test('a meeting makes one task per item, owned by its person, tagged DISPO DAILY, with the date note and Urgent & Important', () => {
-  const r = meeting({}, [], [{ id: 'g-1', title: 'Send comps', assignee: 'sara@totalchb.com', due: '2026-12-02', note: 'Use the new list' },
+test('a meeting makes one task per item, owned by its person, tagged DISPO DAILY, the date on the task (not a note), Urgent & Important', () => {
+  const r = meeting({}, [], [{ id: 'g-1', title: 'Send comps', assignee: 'sara@totalchb.com', due: '2026-12-02', note: 'Use the new list', urgency: 'urgent-not-important' },
     { id: 'g-2', title: 'Call the title company', assignee: 'nobody@totalchb.com', urgency: 'not-urgent-important' }]);
   assert.deepEqual(r.results.map(x => [x.id, x.created, x.duplicate]), [['g-1', true, ''], ['g-2', true, '']]);
   const [a, b] = r.results.map(x => x.task);
   assert.equal(a.id, DD.taskIdOf('g-1')); assert.equal(a.title, 'Send comps'); assert.equal(a.owner, 'Sara Test');
   assert.equal(a.source, 'DISPO DAILY'); assert.equal(a.urg, 'ui'); assert.equal(a.due, Date.UTC(2026, 11, 2, 22));
   assert.deepEqual(a.subs, []); assert.equal(a.status, 'todo'); assert.equal(a.done, false);
-  assert.deepEqual(a.notes.map(n => n.text), ['Added from the DISPO meeting on Mon 11/30/2026', 'Use the new list']);
+  assert.deepEqual(a.notes.map(n => n.text), ['Use the new list'], 'no date note; a level DISPO DAILY doesn\'t use falls back to the default');
   assert.deepEqual(a.ext, { app: 'dispo-daily', item: 'g-1', date: '2026-11-30' });
   assert.equal(b.owner, ''); assert.equal(b.urg, 'ni'); assert.deepEqual(r.unmatched, ['nobody@totalchb.com']);
+});
+
+test('DISPO DAILY: two urgency levels only, and notes that only say when it was added are dropped', () => {
+  assert.equal(DD.urgIn('urgent-important'), 'ui'); assert.equal(DD.urgIn('not-urgent-important'), 'ni');
+  for (const v of ['urgent-not-important', 'not-urgent-not-important', 'asap', '', undefined]) assert.equal(DD.urgIn(v), '');
+  for (const txt of ['Added from the DISPO meeting on Mon 11/30/2026', 'Added on 12/14/2026 from the DISPO meeting', 'Meeting date: 12/14/2026', 'Date added - 12/14', 'Created in DISPO meeting 12/14'])
+    assert.equal(DD.isDateNote({ text: txt }), true, txt);
+  for (const txt of ['Seller wants a 30 day close', 'Added the buyer to the CRM', 'Ask about the meeting with the HOA next week'])
+    assert.equal(DD.isDateNote({ text: txt }), false, txt);
+  const r = meeting({}, [], [{ id: 'g-9', title: 'Order photos', assignee: 'sara@totalchb.com', note: 'Added on 12/14/2026 from the DISPO meeting' }]);
+  assert.deepEqual(r.results[0].task.notes, []);
 });
 
 test('duplicates: a new item its person already has open under the same title is answered with the one already there', () => {
@@ -56,8 +66,9 @@ test('Grok marks items done, reopened, re-dated, reassigned and re-ranked for th
   const d = DD.applyUpdate(t, { id: 'g-1', status: 'done' }, { now: NOW + 1, nameOf, by });
   assert.equal(d.changed, true); assert.equal(d.task.done, true); assert.equal(d.task.status, 'done'); assert.equal(d.task.doneAt, NOW + 1);
   assert.deepEqual(d.task.log.slice(-1)[0], { at: NOW + 1, by, ev: 'done' }); assert.equal(d.task.updatedBy, by);
-  const o = DD.applyUpdate(d.task, { id: 'g-1', status: 'open', assignee: 'monz@totalchb.com', due: '2026-12-04', urgency: 'urgent-not-important' }, { now: NOW + 2, nameOf, by });
-  assert.equal(o.task.done, false); assert.equal(o.task.status, 'todo'); assert.equal(o.task.owner, 'Monz Test'); assert.equal(o.task.urg, 'un');
+  const o = DD.applyUpdate(d.task, { id: 'g-1', status: 'open', assignee: 'monz@totalchb.com', due: '2026-12-04', urgency: 'not-urgent-important' }, { now: NOW + 2, nameOf, by });
+  assert.equal(o.task.done, false); assert.equal(o.task.status, 'todo'); assert.equal(o.task.owner, 'Monz Test'); assert.equal(o.task.urg, 'ni');
+  assert.equal(DD.applyUpdate(o.task, { id: 'g-1', urgency: 'not-urgent-not-important' }, { now: NOW + 3, nameOf, by }).changed, false, 'other levels are ignored');
   assert.deepEqual(o.task.log.slice(-4).map(e => e.ev), ['owner', 'due', 'urgency', 'reopened']);
   assert.equal(DD.applyUpdate(o.task, { id: 'g-1', status: 'open' }, { now: NOW + 3, nameOf, by }).changed, false);
   // subtasks somebody added in the hub: done reaches them all
@@ -76,7 +87,7 @@ test('old meetings: one task per day is split into one task per item, keeping ow
   assert.deepEqual(parts.map(p => p.id), ['g-1', 'hub-s-b'], 'cancelled items are left out');
   const [a, b] = parts.map(p => p.task);
   assert.equal(a.id, DD.taskIdOf('g-1')); assert.equal(a.owner, 'Sara Test'); assert.equal(a.done, true); assert.equal(a.doneAt, NOW + 5); assert.equal(a.due, NOW + 9);
-  assert.equal(a.notes[0].text, 'Added from the DISPO meeting on Mon 11/30/2026'); assert.equal(a.urg, 'ui'); assert.deepEqual(a.subs, []);
+  assert.deepEqual(a.notes, []); assert.equal(a.ext.date, '2026-11-30'); assert.equal(a.urg, 'ui'); assert.deepEqual(a.subs, []);
   assert.deepEqual(a.log.map(e => e.ev), ['created', 'done']); assert.equal(a.log[1].sid, undefined);
   assert.equal(b.ext.item, 'hub-s-b'); assert.equal(DD.itemIdOf(b), 'hub-s-b'); assert.equal(b.status, 'todo');
 });

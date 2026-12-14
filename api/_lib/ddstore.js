@@ -51,6 +51,12 @@ async function migrate(who) {
     split++;
   }
   if (split) console.log(`dispo-daily: ${split} meeting days split into ${made} tasks`);
+  // Notes that only said when DISPO DAILY added the item: the date now shows beside the tag (owner 2026-12-14).
+  const gone = new Set(days.map(d => d.ref.path)), dated = mine.docs.filter(d => !gone.has(d.ref.path) && (d.data().notes || []).some(DD.isDateNote));
+  for (let i = 0; i < dated.length; i += 400) {
+    const b = db().batch(); dated.slice(i, i + 400).forEach(d => b.update(d.ref, { notes: d.data().notes.filter(n => !DD.isDateNote(n)) })); await b.commit();
+  }
+  if (dated.length) console.log(`dispo-daily: date notes taken out of ${dated.length} tasks`);
   return split;
 }
 
