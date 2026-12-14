@@ -40,7 +40,7 @@ const itemIdOf = t => (t.ext && t.ext.app === EXT && t.ext.item) || 'hub-' + Str
 const liveSubs = subs => (subs || []).filter(s => s.status !== 'cancelled');
 // As the page: a task with subtasks follows them; without, it has its own status.
 const taskStatus = t => { const subs = t.subs || [];
-  if (subs.length) { const l = liveSubs(subs); return !l.length ? 'cancelled' : l.every(s => s.done) ? 'done' : l.some(s => s.done || s.status === 'progress') ? 'progress' : 'todo'; }
+  if (subs.length) { const l = liveSubs(subs); return !l.length ? 'cancelled' : l.every(s => s.done) ? 'done' : l.some(s => s.done || s.status === 'progress') || t.status === 'progress' ? 'progress' : 'todo'; }
   return t.status === 'cancelled' ? 'cancelled' : t.done ? 'done' : t.status === 'progress' ? 'progress' : 'todo'; };
 const statusOf = t => { const s = taskStatus(t); return s === 'cancelled' ? 'cancelled' : s === 'done' ? 'done' : 'open'; };
 /** What Grok tracks for one item. emailOf: owner name -> email ('' when it isn't on the team). */

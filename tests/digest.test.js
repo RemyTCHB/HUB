@@ -103,3 +103,12 @@ test('urgency: Still Open in a section per level, No Urgency Set last, done rows
   assert.ok(html.includes('Set its urgency in the hub'));
   assert.ok(html.includes('· Urgent &amp; Important</span>'), 'done rows show their urgency');
 });
+
+test('a task with subtasks set In Progress by hand counts as In Progress', () => {
+  const { statusOf } = require('../api/_lib/digest');
+  const subs = [{ id: 'a', title: 'One', status: 'todo', done: false }, { id: 'b', title: 'Two', status: 'todo', done: false }];
+  assert.equal(statusOf({ subs }), 'todo');
+  assert.equal(statusOf({ subs, status: 'progress' }), 'progress');
+  assert.equal(statusOf({ subs: subs.map(s => ({ ...s, status: 'done', done: true })), status: 'progress' }), 'done');
+  assert.equal(statusOf({ subs: subs.map(s => ({ ...s, status: 'cancelled' })), status: 'progress' }), 'cancelled');
+});

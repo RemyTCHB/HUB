@@ -2106,9 +2106,11 @@ const liveSubs = subs => (subs || []).filter(s => !isCancelled(s));
 const allDone = subs => { const l = liveSubs(subs); return l.length > 0 && l.every(s => s.done); };
 const isDone = t => t.subs.length ? allDone(t.subs) : !!t.done && !isCancelled(t);
 // A task with no subtasks has its own status (Not Started / In Progress / Done / Cancelled); with subtasks it follows
-// them, ignoring cancelled ones (all subtasks cancelled = the task is Cancelled).
+// them, ignoring cancelled ones (all subtasks cancelled = the task is Cancelled). A task with subtasks can also be set
+// In Progress by hand before any subtask starts (owner 2026-12-14: its own status 'progress'); it can only go back to
+// Not Started while none of its subtasks has started.
 const statusOf = t => {
-  if (t.subs.length) { const l = liveSubs(t.subs); return !l.length ? 'cancelled' : l.every(s => s.done) ? 'done' : l.some(s => s.done || s.status === 'progress') ? 'progress' : 'todo'; }
+  if (t.subs.length) { const l = liveSubs(t.subs); return !l.length ? 'cancelled' : l.every(s => s.done) ? 'done' : l.some(s => s.done || s.status === 'progress') || t.status === 'progress' ? 'progress' : 'todo'; }
   return isCancelled(t) ? 'cancelled' : t.done ? 'done' : t.status === 'progress' ? 'progress' : 'todo'; };
 // Dates for the EOD report (when a task or subtask was created, first moved to In Progress, and finished) and the
 // activity log: every status change, reopen, subtask added or removed and owner change, with who and when (Hub clock).
@@ -2640,7 +2642,7 @@ class Component extends DCLogic {
   // The big checkbox: Done for the whole task (cancelled subtasks stay cancelled, unless the whole task was cancelled).
   toggleTask(t) {
     const d = !this.isDone(t), all = statusOf(t) === 'cancelled';
-    this.upd(t.id, x => ({ ...x, done: d, ...(x.subs.length ? {} : { status: d ? 'done' : 'todo' }),
+    this.upd(t.id, x => ({ ...x, done: d, ...(x.subs.length ? (d ? {} : { status: 'todo' }) : { status: d ? 'done' : 'todo' }),
       subs: x.subs.map(s => isCancelled(s) && !all ? s : ({ ...s, done: d, status: d ? 'done' : (s.status === 'done' ? 'todo' : s.status === 'cancelled' ? 'todo' : s.status), cancelledFrom: null, ...this.sst() })) }));
   }
   // Cancel the whole task (every subtask, remembering where each was) or bring it back (each subtask as it was).
@@ -2665,7 +2667,7 @@ class Component extends DCLogic {
   }
   // Only for a task with no subtasks: its own status.
   setTaskStatus(tid, v) {
-    this.upd(tid, x => x.subs.length ? x : { ...x, status: v, done: v === 'done' });
+    this.upd(tid, x => x.subs.length ? (['todo', 'progress'].includes(v) ? { ...x, status: v } : x) : { ...x, status: v, done: v === 'done' });
   }
   // A branded confirm box instead of the browser's: ask({ title, text, ok, tone: 'danger' | 'warn' | 'plain' }, then).
   ask(cfg, then) { this._askThen = then; this.setState({ ask: { tone: 'plain', ok: 'OK', ...cfg } }); }
@@ -3295,7 +3297,12 @@ class Component extends DCLogic {
         const tk = allTasks.find(x => x.id === menu.tid); const sb = tk && tk.subs.find(y => y.id === menu.sid); menuCur = sb ? (sb.status || (sb.done ? 'done' : 'todo')) : tk && !menu.sid ? statusOf(tk) : '';
         menuItems = [['todo', 'var(--tchb-gray-500)'], ['progress', 'var(--tchb-indigo-500)'], ['done', 'var(--tchb-green-500)'], ['cancelled', 'var(--tchb-red-500)']].map(([v, dot]) => ({ value: v, label: SL[v], hasDot: true, dot }));
         // With subtasks the task's status follows them; the only choice here is cancelling (or reopening) all of it.
+        // With subtasks the task's status follows them; it can be set In Progress before any subtask starts, and back to
+        // Not Started only while no subtask has started; and it can be cancelled (or reopened) as a whole.
+        const subStarted = tk && liveSubs(tk.subs).some(s => s.done || s.status === 'progress'), tst = tk && statusOf(tk);
         if (tk && !menu.sid && tk.subs.length) menuItems = [{ isHeader: true, label: 'Follows Its Subtasks', value: '#h' },
+          ...(tst === 'todo' ? [{ value: 'progress', label: SL.progress, hasDot: true, dot: 'var(--tchb-indigo-500)' }] : []),
+          ...(tst === 'progress' && !subStarted ? [{ value: 'todo', label: SL.todo, hasDot: true, dot: 'var(--tchb-gray-500)' }] : []),
           statusOf(tk) === 'cancelled' ? { value: 'reopen', label: 'Reopen Task', hasDot: true, dot: 'var(--tchb-indigo-500)' } : { value: 'cancelAll', label: 'Cancel Whole Task', hasDot: true, dot: 'var(--tchb-red-500)' }];
       } else if (['urg', 'newUrg', 'dlgUrg'].includes(menu.kind)) {
         const tk = menu.kind === 'urg' && allTasks.find(x => x.id === menu.tid), dk = mode === 'dark';

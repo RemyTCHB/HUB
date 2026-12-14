@@ -37,7 +37,7 @@ const URG = { ui: ['Urgent & Important', '#BD2239', '#FBF0F2'], un: ['Urgent & N
 const URG_ORDER = ['ui', 'un', 'ni', 'nn', ''];
 const urgOf = t => (URG[t.urg] ? t.urg : '');
 const statusOf = t => { const s = t.subs || [];
-  if (s.length) { const l = live(s); return !l.length ? 'cancelled' : l.every(x => x.done) ? 'done' : l.some(x => x.done || x.status === 'progress') ? 'progress' : 'todo'; }
+  if (s.length) { const l = live(s); return !l.length ? 'cancelled' : l.every(x => x.done) ? 'done' : l.some(x => x.done || x.status === 'progress') || t.status === 'progress' ? 'progress' : 'todo'; }
   return t.status === 'cancelled' ? 'cancelled' : t.done ? 'done' : t.status === 'progress' ? 'progress' : 'todo'; };
 
 /** Where a task comes from, seen by this person (the app's card tags). */
