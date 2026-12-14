@@ -1121,6 +1121,21 @@ h1, h2, h3, h4 {
           </sc-for>
         </div>
       </sc-if>
+      <sc-if value="{{ searchUp }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; flex: none;">
+          <sc-if value="{{ searchClosed }}" hint-placeholder-val="{{ true }}">
+            <button sc-camel-on-click="{{ openSearch }}" title="Search tasks and subtasks" aria-label="Search tasks and subtasks" style="display: flex; align-items: center; gap: 8px; height: 40px; border-radius: 999px; padding: 0 14px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); cursor: pointer; white-space: nowrap; background-color: var(--glass-bg, rgba(255,255,255,0.55)); background-image: var(--glass-sheen, linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 100%)); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); border: 1px solid var(--glass-border, rgba(255,255,255,0.85)); box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(17,29,44,0.06), 0 1px 2px rgba(34,29,84,0.10), 0 4px 14px rgba(34,29,84,0.10)); {{ mo.searchBtn }}" style-focus="box-shadow: var(--focus-ring);"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="{{ mo.hide }}">Search</span></button>
+          </sc-if>
+          <sc-if value="{{ searchOpen }}" hint-placeholder-val="{{ false }}">
+            <label style="display: flex; align-items: center; gap: 6px; height: 40px; width: 260px; box-sizing: border-box; border-radius: 999px; padding: 0 4px 0 14px; color: var(--tchb-indigo-700); background-color: var(--glass-bg, rgba(255,255,255,0.55)); background-image: var(--glass-sheen, linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 100%)); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); border: 1px solid {{ searchEdge }}; box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(17,29,44,0.06), 0 1px 2px rgba(34,29,84,0.10), 0 4px 14px rgba(34,29,84,0.10)); {{ mo.searchBox }}">
+              <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+              <input type="text" enterkeyhint="search" autocomplete="off" sc-camel-auto-focus="{{ true }}" value="{{ search }}" sc-camel-on-input="{{ onSearch }}" sc-camel-on-key-down="{{ onSearchKey }}" placeholder="Search tasks and subtasks" aria-label="Search tasks and subtasks" style="flex: 1; min-width: 0; border: none; background: transparent; outline: none; padding: 0; font-family: var(--font-body); font-size: 14px; color: var(--text-body); {{ mo.input16 }}">
+              <sc-if value="{{ searchHasCount }}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-family: var(--font-display); font-weight: 700; font-size: 12px; color: {{ searchCountColor }};">{{ searchCount }}</span></sc-if>
+              <button sc-camel-on-click="{{ closeSearch }}" title="Clear search" aria-label="Clear search" style="width: 32px; height: 32px; flex: none; border: none; background: transparent; border-radius: 999px; cursor: pointer; color: var(--tchb-gray-500); display: flex; align-items: center; justify-content: center; padding: 0;" style-hover="background: var(--tchb-indigo-050); color: var(--tchb-indigo-700);"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
+            </label>
+          </sc-if>
+        </div>
+      </sc-if>
       <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
         <button sc-camel-on-click="{{ goBack }}" style="border: 1px solid var(--border-strong); background: var(--surface-card); color: var(--tchb-indigo-700); cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 36px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 13px;" style-hover="background: var(--tchb-indigo-050);"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back To Sign In</button>
       </sc-if>
@@ -1194,8 +1209,8 @@ h1, h2, h3, h4 {
     </section>
     </sc-if>
 
-    <section style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; {{ mo.filterRow }}">
-      <div style="display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; {{ mo.filterLeft }} {{ ddWrap }}">
+    <section style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; {{ mo.filterRow }} {{ row1.sec }}">
+      <div style="display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; {{ mo.filterLeft }} {{ ddWrap }} {{ row1.left }}">
       <button sc-camel-on-click="{{ openFolders }}" title="Task folders: every file and link in this view" aria-label="Files" style="flex: none; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); border: 1px solid var(--border-strong); background: var(--surface-card);" style-hover="background: var(--tchb-indigo-050);" style-focus="box-shadow: var(--focus-ring);"><svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span style="{{ mo.hide }}">Files</span><span style="font-weight: 600; opacity: 0.7;">{{ folderCount }}</span></button>
       <sc-if value="{{ showDd }}" hint-placeholder-val="{{ false }}">
         <div role="group" aria-label="DISPO view" style="flex: none; display: flex; gap: 6px; align-items: center;">
@@ -1204,13 +1219,14 @@ h1, h2, h3, h4 {
           </sc-for>
         </div>
       </sc-if>
-      <div ref="{{ filtRef }}" sc-camel-on-scroll="{{ onFadeScroll }}" style="display: flex; gap: 4px; padding: 4px; background: var(--tchb-gray-100); border-radius: 999px; {{ filtFade }} {{ mo.filterPills }} {{ ddPills }}">
+      <div ref="{{ filtRef }}" sc-camel-on-scroll="{{ onFadeScroll }}" style="display: flex; gap: 4px; padding: 4px; background: var(--tchb-gray-100); border-radius: 999px; {{ filtFade }} {{ mo.filterPills }} {{ ddPills }} {{ row1.pills }}">
         <sc-for list="{{ filters }}" as="f" hint-placeholder-count="4">
-          <button sc-camel-on-click="{{ f.onClick }}" style="border: none; cursor: pointer; padding: 8px 16px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; background: {{ f.bg }}; color: {{ f.color }}; box-shadow: {{ f.shadow }}; transition: background 120ms; {{ mo.filterBtn }}">{{ f.label }}<span style="font-weight: 600; opacity: 0.7;">{{ f.count }}</span></button>
+          <button sc-camel-on-click="{{ f.onClick }}" style="border: none; cursor: pointer; padding: 8px 16px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 14px; display: flex; gap: 6px; align-items: center; background: {{ f.bg }}; color: {{ f.color }}; box-shadow: {{ f.shadow }}; transition: background 120ms; {{ mo.filterBtn }} {{ row1.btn }}">{{ f.label }}<span style="font-weight: 600; opacity: 0.7;">{{ f.count }}</span></button>
         </sc-for>
       </div>
       </div>
-      <div style="display: flex; gap: 4px; align-items: center; {{ mo.tools }}">
+      <div style="display: flex; gap: 4px; align-items: center; {{ mo.tools }} {{ row1.tools }}">
+        <sc-if value="{{ searchLow }}" hint-placeholder-val="{{ false }}">
         <sc-if value="{{ searchClosed }}" hint-placeholder-val="{{ true }}">
           <button sc-camel-on-click="{{ openSearch }}" title="Search tasks and subtasks" aria-label="Search tasks and subtasks" style="display: flex; align-items: center; gap: 8px; height: 40px; border-radius: 999px; padding: 0 14px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); cursor: pointer; white-space: nowrap; background-color: var(--glass-bg, rgba(255,255,255,0.55)); background-image: var(--glass-sheen, linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 100%)); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); border: 1px solid var(--glass-border, rgba(255,255,255,0.85)); box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(17,29,44,0.06), 0 1px 2px rgba(34,29,84,0.10), 0 4px 14px rgba(34,29,84,0.10)); {{ mo.searchBtn }}" style-focus="box-shadow: var(--focus-ring);"><svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg><span style="{{ mo.hide }}">Search</span></button>
         </sc-if>
@@ -1221,6 +1237,7 @@ h1, h2, h3, h4 {
             <sc-if value="{{ searchHasCount }}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-family: var(--font-display); font-weight: 700; font-size: 12px; color: {{ searchCountColor }};">{{ searchCount }}</span></sc-if>
             <button sc-camel-on-click="{{ closeSearch }}" title="Clear search" aria-label="Clear search" style="width: 32px; height: 32px; flex: none; border: none; background: transparent; border-radius: 999px; cursor: pointer; color: var(--tchb-gray-500); display: flex; align-items: center; justify-content: center; padding: 0;" style-hover="background: var(--tchb-indigo-050); color: var(--tchb-indigo-700);"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button>
           </label>
+        </sc-if>
         </sc-if>
         <button sc-camel-on-click="{{ openOwnerFilter }}" style="display: flex; align-items: center; gap: 8px; border-radius: 999px; padding: 8px 12px 8px 16px; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); cursor: pointer; white-space: nowrap; text-transform: capitalize; background-color: var(--glass-bg, rgba(255,255,255,0.55)); background-image: var(--glass-sheen, linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 100%)); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); border: 1px solid var(--glass-border, rgba(255,255,255,0.85)); box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(17,29,44,0.06), 0 1px 2px rgba(34,29,84,0.10), 0 4px 14px rgba(34,29,84,0.10)); {{ mo.ownerFilter }}" style-focus="box-shadow: var(--focus-ring);"><span style="{{ mo.ellip }}">{{ ownerFilterLabel }}</span><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button>
         <sc-if value="{{ bothExpand }}" hint-placeholder-val="{{ true }}">
@@ -3737,6 +3754,13 @@ class Component extends DCLogic {
       // Search: typing opens every task with a matching subtask (as the assignee filter does); the X or Esc clears it.
       searchOpen: !!this.state.searchOpen, searchClosed: !this.state.searchOpen, search: this.state.search,
       openSearch: () => this.setState({ searchOpen: true }),
+      // Search sits beside the departments on computers and tablets, and with the other tools on phones (owner 2026-12-14).
+      searchUp: !this.state.mob, searchLow: this.state.mob,
+      // Wide screens: Files, the DISPO buttons, the status pills and All Owners / Expand All / Collapse All share one line;
+      // when it's tight the status pills scroll (with the fade) instead of pushing the tools onto a line of their own.
+      row1: !this.state.mob && !this.state.mid ? { sec: 'flex-wrap: nowrap; gap: 8px;', left: 'flex: 1 1 auto; gap: 6px;', tools: 'flex: none; gap: 0;',
+        pills: 'flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none;',
+        btn: 'flex: none; white-space: nowrap;' + (scope === 'team' && dept === 'DISPO' ? ' padding: 8px 10px;' : '') } : { sec: '', left: '', tools: '', pills: '', btn: '' },
       closeSearch: () => this.setState({ search: '', searchOpen: false }),
       onSearch: e => { const v = e.target.value, w = searchTest(v);
         this.setState(st => { const o = { ...st.openMap }; if (w) st.tasks.forEach(t => { if (t.subs.some(y => w(y.title))) o[t.id] = true; }); return { search: v, openMap: o }; }); },
