@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   const email = String(claims.email || '').toLowerCase();
   if (!claims.email_verified || !/@(totalchb|kpidriver)\.com$/.test(email)) return send(res, 403, { error: 'Not a team account.' });
   let body; try { body = JSON.parse(await rawBody(req) || '{}'); } catch (e) { return send(res, 400, { error: 'Not JSON.' }); }
-  const { template, address, id, subs, file } = body || {}, tpl = UPLOADS[template];
+  const { template, address, id, subs, file, urg } = body || {}, tpl = UPLOADS[template];
   if (!tpl) return send(res, 400, { error: 'Which upload template?' });
   const addr = clip(address, LIMITS.address);
   if (!addr) return send(res, 400, { error: 'Add the address.' });
@@ -26,14 +26,14 @@ module.exports = async (req, res) => {
   const me = personKey(email);
   try {
     const who = await team(), rec = who.people[me] || {};
-    const inDept = who.managers.includes(me) || rec.dept === tpl.dept || (rec.sees || []).includes(tpl.dept);
+    const inDept = who.managers.includes(me) || (who.admins || []).includes(me) || rec.dept === tpl.dept || (rec.sees || []).includes(tpl.dept);
     if (!inDept) return send(res, 403, { error: 'This upload is for the ' + tpl.dept + ' department.' });
-    const lead = leadOf(who.people, who.managers, tpl.dept) || me, name = who.nameOf(me), now = Date.now();
+    const lead = leadOf(who.people, [...who.managers, ...(who.admins || [])], tpl.dept) || me, name = who.nameOf(me), now = Date.now();
     const by = name + (claims.imp ? ' (via ' + who.nameOf(personKey(String(claims.imp).toLowerCase())) + ')' : '');   // Login As User
     const ref = db().doc(`personal/${lead}/items/${id}`);
     const task = buildTask({ id, title: tpl.title(addr), owner: who.nameOf(lead), subOwner: name, by, now,
       subs: rows.map(r => ({ title: r.title, note: typeof r.note === 'string' ? r.note : '' })),
-      extra: { upload: { template: template, by, at: now },
+      extra: { ...(['ui', 'un', 'ni', 'nn'].includes(urg) ? { urg } : {}), upload: { template: template, by, at: now },
         files: okFile ? [{ id: 'f' + id.slice(4), name: clip(file.name || 'upload.csv', 200), size: Number(file.size) || 0, type: 'text/csv', url: file.url, path: file.path, by, at: now }] : [] } });
     task.members = who.members(task, lead);
     await db().runTransaction(async tx => { if ((await tx.get(ref)).exists) throw Object.assign(new Error('exists'), { code: 'exists' }); tx.set(ref, task); });

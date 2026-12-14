@@ -12,7 +12,7 @@ module.exports = async (req, res) => {
   const email = String(claims.email || '').toLowerCase();
   if (!claims.email_verified || !/@(totalchb|kpidriver)\.com$/.test(email)) return send(res, 403, { error: 'Not a team account.' });
   try {
-    const who = await team(), out = passwordsFor({ me: personKey(email), people: who.people, managers: who.managers, conf: readPasswords(process.env.HUB_DELETE_PASSWORDS) });
+    const who = await team(), out = passwordsFor({ me: personKey(email), people: who.people, managers: who.managers, admins: who.admins, conf: readPasswords(process.env.HUB_DELETE_PASSWORDS) });
     console.log(`hub passwords: ${out.rows.length} departments, ${out.own.length} own`);
     send(res, 200, out);
   } catch (e) {

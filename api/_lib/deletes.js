@@ -7,6 +7,7 @@
 //     Team Leader password.
 //   - Subtasks: anyone who can work on the task, with the task's department subtask password.
 //   - MGMT tasks and their subtasks (no department): managers only (a confirm).
+//   - Admins: as managers everywhere but MGMT (which they can't see), and not other managers' or admins' lists.
 // Passwords come from the HUB_DELETE_PASSWORDS setting (Vercel), JSON:
 //   { "leads": { "TC": "…", … }, "subtasks": { "TC": "…", … }, "people": { "brandy@totalchb.com": "…" } }
 const crypto = require('crypto');
@@ -16,13 +17,15 @@ const ADMIN = 'systems@totalchb.com';
 /** What deleting needs: { need: 'confirm' | 'person' | 'lead' | 'sub', dept } or { refuse: '<why>' }.
  *  ctx: { me, kind: 'task' | 'sub', list (the list owner's key; '' for MGMT), task, people, managers, keyOfName,
  *  hasOwnPassword } */
-function deleteRule({ me, kind, list, task, people, managers, keyOfName, hasOwnPassword }) {
-  const isM = k => managers.includes(k), rec = k => people[k] || {}, mine = rec(me);
-  const deptOf = k => isM(k) ? '' : rec(k).dept || '';
+function deleteRule({ me, kind, list, task, people, managers, admins = [], keyOfName, hasOwnPassword }) {
+  const isMgr = k => managers.includes(k), isAdm = k => !isMgr(k) && admins.includes(k), isB = k => isMgr(k) || isAdm(k);
+  const rec = k => people[k] || {}, mine = rec(me), mgmt = !list;
+  const isM = k => mgmt ? isMgr(k) : isB(k);   // who counts as a manager here: admins too, except on MGMT
+  const deptOf = k => isB(k) ? '' : rec(k).dept || '';
   const seesDept = d => !!d && mine.deptView === true && (mine.sees || []).includes(d);
   const onTask = (task.members || []).some(m => m === 'tchb:' + me || m === 'kpi:' + me);
-  const mgmt = !list, dept = mgmt ? '' : deptOf(list);
-  const full = mgmt ? isM(me) : list === me || (isM(me) && !isM(list)) || seesDept(dept);
+  const dept = mgmt ? '' : deptOf(list);
+  const full = mgmt ? isMgr(me) : list === me || (isMgr(me) && !isMgr(list)) || (isAdm(me) && !isB(list)) || seesDept(dept);
   if (!full && !onTask) return { refuse: 'You can\'t see this task.' };
   if (me === ADMIN) return { need: 'confirm' };
   if (kind === 'task') {
@@ -55,8 +58,8 @@ function passwordCheck(rule, me, given, conf) {
  *  (Brandy's); a Team Leader the departments they lead (Team view on); members none.
  *  Returns { rows: [{ dept, lead, sub }], own: [{ name, pw }] }. */
 const DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
-function passwordsFor({ me, people, managers, conf }) {
-  const mine = people[me] || {}, isM = managers.includes(me);
+function passwordsFor({ me, people, managers, admins = [], conf }) {
+  const mine = people[me] || {}, isM = managers.includes(me) || admins.includes(me);
   const depts = isM ? [...new Set([...DEPTS, ...Object.keys(conf.leads || {}), ...Object.keys(conf.subtasks || {})])]
     : mine.role === 'lead' && mine.deptView === true ? DEPTS.filter(d => (mine.sees || []).includes(d)) : [];
   const rows = depts.map(dept => ({ dept, lead: (conf.leads || {})[dept] || '', sub: (conf.subtasks || {})[dept] || '' })).filter(r => r.lead || r.sub);

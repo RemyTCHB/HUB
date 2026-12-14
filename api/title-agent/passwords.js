@@ -16,7 +16,7 @@ module.exports = async (req, res) => {
   if (!/^[^@\s]+@(totalchb|kpidriver)\.com$/.test(email)) return send(res, 400, { error: 'Not a team email.' });
   try {
     const who = await team();
-    const out = passwordsFor({ me: personKey(email), people: who.people, managers: who.managers, conf: readPasswords(process.env.HUB_DELETE_PASSWORDS) });
+    const out = passwordsFor({ me: personKey(email), people: who.people, managers: who.managers, admins: who.admins, conf: readPasswords(process.env.HUB_DELETE_PASSWORDS) });
     console.log(`title-agent passwords: ${out.rows.length} departments, ${out.own.length} own`);
     send(res, 200, out);   // send() sets Cache-Control: no-store
   } catch (e) {

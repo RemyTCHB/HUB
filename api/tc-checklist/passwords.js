@@ -15,7 +15,7 @@ module.exports = async (req, res) => {
   const email = String(ask.email || '').toLowerCase();
   if (!/^[^@\s]+@totalchb\.com$/.test(email)) return send(res, 400, { error: 'Which person?' });
   try {
-    const who = await team(), out = tcPasswordsFor({ me: personKey(email), people: who.people, managers: who.managers, conf: readPasswords(process.env.HUB_DELETE_PASSWORDS) });
+    const who = await team(), out = tcPasswordsFor({ me: personKey(email), people: who.people, managers: [...who.managers, ...(who.admins || [])], conf: readPasswords(process.env.HUB_DELETE_PASSWORDS) });
     console.log(`tc-checklist passwords: ${out.rows.length} departments, ${out.own.length} own`);
     send(res, 200, out);
   } catch (e) {

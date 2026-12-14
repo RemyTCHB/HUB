@@ -17,6 +17,10 @@ service cloud.firestore {
     function isMgr(k) { return k in rootManagers() || k in extraManagers(); }
     function isManager() { return signedIn() && isMgr(me()); }
     function isRemy() { return signedIn() && me() == 'systems@totalchb.com'; }
+    // Admins (meta/admins, set by Remy): Manager powers in every department, but no MGMT tasks.
+    function admins() { return exists(meta('admins')) ? get(meta('admins')).data.get('keys', []) : []; }
+    function isAdm(k) { return !isMgr(k) && k in admins(); }
+    function isAdmin() { return signedIn() && isAdm(me()); }
 
     // The team directory (meta/directory): role, main department, departments seen in Team, department toggle.
     function people() { return exists(meta('directory')) ? get(meta('directory')).data.get('people', {}) : {}; }
@@ -43,7 +47,7 @@ service cloud.firestore {
       return onTask(resource.data)
         && request.resource.data.get('members', []) == resource.data.get('members', [])
         && request.resource.data.diff(resource.data).affectedKeys()
-             .hasOnly(['subs', 'done', 'status', 'notes', 'title', 'updatedBy', 'updatedAt', 'startedAt', 'doneAt', 'files', 'log', 'deployed']);
+             .hasOnly(['subs', 'done', 'status', 'notes', 'title', 'updatedBy', 'updatedAt', 'startedAt', 'doneAt', 'files', 'log', 'deployed', 'urg']);
     }
 
     // Deleting tasks (other than in your own list) and removing subtasks go through the hub's server, which checks
@@ -54,16 +58,17 @@ service cloud.firestore {
 
     // MGMT tasks.
     match /tasks/{taskId} {
-      allow read: if isManager() || onTask(resource.data);
+      allow read: if isManager() || (onTask(resource.data) && !isAdmin());
       allow create: if isManager();
-      allow update: if (isManager() || sharedEdit()) && keepsSubs();
+      allow update: if (isManager() || (sharedEdit() && !isAdmin())) && keepsSubs();
     }
 
     // Personal lists. Team leaders (and members with the department toggle) see the lists of people whose
     // main department they see; team leaders can also add tasks there. You delete tasks in your own list yourself.
     match /personal/{owner}/items/{itemId} {
       function fullAccess() {
-        return signedIn() && (owner == me() || (isManager() && (!isMgr(owner) || owner in sharedWith().get(me(), []))));
+        return signedIn() && (owner == me() || (isManager() && (!isMgr(owner) || owner in sharedWith().get(me(), [])))
+          || (isAdmin() && !isMgr(owner) && !isAdm(owner)));
       }
       allow read: if fullAccess()
         || (signedIn() && seesDept(deptOf(owner)) && resource.data.company in companies())
@@ -73,19 +78,20 @@ service cloud.firestore {
       allow update: if (fullAccess() || (signedIn() && seesDept(deptOf(owner))) || sharedEdit()) && keepsSubs();
     }
 
-    match /meta/directory { allow read: if signedIn(); allow write: if isManager(); }
+    match /meta/directory { allow read: if signedIn(); allow write: if isManager() || isAdmin(); }
     match /meta/managers { allow read: if signedIn(); allow write: if isRemy(); }
+    match /meta/admins { allow read: if signedIn(); allow write: if isRemy(); }
     match /meta/companies { allow read: if signedIn(); allow create: if isManager(); allow update, delete: if isRemy(); }
     // Everyone adds themselves to the sign-in list; nobody can drop others from it.
     match /meta/people {
       allow read, create: if signedIn();
       allow update: if signedIn() && request.resource.data.get('keys', []).hasAll(resource.data.get('keys', []));
-      allow delete: if isManager();
+      allow delete: if isManager() || isAdmin();
     }
     // Saved task lists (My Settings): your own; managers can see and fix anyone's.
     match /templates/{person} {
-      allow read: if signedIn() && (person == me() || isManager());
-      allow write: if signedIn() && (person == me() || isManager()) && request.resource.data.keys().hasOnly(['lists', 'updatedAt']);
+      allow read: if signedIn() && (person == me() || isManager() || isAdmin());
+      allow write: if signedIn() && (person == me() || isManager() || isAdmin()) && request.resource.data.keys().hasOnly(['lists', 'updatedAt']);
     }
     // Who's online: each person checks in their own devices; everyone signed in can see who's online.
     match /presence/{person} {
@@ -93,6 +99,6 @@ service cloud.firestore {
       allow write: if signedIn() && person == me() && request.resource.data.keys().hasOnly(['sessions']);
     }
     // Owner names from before the directory.
-    match /meta/team { allow read: if signedIn(); allow write: if isManager(); }
+    match /meta/team { allow read: if signedIn(); allow write: if isManager() || isAdmin(); }
   }
 }

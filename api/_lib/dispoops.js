@@ -57,7 +57,7 @@ function applyDispo(task, link, payload, ctx) {
   const created = !task, before = task ? J(task) : '';
   const title = 'DISPO OPS - ' + ((deal.address || '').trim() || 'Deal ' + deal.id);
   const t = task ? JSON.parse(before) : { id: 'do-' + deal.id, company: 'tchb', title, owner: ctx.owner.name, done: false, order: now,
-    subs: [], notes: [], source: APP, createdAt: now, createdBy: APP, ext: { app: 'dispo-ops', deal: deal.id, title }, log: [] };
+    subs: [], notes: [], source: APP, urg: 'ui', createdAt: now, createdBy: APP, ext: { app: 'dispo-ops', deal: deal.id, title }, log: [] };
   t.subs = t.subs || []; t.log = t.log || []; t.notes = t.notes || []; t.ext = t.ext || { app: 'dispo-ops', deal: deal.id };
   const log = (ev, x = {}) => t.log.push({ at: now, by: APP, ev, ...x });
   if (created) log(link && link.created ? 're-created (deleted in the hub)' : 'created', { title });

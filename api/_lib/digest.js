@@ -31,6 +31,11 @@ const dayShort = ms => { const p = parts(ms, { weekday: 'short', month: 'numeric
 
 // ---------------------------------------------------------------- whose tasks, what's open, what got done (as the app)
 const live = subs => (subs || []).filter(s => s.status !== 'cancelled');
+// Urgency (owner, 2026-12-14), as in the app: Still Open comes in a section per level, No Urgency Set last.
+const URG = { ui: ['Urgent & Important', '#BD2239', '#FBF0F2'], un: ['Urgent & Not Important', '#C2410C', '#FFF1E6'],
+  ni: ['Not Urgent & Important', '#4D458A', '#F5F4FA'], nn: ['Not Urgent & Not Important', '#5B6170', '#F0F1F4'] };
+const URG_ORDER = ['ui', 'un', 'ni', 'nn', ''];
+const urgOf = t => (URG[t.urg] ? t.urg : '');
 const statusOf = t => { const s = t.subs || [];
   if (s.length) { const l = live(s); return !l.length ? 'cancelled' : l.every(x => x.done) ? 'done' : l.some(x => x.done || x.status === 'progress') ? 'progress' : 'todo'; }
   return t.status === 'cancelled' ? 'cancelled' : t.done ? 'done' : t.status === 'progress' ? 'progress' : 'todo'; };
@@ -65,26 +70,26 @@ function personDigest({ key, tasks, keyOfName, nameOf, now, company }) {
     const subs = live(t.subs), tag = tagOf(t, key, nameOf), co = t.company === 'kpi' ? 'kpi' : 'tchb';
     if (!subs.length) {
       if (!mineTask) continue;
-      if (st === 'done') { if (inY(t.doneAt)) { c.done++; c.startOpen++; done.push({ title: t.title, tag, company: co, items: [], whole: true, at: t.doneAt }); } continue; }
+      if (st === 'done') { if (inY(t.doneAt)) { c.done++; c.startOpen++; done.push({ title: t.title, tag, urg: urgOf(t), company: co, items: [], whole: true, at: t.doneAt }); } continue; }
       c.open++; due(t.due); if (!(t.createdAt >= w.todayStart)) c.startOpen++;
-      open.push({ title: t.title, tag, company: co, status: st, done: 0, total: 0, due: t.due || 0, items: [] });
+      open.push({ title: t.title, tag, urg: urgOf(t), company: co, status: st, done: 0, total: 0, due: t.due || 0, items: [] });
       continue;
     }
     const my = subs.filter(s => (s.owner ? keyOfName(s.owner) === key : mineTask));
     if (!my.length) continue;
     const dy = my.filter(s => s.done && inY(s.doneAt)).sort((a, b) => a.doneAt - b.doneAt), op = my.filter(s => !s.done);
-    if (dy.length) { c.done += dy.length; done.push({ title: t.title, tag, company: co, items: dy.map(s => ({ title: s.title, at: s.doneAt })), at: dy[0].doneAt }); }
+    if (dy.length) { c.done += dy.length; done.push({ title: t.title, tag, urg: urgOf(t), company: co, items: dy.map(s => ({ title: s.title, at: s.doneAt })), at: dy[0].doneAt }); }
     if (mineTask && st === 'done' && inY(Math.max(...subs.map(s => s.doneAt || 0)))) finished.push(t.title);
     c.startOpen += dy.length + op.filter(s => !(s.createdAt >= w.todayStart)).length;
     if (op.length) {
       c.open += op.length; op.forEach(s => due(s.due));
-      open.push({ title: t.title, tag, company: co, status: st, done: subs.filter(s => s.done).length, total: subs.length, due: t.due || 0,
+      open.push({ title: t.title, tag, urg: urgOf(t), company: co, status: st, done: subs.filter(s => s.done).length, total: subs.length, due: t.due || 0,
         items: op.map((s, i) => ({ title: s.title, due: s.due || 0, i })).sort((a, b) => (a.due || Infinity) - (b.due || Infinity) || a.i - b.i) });
     }
   }
-  // Overdue first, then by the nearest due date (the task's or one of its open subtasks'), then the rest.
+  // By urgency section, then overdue first, then by the nearest due date (the task's or one of its open subtasks'), then the rest.
   const first = o => Math.min(o.due || Infinity, ...o.items.map(i => i.due || Infinity));
-  open.sort((a, b) => first(a) - first(b));
+  open.sort((a, b) => URG_ORDER.indexOf(a.urg) - URG_ORDER.indexOf(b.urg) || first(a) - first(b));
   done.sort((a, b) => a.at - b.at);
   return { open, done, finished, counts: c, window: w };
 }
@@ -127,7 +132,7 @@ function digestEmail(d, { first, now, site = SITE, company = 'tchb' }) {
   const subject = `Your ${b.short} Digest: ${c.done} Done Yesterday, ${c.open} Open, ${c.overdue} Overdue (${w.yShort})`;
   const preheader = `${first}, yesterday you finished ${plural(c.done, 'item')}. ${c.open} still open, ${c.overdue} overdue, ${c.dueToday} due today.`;
   const kpi = () => '';   // each email is one company's
-  const openCards = open.map(o => {
+  const openCard = o => {
     const late = o.items.some(i => i.due && i.due <= now) || (!o.items.length && o.due && o.due <= now);
     const [tf, tb] = TAG[o.tag[0]] || TAG.person;
     const st = o.status === 'progress' ? chip('IN PROGRESS', INDIGO, INDIGO_BG, 10) : chip('NOT STARTED', MUTED, LINE, 10);
@@ -140,17 +145,24 @@ function digestEmail(d, { first, now, site = SITE, company = 'tchb' }) {
       + `<td valign="top" style="${TEXT};font-size:14px;line-height:1.4;color:${INK};padding:4px 8px 4px 0">${esc(i.title)}</td>`
       + `<td valign="top" align="right" style="padding:3px 0;white-space:nowrap">${dueChip(i.due, now, w)}</td></tr>`).join('');
     return card(head + prog + tags + (lines ? `<div style="border-top:1px solid ${LINE};padding-top:6px">${table(lines)}</div>` : ''), late ? '#F1C7CF' : LINE);
-  }).join('');
+  };
+  // A heading per urgency section (only the ones with something in them).
+  const openCards = URG_ORDER.map(k => { const g = open.filter(o => (o.urg || '') === k); if (!g.length) return '';
+    const [label, fg, bg] = URG[k] || ['No Urgency Set', MUTED, LINE];
+    return `<tr><td style="padding:4px 0 8px"><span style="display:inline-block;width:5px;height:16px;border-radius:3px;vertical-align:-3px;background:${k ? fg : '#C9C7D4'}"></span>`
+      + `<span style="${HEAD};font-size:15px;color:${fg};padding-left:8px">${esc(label)}</span> ${chip(String(g.length), fg, bg, 11)}`
+      + (k ? '' : `<span style="${TEXT};font-size:12px;color:${MUTED}"> &nbsp;Set its urgency in the hub</span>`) + `</td></tr>` + g.map(openCard).join(''); }).join('');
+  const urgNote = g => (URG[g.urg] ? ' · ' + URG[g.urg][0] : '');
   const doneRows = done.map(g => g.whole
     ? `<tr><td style="padding:2px 0 10px;${TEXT};font-size:14px;color:${BODY}">${chip('Done', GREEN, '#ffffff')} &nbsp;<b style="${HEAD};color:${INK}">${esc(g.title)}</b>`
-      + ` <span style="font-size:12px;color:${MUTED}">· ${esc(g.tag[1])} · ${clock(g.at)}</span>${kpi(g)}</td></tr>`
-    : `<tr><td style="padding:2px 0 10px"><div style="${HEAD};font-size:15px;color:${INK}">${esc(g.title)} <span style="${TEXT};font-weight:400;font-size:12px;color:${MUTED}">· ${esc(g.tag[1])}</span>${kpi(g)}</div>`
+      + ` <span style="font-size:12px;color:${MUTED}">· ${esc(g.tag[1])}${esc(urgNote(g))} · ${clock(g.at)}</span>${kpi(g)}</td></tr>`
+    : `<tr><td style="padding:2px 0 10px"><div style="${HEAD};font-size:15px;color:${INK}">${esc(g.title)} <span style="${TEXT};font-weight:400;font-size:12px;color:${MUTED}">· ${esc(g.tag[1])}${esc(urgNote(g))}</span>${kpi(g)}</div>`
       + table(g.items.map(i => `<tr><td width="20" valign="top" style="${HEAD};font-size:13px;color:${GREEN};padding:3px 0">&#10003;</td>`
         + `<td valign="top" style="${TEXT};font-size:14px;color:${BODY};padding:3px 8px 3px 0;text-decoration:line-through;text-decoration-color:#B9B6C6">${esc(i.title)}</td>`
         + `<td valign="top" align="right" style="${TEXT};font-size:12px;color:${MUTED};white-space:nowrap;padding:4px 0">${clock(i.at)}</td></tr>`).join('')) + '</td></tr>').join('')
     + finished.map(f => `<tr><td style="padding:2px 0 6px;${TEXT};font-size:14px;color:${BODY}">${chip('Task Finished', GREEN, '#ffffff')} &nbsp;${esc(f)}</td></tr>`).join('');
   const note = text => `<tr><td style="padding:0 0 12px">${table(`<tr><td style="padding:14px 16px;${TEXT};font-size:14px;color:${BODY}">${esc(text)}</td></tr>`, `background:#ffffff;border:1px solid ${LINE};border-radius:14px`)}</td></tr>`;
-  const body = section('Still Open', INDIGO, open.length ? 'Overdue first, then by due date' : '') + (openCards || note('Nothing open for you. Nice work.'))
+  const body = section('Still Open', INDIGO, open.length ? 'By urgency, overdue first' : '') + (openCards || note('Nothing open for you. Nice work.'))
     + section(`Done ${w.yDay}`, GREEN, `${plural(c.done, 'item')}${finished.length ? ' · ' + plural(finished.length, 'task') + ' finished' : ''}`)
     + (doneRows ? card(table(doneRows), '#CBEBD7', GREEN_BG) : note(`Nothing was ticked off ${w.yDay}.`));
   const header = table(`<tr><td><img src="${esc(site)}/${b.logo}" width="${b.w}" height="${b.h}" alt="${esc(b.name)}" style="display:block;border:0"></td>`

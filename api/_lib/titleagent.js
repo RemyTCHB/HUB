@@ -53,7 +53,7 @@ function applyDeal(task, link, payload, ctx) {
   const created = !task, before = task ? J(task) : '';
   const title = 'Title - ' + ((deal.address || '').trim() || 'Deal ' + deal.id);
   const t = task ? JSON.parse(before) : { id: 'ta-' + deal.id, company: ctx.company || 'tchb', title, owner: ctx.owner.name, done: false, order: now,
-    subs: [], notes: [], source: AGENT, createdAt: now, createdBy: AGENT, ext: { app: 'title-agent', deal: deal.id, title, keys: [] }, log: [] };
+    subs: [], notes: [], source: AGENT, urg: 'ui', createdAt: now, createdBy: AGENT, ext: { app: 'title-agent', deal: deal.id, title, keys: [] }, log: [] };
   t.subs = t.subs || []; t.ext = t.ext || { app: 'title-agent', deal: deal.id, keys: [] }; t.log = t.log || [];
   const log = (ev, x = {}) => t.log.push({ at: now, by: AGENT, ev, ...x });
   if (created) log('created', { title });
@@ -130,14 +130,20 @@ function verify(secret, body, ts, sig, nowSec = Math.floor(Date.now() / 1000)) {
 const TEAM_DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
 const deptsFrom = list => { const d = (Array.isArray(list) ? list : []).map(x => String(x).toUpperCase()).filter(x => TEAM_DEPTS.includes(x));
   return d.length ? [...new Set(d)] : ['TC']; };
-function teamFor(people, managers, depts = ['TC']) {
-  const isM = k => managers.includes(k), rec = k => people[k] || {};
+// all: the whole team as the hub's Team Members shows it (owner, 2026-12-14): Managers, Admins, each department, then
+// No Department, with role 'admin' for Admins and each person's Sees, Dept View and place. Without all, Admins come
+// back as managers (they have Manager powers) for apps that only know manager / lead / member.
+function teamFor(people, managers, depts = ['TC'], { admins = [], all = false } = {}) {
+  const isM = k => managers.includes(k), isA = k => !isM(k) && admins.includes(k), isB = k => isM(k) || isA(k), rec = k => people[k] || {};
   const by = (a, b) => (rec(a).order || 999) - (rec(b).order || 999) || (rec(a).name || a).localeCompare(rec(b).name || b);
-  const inDept = d => Object.keys(people).filter(k => !isM(k) && rec(k).dept === d).sort((a, b) => (rec(b).role === 'lead') - (rec(a).role === 'lead') || by(a, b));
-  return [...[...new Set(managers)].sort(by), ...deptsFrom(depts).flatMap(inDept)].map(k => {
-    const r = rec(k);
-    return { name: (r.name || '').trim() || k, email: k, role: isM(k) ? 'manager' : r.role === 'lead' ? 'lead' : 'member', dept: r.dept || '', photo: r.photo || '' };
+  const inDept = d => Object.keys(people).filter(k => !isB(k) && rec(k).dept === d).sort((a, b) => (rec(b).role === 'lead') - (rec(a).role === 'lead') || by(a, b));
+  const noDept = all ? Object.keys(people).filter(k => !isB(k) && !TEAM_DEPTS.includes(rec(k).dept)).sort(by) : [];
+  const adms = [...new Set(admins)].filter(k => isA(k) && people[k]).sort(by);
+  return [...[...new Set(managers)].sort(by), ...adms, ...(all ? TEAM_DEPTS : deptsFrom(depts)).flatMap(inDept), ...noDept].map(k => {
+    const r = rec(k), role = isM(k) ? 'manager' : isA(k) ? (all ? 'admin' : 'manager') : r.role === 'lead' ? 'lead' : 'member';
+    return { name: (r.name || '').trim() || k, email: k, role, dept: isB(k) ? '' : r.dept || '', photo: r.photo || '',
+      ...(all ? { sees: isB(k) ? TEAM_DEPTS : (r.sees || []).filter(d => TEAM_DEPTS.includes(d)), deptView: isB(k) ? true : !!r.deptView, order: r.order || 999 } : {}) };
   });
 }
 
-module.exports = { AGENT, DONE, applyDeal, hubChanges, dueMs, sign, verify, hash, toHub, teamFor, deptsFrom };
+module.exports = { AGENT, DONE, applyDeal, hubChanges, dueMs, sign, verify, hash, toHub, teamFor, deptsFrom, TEAM_DEPTS };

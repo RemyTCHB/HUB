@@ -18,7 +18,7 @@ module.exports = async (req, res) => {
   if (!/^[^@\s]+@totalchb\.com$/.test(email)) return send(res, 400, { error: 'Which person?' });
   try {
     const who = await team(), me = personKey(email);
-    const { rule, result } = tcDeleteCheck({ me, people: who.people, managers: who.managers, conf: readPasswords(process.env.HUB_DELETE_PASSWORDS), password: ask.password });
+    const { rule, result } = tcDeleteCheck({ me, people: who.people, managers: [...who.managers, ...(who.admins || [])], conf: readPasswords(process.env.HUB_DELETE_PASSWORDS), password: ask.password });
     if (result === 'refused') { console.log('tc-checklist delete: not allowed'); return send(res, 403, { error: rule.refuse }); }
     if (ask.ask) return send(res, 200, { need: rule.need === 'confirm' ? 'confirm' : 'password', own: rule.need === 'person' });
     if (result === 'unset') { console.log('tc-checklist delete: no password set'); return send(res, 503, { error: 'Delete passwords are not set up yet. Ask Remy.' }); }

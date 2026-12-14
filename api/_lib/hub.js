@@ -22,15 +22,17 @@ async function rawBody(req) {
   return Buffer.concat(chunks).toString('utf8');
 }
 
-// Who is who: names, managers and company access, as the app reads them.
+// Who is who: names, managers, admins and company access, as the app reads them. Admins (meta/admins, set by Remy) have
+// Manager powers in every department but no MGMT tasks.
 async function team() {
-  const [d, m] = await Promise.all([db().doc('meta/directory').get(), db().doc('meta/managers').get()]);
+  const [d, m, a] = await Promise.all([db().doc('meta/directory').get(), db().doc('meta/managers').get(), db().doc('meta/admins').get()]);
   const people = (d.exists && d.data().people) || {}, managers = [...ROOT_MANAGERS, ...((m.exists && m.data().keys) || [])];
+  const admins = ((a.exists && a.data().keys) || []).filter(k => !managers.includes(k));
   const keyOfName = n => { n = (n || '').trim().toLowerCase(); return Object.keys(people).find(k => (people[k].name || '').trim().toLowerCase() === n) || ''; };
-  return { people, managers, keyOfName, nameOf: k => (people[k] && people[k].name) || k,
-    // '<company>:<login>' for everyone else who owns part of the task (the app's membersOf)
+  return { people, managers, admins, keyOfName, nameOf: k => (people[k] && people[k].name) || k,
+    // '<company>:<login>' for everyone else who owns part of the task (the app's membersOf); no admins on MGMT tasks
     members: (t, list) => [...new Set([t.owner, ...(t.subs || []).map(s => s.owner)].map(keyOfName)
-      .filter(k => k && k !== list && !managers.includes(k)).map(k => (t.company || 'tchb') + ':' + k))].sort() };
+      .filter(k => k && k !== list && !managers.includes(k) && !(!list && admins.includes(k))).map(k => (t.company || 'tchb') + ':' + k))].sort() };
 }
 
 const send = (res, code, body) => { res.statusCode = code; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)); };

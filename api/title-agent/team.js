@@ -1,6 +1,7 @@
 // POST /api/title-agent/team: an app asks who is on the team (signed with the shared secret). Body {} gives the Managers
 // and the TC department (the Title Commitment Agent); {"depts": ["TC", "DISPO"]} adds those departments (TC Checklist).
-// Answers name, email, role, dept, photo from the team directory.
+// Answers name, email, role, dept, photo from the team directory. {"all": true} gives the whole team as the hub's Team
+// Members shows it (Managers, Admins, every department), with role 'admin', sees, deptView and order.
 // Signed with TITLE_AGENT_SYNC_SECRET (the agent), TC Checklist's own secret (TC_CHECKLIST_SYNC_SECRET or
 // TC_CHECKLIST_SECRET) or Dispo Ops' own secret (DISPO_OPS_SECRET). Here those two open only this read-only list, not
 // the task sync or the Title Agent's passwords.
@@ -18,8 +19,8 @@ module.exports = async (req, res) => {
   let ask; try { ask = JSON.parse(body) || {}; } catch (e) { return send(res, 400, { error: 'Not JSON.' }); }
   const depts = deptsFrom(ask.depts);
   try {
-    const who = await team(), people = teamFor(who.people, who.managers, depts);
-    console.log(`title-agent team: ${people.filter(p => p.role === 'manager').length} managers, ${people.filter(p => p.role !== 'manager').length} in ${depts.join('+')}`);
+    const all = ask.all === true, who = await team(), people = teamFor(who.people, who.managers, depts, { admins: who.admins, all });
+    console.log(`title-agent team: ${people.length} people${all ? ' (all)' : ' in ' + depts.join('+')}`);
     send(res, 200, { people });
   } catch (e) {
     console.error('title-agent team failed', e);

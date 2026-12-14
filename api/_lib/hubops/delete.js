@@ -26,7 +26,7 @@ module.exports = async (req, res) => {
       if (!snap.exists) return { code: 200, body: { ok: true, gone: true } };
       const t = snap.data(), sub = kind === 'sub' ? (t.subs || []).find(s => s.id === sid) : null;
       if (kind === 'sub' && !sub) return { code: 200, body: { ok: true, gone: true } };
-      const rule = deleteRule({ me, kind, list, task: t, people: who.people, managers: who.managers, keyOfName: who.keyOfName,
+      const rule = deleteRule({ me, kind, list, task: t, people: who.people, managers: who.managers, admins: who.admins, keyOfName: who.keyOfName,
         hasOwnPassword: !!(conf.people || {})[me] });
       if (rule.refuse) return { code: 403, body: { error: rule.refuse }, why: 'not allowed' };
       const pw = passwordCheck(rule, me, password, conf);

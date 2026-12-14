@@ -1121,6 +1121,13 @@ h1, h2, h3, h4 {
           </sc-for>
         </div>
       </sc-if>
+      <sc-if value="{{ showDd }}" hint-placeholder-val="{{ false }}">
+        <div role="group" aria-label="DISPO view" style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: center; max-width: 100%;">
+          <sc-for list="{{ ddTabs }}" as="d" hint-placeholder-count="2">
+            <button sc-camel-on-click="{{ d.onClick }}" aria-pressed="{{ d.on }}" title="{{ d.hint }}" style="cursor: pointer; display: inline-flex; gap: 7px; align-items: center; border-radius: 12px; padding: 8px 16px; font-family: var(--font-display); font-weight: 800; font-size: 14px; white-space: nowrap; border: 1.5px solid {{ d.edge }}; background: {{ d.bg }}; color: {{ d.color }};"><sc-if value="{{ d.cal }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"></path></svg></sc-if>{{ d.label }}<span style="font-weight: 700; font-size: 12px; border-radius: 999px; padding: 0 8px; background: {{ d.countBg }};">{{ d.count }}</span></button>
+          </sc-for>
+        </div>
+      </sc-if>
       <sc-if value="{{ showBack }}" hint-placeholder-val="{{ false }}">
         <button sc-camel-on-click="{{ goBack }}" style="border: 1px solid var(--border-strong); background: var(--surface-card); color: var(--tchb-indigo-700); cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 0 14px; min-height: 36px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 13px;" style-hover="background: var(--tchb-indigo-050);"><svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7"></path><path d="M19 12H5"></path></svg>Back To Sign In</button>
       </sc-if>
@@ -1160,6 +1167,7 @@ h1, h2, h3, h4 {
         <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg>
       </button>
       </sc-if>
+      <button sc-camel-on-click="{{ openNewUrg }}" title="Urgency (required)" aria-haspopup="listbox" style="display: flex; align-items: center; gap: 8px; flex: none; padding: 0 14px; height: 44px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-size: 14px; font-weight: 700; white-space: nowrap; {{ newUrgStyle }} {{ mo.addUrg }}"><sc-if value="{{ newUrgSet }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 999px; flex: none; background: {{ newUrgColor }};"></span></sc-if>{{ newUrgLabel }}<svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button>
       <div style="display: contents; {{ mo.btnWrap }}"><x-import component-from-global-scope="TotalCashHomeBuyersDesignSystem_161e1a.Button" variant="primary" sc-camel-on-click="{{ addTask }}" hint-size="120px,48px">Add Task</x-import></div>
       <sc-if value="{{ showTplBtns }}" hint-placeholder-val="{{ false }}">
         <div aria-hidden="true" style="{{ tplBreak }}"></div>
@@ -1227,6 +1235,14 @@ h1, h2, h3, h4 {
 
     <section style="display: flex; flex-direction: column; gap: 14px;">
       <sc-for list="{{ visibleTasks }}" as="t" hint-placeholder-count="3">
+        <sc-if value="{{ t.secHead }}" hint-placeholder-val="{{ false }}">
+          <div role="heading" aria-level="3" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 -4px; {{ t.secTop }}">
+            <span aria-hidden="true" style="width: 6px; height: 24px; border-radius: 4px; flex: none; {{ t.secBar }}"></span>
+            <span style="font-family: var(--font-display); font-weight: 800; font-size: 19px; color: {{ t.secColor }};">{{ t.secLabel }}</span>
+            <span style="font-family: var(--font-display); font-weight: 800; font-size: 12px; border-radius: 999px; padding: 1px 9px; background: var(--tchb-gray-100); color: {{ t.secColor }};">{{ t.secCount }}</span>
+            <span style="font-size: 13px; font-style: italic; color: var(--text-muted);">{{ t.secHint }}</span>
+          </div>
+        </sc-if>
         <article data-tid="{{ t.id }}" sc-camel-on-drag-over="{{ t.onDragOver }}" sc-camel-on-drop="{{ t.onDrop }}" style="background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; transition: opacity 120ms; outline-offset: 2px; opacity: {{ t.dragOpacity }}; outline: {{ t.dropOutline }}; {{ t.dueEdge }}">
           <div style="display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto auto auto; align-items: center; gap: 14px; padding: 16px 18px 16px 8px; {{ mo.card }}">
             <button draggable="{{ gripDraggable }}" sc-camel-on-drag-start="{{ t.onDragStart }}" sc-camel-on-drag-end="{{ onDragEnd }}" sc-camel-on-pointer-down="{{ t.onGripDown }}" sc-camel-on-pointer-move="{{ onGripMove }}" sc-camel-on-pointer-up="{{ onGripUp }}" sc-camel-on-pointer-cancel="{{ onGripCancel }}" title="Drag to reorder" style="width: 24px; height: 36px; margin-right: -8px; border: none; background: transparent; border-radius: 8px; cursor: grab; color: var(--tchb-gray-300); display: flex; align-items: center; justify-content: center; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; {{ mo.grip }} {{ mo.taskGrip }} {{ t.hideGrip }}" style-hover="color: var(--tchb-indigo-700); background: var(--tchb-indigo-050);">
@@ -1250,6 +1266,7 @@ h1, h2, h3, h4 {
                   <span title="{{ t.metaTitle }}" style="font-size: 13px; color: var(--text-muted);">{{ t.meta }}</span>
                   <sc-if value="{{ t.hasProgLine }}" hint-placeholder-val="{{ false }}">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; min-width: 0; {{ mo.progLine }}">
+                      <button sc-camel-on-click="{{ t.openUrg }}" title="Urgency" aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; color: {{ t.urgFg }}; {{ t.urgStyle }}"><sc-if value="{{ t.hasUrgDot }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; flex: none; background: {{ t.urgFg }};"></span></sc-if>{{ t.urgLabel }}<svg width="11" height="11" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button>
                       <sc-if value="{{ t.ringPhone }}" hint-placeholder-val="{{ false }}"><span title="{{ t.ringTitle }}" style="display: flex; flex: none;"><div aria-hidden="true" style="width: {{ ringBox }}; height: {{ ringBox }}; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: conic-gradient({{ t.ringColor }} {{ t.pct }}, var(--tchb-gray-100) 0);"><b style="width: {{ ringIn }}; height: {{ ringIn }}; border-radius: 999px; background: var(--surface-card); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: {{ ringFont }}; color: {{ t.ringText }}; font-variant-numeric: tabular-nums;">{{ t.pct }}</b></div></span></sc-if>
                       <sc-if value="{{ t.hasBar }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 260px; max-width: 420px; min-width: 0; {{ mo.barBlock }}"><div style="flex: 1 1 120px; min-width: 60px; height: 6px; border-radius: 999px; background: var(--tchb-gray-100); overflow: hidden;"><i style="display: block; height: 100%; width: {{ t.pct }}; border-radius: 999px; background: {{ t.barColor }}; transition: width 400ms cubic-bezier(0.2,0.8,0.3,1);"></i></div><span style="font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">{{ t.barLabel }}</span></div></sc-if>
                       <sc-if value="{{ t.hasTag }}" hint-placeholder-val="{{ false }}"><span title="{{ t.tagTitle }}" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 4px 10px; box-sizing: border-box; max-width: 100%; line-height: 1.3; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: normal; text-transform: uppercase; background: {{ t.tagBg }}; color: {{ t.tagFg }}; {{ t.tagEdge }}"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path sc-camel-d="{{ t.tagIcon }}"></path></svg>{{ t.tagText }}</span></sc-if>
@@ -1738,6 +1755,8 @@ h1, h2, h3, h4 {
             <input value="{{ upAddress }}" sc-camel-on-input="{{ onUpAddress }}" sc-camel-auto-focus="{{ true }}" placeholder="e.g. 123 Main St, Akron OH 44301" style="border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; font-family: var(--font-body); font-size: 15px; color: var(--text-body); outline: none; background: var(--surface-card); width: 100%; box-sizing: border-box; {{ mo.input16 }}" style-focus="border-color: var(--tchb-indigo-500); box-shadow: var(--focus-ring);">
           </label>
           <div style="font-size: 13px; color: var(--text-muted);">The task will be named <b style="color: var(--tchb-indigo-700);">{{ upTitle }}</b></div>
+          <div role="group" aria-label="Urgency" style="display: flex; flex-direction: column; gap: 6px;"><span style="font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text-muted);">Urgency (required)</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;"><sc-for list="{{ upUrg }}" as="u" hint-placeholder-count="4"><button sc-camel-on-click="{{ u.onClick }}" aria-pressed="{{ u.on }}" style="display: flex; align-items: center; gap: 7px; text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: {{ u.color }}; {{ u.style }}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; flex: none; background: {{ u.color }};"></span>{{ u.label }}</button></sc-for></div></div>
           <label style="display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); border: 1px dashed var(--border-strong); cursor: pointer; background: var(--surface-subtle);">
             <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; color: var(--tchb-indigo-700);"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"></path></svg>
             <span style="flex: 1; min-width: 0; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); word-break: break-word;">{{ upFileLabel }}</span>
@@ -1771,6 +1790,8 @@ h1, h2, h3, h4 {
       <label style="display: flex; flex-direction: column; gap: 6px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text-muted);">What should the task be called?
         <input value="{{ depName }}" sc-camel-auto-focus="{{ true }}" sc-camel-on-input="{{ onDepName }}" sc-camel-on-key-down="{{ onDepKey }}" placeholder="e.g. TC - 123 Main St" style="border: 1px solid var(--border-strong); border-radius: 8px; padding: 10px 12px; font-family: var(--font-body); font-size: 15px; color: var(--text-body); outline: none; background: var(--surface-card); width: 100%; box-sizing: border-box; {{ mo.input16 }}" style-focus="border-color: var(--tchb-indigo-500); box-shadow: var(--focus-ring);">
       </label>
+      <div role="group" aria-label="Urgency" style="display: flex; flex-direction: column; gap: 6px;"><span style="font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--text-muted);">Urgency (required)</span>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;"><sc-for list="{{ depUrg }}" as="u" hint-placeholder-count="4"><button sc-camel-on-click="{{ u.onClick }}" aria-pressed="{{ u.on }}" style="display: flex; align-items: center; gap: 7px; text-align: left; padding: 8px 10px; border-radius: 10px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: {{ u.color }}; {{ u.style }}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; flex: none; background: {{ u.color }};"></span>{{ u.label }}</button></sc-for></div></div>
       <sc-if value="{{ depHasErr }}" hint-placeholder-val="{{ false }}"><div role="alert" style="font-size: 13px; font-weight: 700; color: var(--tchb-red-500);">{{ depErr }}</div></sc-if>
       <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 4px;">
         <button sc-camel-on-click="{{ closeDeploy }}" style="border: 1px solid var(--border-strong); cursor: pointer; border-radius: 8px; padding: 7px 12px; font-family: var(--font-display); font-weight: 700; font-size: 13px; color: var(--tchb-indigo-700); background: var(--surface-card); padding: 10px 16px; font-size: 14px;" style-hover="background: var(--tchb-indigo-050);">Cancel</button>
@@ -1878,6 +1899,7 @@ h1, h2, h3, h4 {
                   <span style="width: 36px; height: 20px; flex: none; border-radius: 999px; position: relative; transition: background 140ms; background: {{ pr.trackBg }};"><span style="position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 999px; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.25); transition: transform 140ms; transform: {{ pr.knobX }};"></span></span>Dept View
                 </button>
               </sc-if>
+              <sc-if value="{{ pr.isAdmRow }}" hint-placeholder-val="{{ false }}"><span style="font-size: 13px; font-weight: 700; color: var(--tchb-green-600); white-space: nowrap;">{{ pr.admNote }}</span></sc-if>
               <div role="group" aria-label="Companies" title="Companies they can open" style="display: flex; align-items: center; gap: 4px;">
                 <sc-for list="{{ pr.cos }}" as="c" hint-placeholder-count="2">
                   <button sc-camel-on-click="{{ c.onClick }}" aria-pressed="{{ c.on }}" style="border: 1px solid {{ c.border }}; cursor: pointer; padding: 4px 8px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; background: {{ c.bg }}; color: {{ c.fg }}; {{ c.lock }} {{ mo.chip }}">{{ c.label }}</button>
@@ -1989,7 +2011,7 @@ const OWN_DELETE_PW = ['brandy@totalchb.com'];   // people with their own delete
 const MANAGER_CAN_SEE = {};   // managers who may see another manager's personal tasks, e.g. { 'systems@totalchb.com': ['brandy@totalchb.com'] }
 const personKey = email => SAME_PERSON[email] || email;
 const DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
-const ROLE_LABEL = { manager: 'Manager', lead: 'Team Leader', member: 'Member' };
+const ROLE_LABEL = { manager: 'Manager', admin: 'Admin', lead: 'Team Leader', member: 'Member' };
 // The team directory (meta/directory), written once if none is saved yet; managers change it later in People.
 // [name, sign-in email, role, main department, departments a team leader sees]
 const SEED = [
@@ -2079,6 +2101,7 @@ const stamp = (prev, t, by) => {
   if (prev) prev.subs.forEach(p => { if (!t.subs.some(s => s.id === p.id)) add('subtask removed', { sid: p.id, title: p.title }); });
   if (prev && (prev.owner || '') !== (t.owner || '')) add('owner', { to: t.owner || 'Unassigned' });
   if (prev && (prev.due || null) !== (t.due || null)) add('due', { due: t.due || null });
+  if (prev && (prev.urg || '') !== (t.urg || '')) add('urgency', { to: t.urg || '' });
   const next = { ...t, subs }, was = prev ? statusOf(prev) : 'todo', is = statusOf(next);
   if (prev && was !== is) add(evOf(was, is));
   const out = prev ? mark(next, was, is) : { createdAt: now, ...(by ? { createdBy: by } : {}), ...mark(next, 'todo', is) };
@@ -2091,6 +2114,7 @@ const evText = e => { const q = e.title ? '“' + e.title + '”' : '';
   if (e.ev === 'subtask removed') return 'Removed subtask ' + q;
   if (e.ev === 'owner') return (e.sid ? q + ' assigned to ' : 'Assigned to ') + e.to;
   if (e.ev === 'due') return (e.sid ? q + ' due date ' : 'Due date ') + (e.due ? 'set to ' + when(e.due) : 'removed');
+  if (e.ev === 'urgency') return URG[e.to] ? 'Urgency set to ' + URG[e.to][0] : 'Urgency cleared';
   if (e.ev in EV) return e.sid ? q + ' ' + EV[e.ev] : 'Task ' + EV[e.ev];
   return e.ev.charAt(0).toUpperCase() + e.ev.slice(1) + (q && e.ev !== 'pushed to live' ? ' ' + q : ''); };
 // Saving without losing anyone's work: when a task changed on the server while you were editing it, your changes
@@ -2144,6 +2168,17 @@ const TAGS = {
 };   // tasks other apps create (api/title-agent, api/dispo-ops, api/dispo-daily); CSV uploads and template deployments
 // Which tag a connected app's task gets; any other app: 'agent' (gold).
 const SOURCE_TAG = { [AGENT_TITLE]: 'title', 'DISPO OPS': 'dispo', 'DISPO DAILY': 'dispodaily' };
+// Urgency (owner, 2026-12-14): every new task needs one; tasks from other apps come in as Urgent & Important; older
+// tasks have none until someone sets it. Task lists show a section per level, No Urgency Set first.
+// key: [label, short label, colour (light), colour (dark), what it means]
+const URG = {
+  ui: ['Urgent & Important', 'Urgent · Important', '#bd2239', '#f0778a', 'Do it now'],
+  un: ['Urgent & Not Important', 'Urgent · Not Important', '#c2410c', '#f6a066', 'Do it soon, or hand it off'],
+  ni: ['Not Urgent & Important', 'Not Urgent · Important', '#4d458a', '#aaa3e6', 'Plan it'],
+  nn: ['Not Urgent & Not Important', 'Not Urgent · Not Important', '#5b6170', '#a9afbb', 'When there is time'],
+};
+const URG_ORDER = ['', 'ui', 'un', 'ni', 'nn'];
+const urgOf = t => URG[t.urg] ? t.urg : '';
 // Saved task lists (templates/<login>: { lists: [{ id, name, subs: [title, ...] }] }). Monz starts with the TC lists;
 // keep in step with STARTER in api/_lib/templates.js (the GHL webhook deploys her TC Deal Tasks).
 const STARTER_TEMPLATES = { 'monz@totalchb.com': [
@@ -2219,7 +2254,8 @@ const MOBILE = {
   hero: 'gap: 4px;',
   h1: 'font-size: 30px;',
   addBar: 'padding: 10px; gap: 8px;',
-  addInput: 'flex: 1 1 100%; min-width: 0;',
+  addInput: 'flex: 1 1 100%; min-width: 0; order: -2;',
+  addUrg: 'flex: 1 1 100%; justify-content: center; order: -1;',   // phones: the urgency on its own row under the task name
   addOwner: 'flex: 1 1 0; min-width: 0; min-height: 46px;',
   ellip: 'min-width: 0; overflow: hidden; text-overflow: ellipsis;',
   btnWrap: 'display: grid; flex: none; min-height: 44px;',
@@ -2294,7 +2330,7 @@ class Component extends DCLogic {
     if (!dir || typeof dir !== 'object') dir = DEFAULT_DIRECTORY;
     let mode = 'light', openMap = {};
     try { mode = localStorage.getItem(KEY + '-mode') || 'light'; openMap = JSON.parse(localStorage.getItem(KEY + '-open')) || {}; } catch (e) {}
-    this.state = { mob: isPhone(), tiny: isTiny(), mid: isMid(), compact: false, stuck: false, pinTop: 0, impTop: 0, fades: {}, lastSaved: 0, kb: 0, mode, openMap, cloud: 'init', user: null, authError: '', team, dir, mgrs: [], cos: DEFAULT_COMPANIES, dept: 'all', pd: null, np: { name: '', email: '', role: 'member', dept: '' }, uploading: {}, folderOpen: {}, menu: null, tasks: loadOffline(), forWho: '', scope: 'offline', errs: {}, people: {}, toast: '', company, filter: 'pending', ownerFilter: '', newTask: '', newSubs: [], newSubDraft: '', newOwner: '', drafts: {}, undo: null, del: null, search: '', searchOpen: false, myTpls: [], settings: null, deploy: null, upl: null };
+    this.state = { mob: isPhone(), tiny: isTiny(), mid: isMid(), compact: false, stuck: false, pinTop: 0, impTop: 0, fades: {}, lastSaved: 0, kb: 0, mode, openMap, cloud: 'init', user: null, authError: '', team, dir, mgrs: [], cos: DEFAULT_COMPANIES, dept: 'all', pd: null, np: { name: '', email: '', role: 'member', dept: '' }, uploading: {}, folderOpen: {}, menu: null, tasks: loadOffline(), forWho: '', scope: 'offline', errs: {}, people: {}, toast: '', company, filter: 'pending', ownerFilter: '', newTask: '', newSubs: [], newSubDraft: '', newOwner: '', newUrg: '', drafts: {}, undo: null, del: null, search: '', searchOpen: false, myTpls: [], settings: null, deploy: null, upl: null };
   }
   applyTheme(company, mode) {
     const el = document.documentElement, dark = mode === 'dark', kpi = company === 'kpi';
@@ -2348,12 +2384,16 @@ class Component extends DCLogic {
   }
   // ---------- who is who ----------
   isMgr(k) { return ROOT_MANAGERS.includes(k) || (this.state.mgrs || []).includes(k); }
+  // Admins (owner, 2026-12-14): Manager powers in every department, but no MGMT tasks, and Login As only for Team Leaders
+  // and Members. Remy adds them (meta/admins).
+  isAdm(k) { return !this.isMgr(k) && (this.state.admins || []).includes(k); }
+  isBoss(k) { return this.isMgr(k) || this.isAdm(k); }
   rec(k) { return (this.state.dir || {})[k] || {}; }
-  deptOf(k) { return this.isMgr(k) ? '' : this.rec(k).dept || ''; }
+  deptOf(k) { return this.isBoss(k) ? '' : this.rec(k).dept || ''; }
   cosOf(k) { return this.isMgr(k) ? ['tchb', 'kpi'] : (this.state.cos || {})[k] || ['tchb']; }
-  roleOf(k) { return this.isMgr(k) ? 'manager' : this.rec(k).role === 'lead' ? 'lead' : 'member'; }
+  roleOf(k) { return this.isMgr(k) ? 'manager' : this.isAdm(k) ? 'admin' : this.rec(k).role === 'lead' ? 'lead' : 'member'; }
   // Departments whose tasks this person sees in Team: managers all; others only with the department toggle on.
-  seesOf(k) { if (this.isMgr(k)) return DEPTS; const r = this.rec(k); return r.deptView ? (r.sees || []).filter(d => DEPTS.includes(d)) : []; }
+  seesOf(k) { if (this.isBoss(k)) return DEPTS; const r = this.rec(k); return r.deptView ? (r.sees || []).filter(d => DEPTS.includes(d)) : []; }
   nameOf(k) { return this.rec(k).name || (this.state.people || {})[k] || k; }
   keyOfName(n) { n = (n || '').trim().toLowerCase(); if (!n) return ''; const d = this.state.dir || {}; return Object.keys(d).find(k => (d[k].name || '').trim().toLowerCase() === n) || ''; }
   myName() { return this.rec(this._key).name || this._name; }
@@ -2365,9 +2405,9 @@ class Component extends DCLogic {
   groups(co, keep = () => true) {
     const d = this.state.dir || {}, by = (a, b) => (d[a].order || 999) - (d[b].order || 999);
     const keys = Object.keys(d).filter(k => d[k].name && this.cosOf(k).includes(co) && keep(k));
-    const out = [['Managers', keys.filter(k => this.isMgr(k)).sort(by)]];
-    DEPTS.forEach(dp => out.push([dp, keys.filter(k => !this.isMgr(k) && d[k].dept === dp).sort((a, b) => (d[b].role === 'lead') - (d[a].role === 'lead') || by(a, b))]));
-    out.push(['No Department', keys.filter(k => !this.isMgr(k) && !DEPTS.includes(d[k].dept)).sort(by)]);
+    const out = [['Managers', keys.filter(k => this.isMgr(k)).sort(by)], ['Admins', keys.filter(k => this.isAdm(k)).sort(by)]];
+    DEPTS.forEach(dp => out.push([dp, keys.filter(k => !this.isBoss(k) && d[k].dept === dp).sort((a, b) => (d[b].role === 'lead') - (d[a].role === 'lead') || by(a, b))]));
+    out.push(['No Department', keys.filter(k => !this.isBoss(k) && !DEPTS.includes(d[k].dept)).sort(by)]);
     return out.filter(g => g[1].length);
   }
   // Signed in: the directory, managers and company access first, then the task lists they allow (syncListeners).
@@ -2394,6 +2434,7 @@ class Component extends DCLogic {
       loaded('dir', { dir });
     }, e => { console.warn(e); loaded('dir', {}); }));
     ls.push(db.doc('meta/managers').onSnapshot(d => loaded('mgrs', { mgrs: (d.exists && d.data().keys) || [] }), e => { console.warn(e); loaded('mgrs', {}); }));
+    ls.push(db.doc('meta/admins').onSnapshot(d => loaded('adms', { admins: (d.exists && d.data().keys) || [] }), e => { console.warn(e); loaded('adms', {}); }));
     ls.push(db.doc('meta/companies').onSnapshot(d => {
       if (!d.exists && this.isMgr(key) && !this._seeded.cos) { this._seeded.cos = true; db.doc('meta/companies').set({ access: DEFAULT_COMPANIES }).catch(e => console.warn(e)); }
       loaded('cos', { cos: d.exists ? d.data().access || {} : DEFAULT_COMPANIES });
@@ -2405,25 +2446,25 @@ class Component extends DCLogic {
   //  personal: their own list. mgmt (managers): tasks/. team: personal lists of people in departments they see
   //  (managers: everyone but managers). assigned: tasks elsewhere where they own the task or a subtask ('members').
   syncListeners() {
-    if (!this.db || !['dir', 'mgrs', 'cos'].every(k => this._meta[k])) return;
-    const db = this.db, key = this._key, mgr = this._mgr = this.isMgr(key), myCos = this.cosOf(key), sees = this.seesOf(key);
+    if (!this.db || !['dir', 'mgrs', 'adms', 'cos'].every(k => this._meta[k])) return;
+    const db = this.db, key = this._key, mgr = this._mgr = this.isMgr(key), adm = this.isAdm(key), myCos = this.cosOf(key), sees = this.seesOf(key);
     const listOf = (who, scope) => s => s.docs.map(d => ({ ...d.data(), scope, list: who }));
     const lost = (kind, id) => e => { console.warn('Could not load ' + kind + ' tasks', e); if (kind !== 'assigned') this.setState(st => ({ errs: { ...st.errs, [kind]: true } })); this.part(kind, id, []); };
     const want = {};
     want.personal = () => this.pcol(key).onSnapshot(s => this.applyRemote('personal', listOf(key, 'personal')(s)), e => { lost('personal')(e); this.applyRemote('personal', []); });
     if (mgr) want.mgmt = () => db.collection('tasks').onSnapshot(s => this.applyRemote('mgmt', s.docs.map(d => ({ ...d.data(), scope: 'mgmt' }))), e => { lost('mgmt')(e); this.applyRemote('mgmt', []); });
-    else myCos.forEach(co => { const id = 'a:tasks:' + co; want[id] = () => db.collection('tasks').where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, s.docs.map(d => ({ ...d.data(), scope: 'assigned' }))), lost('assigned', id)); });
+    else if (!adm) myCos.forEach(co => { const id = 'a:tasks:' + co; want[id] = () => db.collection('tasks').where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, s.docs.map(d => ({ ...d.data(), scope: 'assigned' }))), lost('assigned', id)); });
     const everyone = [...new Set([...Object.keys(this.state.dir || {}), ...Object.keys(this.state.people || {})])].filter(k => k && k.includes('@') && k !== key);
     everyone.forEach(k => {
-      const team = mgr ? !this.isMgr(k) || (MANAGER_CAN_SEE[key] || []).includes(k) : !this.isMgr(k) && sees.includes(this.deptOf(k));
-      if (team) { const id = 't:' + k; want[id] = () => (mgr ? this.pcol(k) : this.pcol(k).where('company', 'in', myCos)).onSnapshot(s => this.part('team', id, listOf(k, 'team')(s)), lost('team', id)); }
+      const team = mgr ? !this.isMgr(k) || (MANAGER_CAN_SEE[key] || []).includes(k) : adm ? !this.isBoss(k) : !this.isBoss(k) && sees.includes(this.deptOf(k));
+      if (team) { const id = 't:' + k; want[id] = () => (mgr || adm ? this.pcol(k) : this.pcol(k).where('company', 'in', myCos)).onSnapshot(s => this.part('team', id, listOf(k, 'team')(s)), lost('team', id)); }
       else if (!mgr) myCos.forEach(co => { const id = 'a:' + k + ':' + co; want[id] = () => this.pcol(k).where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, listOf(k, 'assigned')(s)), lost('assigned', id)); });
     });
     const open = this._dyn;
     Object.keys(open).forEach(id => { if (want[id]) return; open[id](); delete open[id];
       const kind = id[0] === 't' ? 'team' : 'assigned'; if (this._parts[kind] && id in this._parts[kind]) { delete this._parts[kind][id]; this.part(kind); } });
     Object.keys(want).forEach(id => { if (!open[id]) open[id] = want[id](); });
-    this._need = mgr ? ['mgmt', 'personal', 'team'] : ['personal', 'assigned', ...(sees.length ? ['team'] : [])];
+    this._need = mgr ? ['mgmt', 'personal', 'team'] : adm ? ['personal', 'assigned', 'team'] : ['personal', 'assigned', ...(sees.length ? ['team'] : [])];
     ['team', 'assigned'].forEach(k => this.part(k));
   }
   part(kind, id, list) {
@@ -2438,7 +2479,7 @@ class Component extends DCLogic {
   membersOf(t) {
     const co = t.company || 'tchb';
     return [...new Set([t.owner, ...t.subs.map(s => s.owner)].map(n => this.keyOfName(n))
-      .filter(k => k && k !== t.list && !this.isMgr(k)).map(k => co + ':' + k))].sort();
+      .filter(k => k && k !== t.list && !this.isMgr(k) && !(!t.list && ['mgmt', 'assigned'].includes(t.scope) && this.isAdm(k))).map(k => co + ':' + k))].sort();
   }
   // Keep 'members' up to date on every task this person can fully edit, so shared tasks reach their owners.
   fixMembers() {
@@ -2548,14 +2589,15 @@ class Component extends DCLogic {
     const title = this.state.newTask.trim();
     if (!title) return;
     if (this.state.scope === 'team' && !this.state.forWho) return this.say('Assign this task to someone first');
+    if (!URG[this.state.newUrg]) return this.say('Pick an urgency first');
     this.setState(st => {
       const sc = st.scope === 'team' && st.forWho === this._key ? 'personal' : st.scope;
       const owner = sc === 'personal' ? this.myName() : sc === 'team' ? this.nameOf(st.forWho) : st.newOwner.trim();
-      let t = { ...mk(st.company, title, owner), ...(sc === 'mgmt' ? { scope: 'mgmt' } : sc === 'personal' ? { scope: 'personal', list: this._key } : sc === 'team' ? { scope: 'team', list: st.forWho } : { scope: 'offline' }), order: hubNow(), ...(this.me() ? { updatedBy: this.me(), updatedAt: hubNow() } : {}) };
+      let t = { ...mk(st.company, title, owner), urg: st.newUrg, ...(sc === 'mgmt' ? { scope: 'mgmt' } : sc === 'personal' ? { scope: 'personal', list: this._key } : sc === 'team' ? { scope: 'team', list: st.forWho } : { scope: 'offline' }), order: hubNow(), ...(this.me() ? { updatedBy: this.me(), updatedAt: hubNow() } : {}) };
       // A listed subtask keeps the owner picked for it; otherwise it takes the task's owner.
       t.subs = [...st.newSubs, { title: st.newSubDraft.trim(), owner: null }].filter(s => s.title).map(s => ({ id: id(), title: s.title, owner: s.owner ?? owner, status: 'todo', done: false, ...this.sst() }));
       t = stamp(null, t, this.me());
-      return { tasks: [...st.tasks, t], newTask: '', newSubs: [], newSubDraft: '', openMap: t.subs.length ? { ...st.openMap, [t.id]: true } : st.openMap };
+      return { tasks: [...st.tasks, t], newTask: '', newUrg: '', newSubs: [], newSubDraft: '', openMap: t.subs.length ? { ...st.openMap, [t.id]: true } : st.openMap };
     });
   };
   addSub(tid) {
@@ -2597,12 +2639,13 @@ class Component extends DCLogic {
   }
   // A branded confirm box instead of the browser's: ask({ title, text, ok, tone: 'danger' | 'warn' | 'plain' }, then).
   ask(cfg, then) { this._askThen = then; this.setState({ ask: { tone: 'plain', ok: 'OK', ...cfg } }); }
-  // ---------- Login As User (Remy) ----------
+  // ---------- Login As User (Remy: anyone; Admins: Team Leaders and Members) ----------
+  backName() { const k = this._imp || this._key; return (this.nameOf(k) || 'Remy').split(' ')[0]; }
   loginAs(k) {
-    const u = this.auth && this.auth.currentUser; if (!u || this._key !== ADMIN || this._imp) return;
+    const u = this.auth && this.auth.currentUser; if (!u || this._imp || !(this._key === ADMIN || (this.isAdm(this._key) && !this.isBoss(k)))) return;
     const n = this.nameOf(k);
     this.ask({ title: 'Login As ' + n + '?', tone: 'warn', ok: 'Login As ' + n.split(' ')[0],
-      text: 'You will see and work in the hub exactly as ' + n + ' does. Anything you change is logged as made for them via you. Use Back To Remy at the top to come back.' }, () => this.doLoginAs(k));
+      text: 'You will see and work in the hub exactly as ' + n + ' does. Anything you change is logged as made for them via you. Use Back To ' + this.backName() + ' at the top to come back.' }, () => this.doLoginAs(k));
   }
   doLoginAs(k) {
     const u = this.auth && this.auth.currentUser; if (!u) return;
@@ -2615,8 +2658,8 @@ class Component extends DCLogic {
   // Back To Remy: the hub server swaps the borrowed sign-in back to Remy's own (no Google step). If that fails, Google sign-in.
   backToRemy() {
     const u = this.auth && this.auth.currentUser; if (!u || this.state.backBusy) return;
-    const google = () => this.auth.signInWithPopup(new this.fb.auth.GoogleAuthProvider().setCustomParameters({ login_hint: ADMIN, prompt: 'select_account' }))
-      .catch(e => { this.say('Sign in as Remy again: ' + (e.message || e.code)); this.auth.signOut(); });
+    const back = this._imp || ADMIN, google = () => this.auth.signInWithPopup(new this.fb.auth.GoogleAuthProvider().setCustomParameters({ login_hint: back, prompt: 'select_account' }))
+      .catch(e => { this.say('Sign in as ' + this.backName() + ' again: ' + (e.message || e.code)); this.auth.signOut(); });
     this.setState({ backBusy: true });
     u.getIdToken().then(token => fetch('/api/hub/login-as', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ back: true }) }))
       .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok || !b.token) throw new Error(b.error || 'no token'); return this.auth.signInWithCustomToken(b.token); }))
@@ -2630,7 +2673,7 @@ class Component extends DCLogic {
             this.ask({ title: 'Sign Out?', ok: 'Sign Out', text: 'You will need to sign in with your Google account again to see the hub.' }, () => {
               const out = () => { this.setState({ settings: null, mySet: false }); this.auth.signOut(); };
               if (this.db && this._key && !this._imp) this.db.doc('presence/' + this._key).set({ sessions: { [DEVICE]: { at: 0, type: DEVICE_TYPE } } }, { merge: true }).then(out, out); else out(); }); };
-  helpRole() { return this.state.cloud === 'ready' ? this.roleOf(this._key) : 'member'; }
+  helpRole() { const r = this.state.cloud === 'ready' ? this.roleOf(this._key) : 'member'; return r === 'admin' ? 'manager' : r; }   // Admins read the Manager Guide
   openHelp = () => {
     const role = this.helpRole();
     this.setState({ settings: null, menu: null, help: { role, sec: 0, err: '' } }, () => { this.fillHelp(); this.loadHelp(role); });
@@ -2758,10 +2801,14 @@ class Component extends DCLogic {
     return this.db.doc('templates/' + this._key).set({ lists, updatedAt: hubNow() }).catch(e => { console.warn(e); this.say('Could not save your templates: ' + (e.code || e.message)); });
   }
   // A new task in your list with the template's subtasks (yours), tagged Task Deployment <name>.
-  deployTpl(l, title) {
+  // The four urgency choices as chips (Deploy and Upload dialogs): cur = the chosen key, pick(key).
+  urgChips(cur, pick) { const dk = this.state.mode === 'dark';
+    return URG_ORDER.filter(Boolean).map(k => { const c = URG[k][dk ? 3 : 2], on = cur === k;
+      return { label: URG[k][0], on, color: c, onClick: () => pick(k), style: on ? 'background: color-mix(in srgb, ' + c + ' 14%, var(--surface-card)); border: 1.5px solid ' + c + ';' : 'background: var(--surface-card); border: 1.5px solid var(--border-default);' }; }); }
+  deployTpl(l, title, urg) {
     const me = this.myName(), m = this.me();
     this.setState(st => {
-      let t = { ...mk(st.company, title, me), scope: 'personal', list: this._key, order: hubNow(), deployed: [l.name], ...(m ? { updatedBy: m, updatedAt: hubNow() } : {}) };
+      let t = { ...mk(st.company, title, me), urg, scope: 'personal', list: this._key, order: hubNow(), deployed: [l.name], ...(m ? { updatedBy: m, updatedAt: hubNow() } : {}) };
       t.subs = (l.subs || []).map(x => ({ id: id(), title: x, owner: me, status: 'todo', done: false, ...this.sst() }));
       t = stamp(null, t, m);
       return { tasks: [...st.tasks, t], scope: 'personal', filter: 'pending', ownerFilter: '', search: '', searchOpen: false, openMap: { ...st.openMap, [t.id]: true }, deploy: null, settings: null, menu: null };
@@ -2781,6 +2828,7 @@ class Component extends DCLogic {
     const tpl = UPLOAD_TEMPLATES.find(x => x.key === u.tpl), address = (u.address || '').trim(), subs = u.rows || [];
     const fail = err => this.setState(st => ({ upl: st.upl && { ...st.upl, busy: false, err } }));
     if (!address) return fail('Add the address.');
+    if (!URG[u.urg]) return fail('Pick an urgency.');
     if (!u.file) return fail('Choose the CSV file.');
     if (!subs.length) return fail('No subtasks found in the file. Check the header and summary switches.');
     const user = this.auth && this.auth.currentUser; if (!user) return fail('Sign in again.');
@@ -2789,7 +2837,7 @@ class Component extends DCLogic {
     let url = '';
     this.storage().then(st => st.ref(path).put(u.file, { contentType: 'text/csv' })).then(r => r.ref.getDownloadURL()).then(x => { url = x; return user.getIdToken(); })
       .then(token => fetch('/api/hub/upload', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-        body: JSON.stringify({ template: tpl.key, address, id: tid, subs, file: { name: u.file.name, size: u.file.size, url, path } }) }))
+        body: JSON.stringify({ template: tpl.key, address, urg: u.urg, id: tid, subs, file: { name: u.file.name, size: u.file.size, url, path } }) }))
       .then(r => r.json().catch(() => ({})).then(b => {
         if (!r.ok) { this.storage().then(st => st.ref(path).delete()).catch(() => {}); return fail(b.error || 'Could not create the task. Try again.'); }
         this.setState(st => ({ upl: null, scope: st.scope === 'offline' ? st.scope : 'personal', filter: 'pending', ownerFilter: '', search: '', searchOpen: false, openMap: { ...st.openMap, [tid]: true } }));
@@ -2850,6 +2898,9 @@ class Component extends DCLogic {
     const m = this.state.menu; if (!m) return;
     if (m.kind === 'owner') m.sid ? this.upd(m.tid, x => ({ ...x, subs: x.subs.map(y => y.id === m.sid ? { ...y, owner: v, ...this.sst() } : y) })) : this.upd(m.tid, x => ({ ...x, owner: v }));
     else if (m.kind === 'newOwner') this.setState({ newOwner: v });
+    else if (m.kind === 'urg') { if (URG[v]) this.upd(m.tid, x => ({ ...x, urg: v })); }
+    else if (m.kind === 'newUrg') { if (URG[v]) this.setState({ newUrg: v }); }
+    else if (m.kind === 'dlgUrg') { if (URG[v]) this.setState(st => st[m.dlg] ? { [m.dlg]: { ...st[m.dlg], urg: v, err: '' } } : null); }
     else if (m.kind === 'newSubOwner') this.setState(st => ({ newSubs: st.newSubs.map((s, j) => j === m.idx ? { ...s, owner: v } : s) }));
     else if (m.kind === 'forMember') this.setState({ forWho: v });
     else if (m.kind === 'ownerFilter') this.setState(st => { const o = { ...st.openMap }; if (v) st.tasks.forEach(t => { if (t.subs.some(y => (y.owner || '').trim() === v)) o[t.id] = true; }); return { ownerFilter: v, openMap: o }; });
@@ -2891,7 +2942,7 @@ class Component extends DCLogic {
   };
   // ---------- People (managers) ----------
   // Edits go into a draft; Save writes the directory, and for Remy also the managers and company access.
-  openPeople = () => this.setState(st => ({ menu: null, pd: { dir: JSON.parse(JSON.stringify(st.dir || {})), mgrs: [...(st.mgrs || [])], cos: JSON.parse(JSON.stringify(st.cos || {})) }, np: { name: '', email: '', role: 'member', dept: '' } }));
+  openPeople = () => this.setState(st => ({ menu: null, pd: { dir: JSON.parse(JSON.stringify(st.dir || {})), mgrs: [...(st.mgrs || [])], adms: [...(st.admins || [])].filter(k => !ROOT_MANAGERS.includes(k) && !(st.mgrs || []).includes(k)), cos: JSON.parse(JSON.stringify(st.cos || {})) }, np: { name: '', email: '', role: 'member', dept: '' } }));
   // Glass dropdowns inside Team Members (role and main department, per person and in Add A Person).
   openPd(e, cfg) {
     const r = e.currentTarget.getBoundingClientRect(), h = cfg.field === 'dept' ? 250 : 160, flip = r.bottom + h > window.innerHeight && r.top > h;
@@ -2906,9 +2957,12 @@ class Component extends DCLogic {
   }
   editPerson(k, fn) { this.setState(st => st.pd ? { pd: { ...st.pd, dir: { ...st.pd.dir, [k]: fn({ ...st.pd.dir[k] }) } } } : null); }
   setRole(k, role) {
-    if ((role === 'manager' || this.state.pd.dir[k].role === 'manager') && this._key !== ADMIN) return this.say('Only Remy can add or remove managers');
-    this.editPerson(k, r => ({ ...r, role, deptView: role === 'lead' ? true : role === 'manager' ? false : r.deptView, sees: role === 'lead' && !(r.sees || []).length && r.dept ? [r.dept] : r.sees || [] }));
-    this.setState(st => ({ pd: { ...st.pd, mgrs: role === 'manager' ? [...new Set([...st.pd.mgrs, k])] : st.pd.mgrs.filter(x => x !== k) } }));
+    const pd = this.state.pd, was = pd.mgrs.includes(k) ? 'manager' : pd.adms.includes(k) ? 'admin' : '';
+    if ((['manager', 'admin'].includes(role) || was) && this._key !== ADMIN) return this.say('Only Remy can add or remove Managers and Admins');
+    const boss = role === 'manager' || role === 'admin';
+    this.editPerson(k, r => ({ ...r, role, deptView: role === 'lead' ? true : boss ? false : r.deptView, dept: boss ? '' : r.dept, sees: boss ? [] : role === 'lead' && !(r.sees || []).length && r.dept ? [r.dept] : r.sees || [] }));
+    this.setState(st => ({ pd: { ...st.pd, mgrs: role === 'manager' ? [...new Set([...st.pd.mgrs, k])] : st.pd.mgrs.filter(x => x !== k),
+      adms: role === 'admin' ? [...new Set([...st.pd.adms, k])] : st.pd.adms.filter(x => x !== k) } }));
   }
   setCos(k, co) {
     if (this._key !== ADMIN) return this.say('Only Remy can change company access');
@@ -2936,27 +2990,27 @@ class Component extends DCLogic {
   };
   removePerson(k) {
     if (ROOT_MANAGERS.includes(k)) return;
-    if (this.state.pd.dir[k].role === 'manager' && this._key !== ADMIN) return this.say('Only Remy can remove a manager');
+    if ((this.state.pd.mgrs.includes(k) || this.state.pd.adms.includes(k)) && this._key !== ADMIN) return this.say('Only Remy can remove a Manager or an Admin');
     this.ask({ title: 'Remove ' + (this.state.pd.dir[k].name || k) + '?', tone: 'danger', ok: 'Remove', text: 'They come out of the team directory when you Save Changes. Their tasks stay where they are.' },
-      () => this.setState(st => { const dir = { ...st.pd.dir }, cos = { ...st.pd.cos }; delete dir[k]; delete cos[k]; return { pd: { ...st.pd, dir, cos, mgrs: st.pd.mgrs.filter(x => x !== k) } }; }));
+      () => this.setState(st => { const dir = { ...st.pd.dir }, cos = { ...st.pd.cos }; delete dir[k]; delete cos[k]; return { pd: { ...st.pd, dir, cos, mgrs: st.pd.mgrs.filter(x => x !== k), adms: st.pd.adms.filter(x => x !== k) } }; }));
   }
   addPerson = () => {
     const np = this.state.np, name = np.name.trim().replace(/\s+/g, ' ').replace(/\b\w/g, c => c.toUpperCase()), email = personKey(np.email.trim().toLowerCase());
     if (!name) return this.say('Type their full name');
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return this.say('Add the email they sign in with');
     if (this.state.pd.dir[email]) return this.say(email + ' is already in the directory');
-    if (np.role === 'manager' && this._key !== ADMIN) return this.say('Only Remy can add managers');
+    if (['manager', 'admin'].includes(np.role) && this._key !== ADMIN) return this.say('Only Remy can add Managers and Admins');
     const order = Math.max(0, ...Object.values(this.state.pd.dir).map(r => r.order || 0)) + 1;
-    this.setState(st => ({ pd: { ...st.pd, dir: { ...st.pd.dir, [email]: { name, role: np.role, dept: np.role === 'manager' ? '' : np.dept, sees: np.dept ? [np.dept] : [], deptView: np.role === 'lead', order } },
-      mgrs: np.role === 'manager' ? [...st.pd.mgrs, email] : st.pd.mgrs }, np: { name: '', email: '', role: 'member', dept: '' } }));
+    this.setState(st => ({ pd: { ...st.pd, dir: { ...st.pd.dir, [email]: { name, role: np.role, dept: ['manager', 'admin'].includes(np.role) ? '' : np.dept, sees: np.dept && !['manager', 'admin'].includes(np.role) ? [np.dept] : [], deptView: np.role === 'lead', order } },
+      mgrs: np.role === 'manager' ? [...st.pd.mgrs, email] : st.pd.mgrs, adms: np.role === 'admin' ? [...st.pd.adms, email] : st.pd.adms }, np: { name: '', email: '', role: 'member', dept: '' } }));
   };
   savePeople = () => {
     const pd = this.state.pd; if (!pd) return;
-    const dir = Object.fromEntries(Object.entries(pd.dir).map(([k, r]) => [k, { ...r, role: ROOT_MANAGERS.includes(k) || pd.mgrs.includes(k) ? 'manager' : r.role === 'lead' ? 'lead' : 'member', name: (r.name || '').trim() || k }]));
+    const dir = Object.fromEntries(Object.entries(pd.dir).map(([k, r]) => [k, { ...r, role: ROOT_MANAGERS.includes(k) || pd.mgrs.includes(k) ? 'manager' : pd.adms.includes(k) ? 'admin' : r.role === 'lead' ? 'lead' : 'member', name: (r.name || '').trim() || k }]));
     const b = this.db.batch(); b.set(this.db.doc('meta/directory'), { people: dir });
-    if (this._key === ADMIN) { b.set(this.db.doc('meta/managers'), { keys: pd.mgrs.filter(k => dir[k] && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/companies'), { access: pd.cos }); }
+    if (this._key === ADMIN) { b.set(this.db.doc('meta/managers'), { keys: pd.mgrs.filter(k => dir[k] && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/admins'), { keys: pd.adms.filter(k => dir[k] && !pd.mgrs.includes(k) && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/companies'), { access: pd.cos }); }
     b.commit().then(() => this.say('Team members saved')).catch(e => this.say('Could not save: ' + e.message));
-    this.setState({ dir, ...(this._key === ADMIN ? { mgrs: pd.mgrs, cos: pd.cos } : {}), pd: null }, () => this.syncListeners());
+    this.setState({ dir, ...(this._key === ADMIN ? { mgrs: pd.mgrs, admins: pd.adms, cos: pd.cos } : {}), pd: null }, () => this.syncListeners());
   };
   // ---------- Files (Firebase Storage) ----------
   storage() {
@@ -3096,25 +3150,26 @@ class Component extends DCLogic {
   // People panel: everyone grouped like the owner lists, with role, main department, the departments they see in Team,
   // the department toggle and (Remy only) which companies they can open.
   peopleVals() {
-    const pd = this.state.pd, admin = this._key === ADMIN;
+    const pd = this.state.pd, admin = this._key === ADMIN, meAdm = !this._imp && this.isAdm(this._key);
     if (!pd) return { peopleOpen: false, pdGroups: [], pdMenuOpen: false, pdMenuItems: [] };
-    const d = pd.dir, isM = k => ROOT_MANAGERS.includes(k) || pd.mgrs.includes(k), by = (a, b) => (d[a].order || 999) - (d[b].order || 999), ks = Object.keys(d);
-    const groups = [['Managers', ks.filter(isM).sort(by)], ...DEPTS.map(dp => [dp, ks.filter(k => !isM(k) && d[k].dept === dp).sort((a, b) => (d[b].role === 'lead') - (d[a].role === 'lead') || by(a, b))]),
-      ['No Department', ks.filter(k => !isM(k) && !DEPTS.includes(d[k].dept)).sort(by)]].filter(g => g[1].length);
+    const d = pd.dir, isM = k => ROOT_MANAGERS.includes(k) || pd.mgrs.includes(k), isA = k => !isM(k) && pd.adms.includes(k), isB = k => isM(k) || isA(k);
+    const by = (a, b) => (d[a].order || 999) - (d[b].order || 999), ks = Object.keys(d);
+    const groups = [['Managers', ks.filter(isM).sort(by)], ['Admins', ks.filter(isA).sort(by)], ...DEPTS.map(dp => [dp, ks.filter(k => !isB(k) && d[k].dept === dp).sort((a, b) => (d[b].role === 'lead') - (d[a].role === 'lead') || by(a, b))]),
+      ['No Department', ks.filter(k => !isB(k) && !DEPTS.includes(d[k].dept)).sort(by)]].filter(g => g[1].length);
     const chip = (on, lock) => ({ on, bg: on ? 'var(--action-secondary)' : 'transparent', fg: on ? '#fff' : 'var(--tchb-gray-700)', border: on ? 'var(--action-secondary)' : 'var(--border-strong)', lock: lock ? 'opacity: 0.5; cursor: default;' : '' });
-    const roleOpts = mgrOk => [['member', 'Member'], ['lead', 'Team Leader'], ...(mgrOk ? [['manager', 'Manager']] : [])].map(([v, label]) => ({ v, label }));
+    const roleOpts = mgrOk => [['member', 'Member'], ['lead', 'Team Leader'], ...(mgrOk ? [['admin', 'Admin'], ['manager', 'Manager']] : [])].map(([v, label]) => ({ v, label }));
     const deptOpts = [{ v: '', label: 'No Dept' }, ...DEPTS.map(x => ({ v: x, label: x }))];
     const row = k => {
-      const r = d[k], mgr = isM(k), root = ROOT_MANAGERS.includes(k), cos = mgr ? ['tchb', 'kpi'] : pd.cos[k] || ['tchb'];
+      const r = d[k], mgr = isM(k), adm = isA(k), boss = mgr || adm, root = ROOT_MANAGERS.includes(k), cos = mgr ? ['tchb', 'kpi'] : pd.cos[k] || ['tchb'];
       return { canRename: admin && !this._imp && !ROOT_MANAGERS.includes(k), onRename: () => this.setState({ rn: { k, name: r.name || '', email: k, busy: false, err: '' } }),
-        canLoginAs: admin && !this._imp && k !== ADMIN, onLoginAs: () => this.loginAs(k), loginLabel: this.state.loginAsBusy === k ? 'Signing In…' : 'Login As User', loginBusy: this.state.loginAsBusy ? 'opacity: 0.6; pointer-events: none;' : '',
+        canLoginAs: !this._imp && ((admin && k !== ADMIN) || (meAdm && !boss)), onLoginAs: () => this.loginAs(k), loginLabel: this.state.loginAsBusy === k ? 'Signing In…' : 'Login As User', loginBusy: this.state.loginAsBusy ? 'opacity: 0.6; pointer-events: none;' : '',
         key: k, name: r.name || '', email: k, initials: initials(r.name || k) || '?', photo: r.photo || '', hasPhoto: !!r.photo,
         canPhoto: admin, photoCursor: admin ? 'cursor: pointer;' : '', photoTitle: admin ? 'Upload a profile photo' : '',
         onPhoto: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; this.setPhoto(k, f); },
         onName: e => { const v = e.target.value; this.editPerson(k, x => ({ ...x, name: v })); },
-        role: mgr ? 'manager' : r.role === 'lead' ? 'lead' : 'member', roleLabel: ROLE_LABEL[mgr ? 'manager' : r.role === 'lead' ? 'lead' : 'member'],
-        roleLock: root || (mgr && !admin) ? 'pointer-events: none; opacity: 0.55;' : '', openRole: e => this.openPd(e, { k, field: 'role', opts: roleOpts(admin || mgr) }),
-        notMgr: !mgr, dept: r.dept || '',
+        role: mgr ? 'manager' : adm ? 'admin' : r.role === 'lead' ? 'lead' : 'member', roleLabel: ROLE_LABEL[mgr ? 'manager' : adm ? 'admin' : r.role === 'lead' ? 'lead' : 'member'],
+        roleLock: root || (boss && !admin) ? 'pointer-events: none; opacity: 0.55;' : '', openRole: e => this.openPd(e, { k, field: 'role', opts: roleOpts(admin) }),
+        notMgr: !boss, isAdmRow: adm, admNote: 'Every department · No MGMT tasks', dept: r.dept || '',
         deptLabel: r.dept || 'No Dept', openDept: e => this.openPd(e, { k, field: 'dept', opts: deptOpts }),
         sees: DEPTS.map(x => { const on = (r.sees || []).includes(x);
           return { label: x, ...chip(on, false), onClick: () => this.editPerson(k, y => ({ ...y, sees: on ? (y.sees || []).filter(z => z !== x) : DEPTS.filter(z => z === x || (y.sees || []).includes(z)) })) }; }),
@@ -3122,18 +3177,18 @@ class Component extends DCLogic {
         onDeptView: () => this.editPerson(k, y => ({ ...y, deptView: !y.deptView, sees: (y.sees || []).length ? y.sees : y.dept ? [y.dept] : [] })),
         trackBg: r.deptView ? 'var(--action-secondary)' : 'var(--tchb-gray-300)', knobX: r.deptView ? 'translateX(16px)' : 'none',
         cos: COMPANIES.map(c => ({ label: c.key === 'kpi' ? 'KPI' : c.label, ...chip(cos.includes(c.key), !admin || mgr), onClick: () => { if (!mgr) this.setCos(k, c.key); } })),
-        canRemove: !root && (!mgr || admin), onRemove: () => this.removePerson(k) };
+        canRemove: !root && (!boss || admin), onRemove: () => this.removePerson(k) };
     };
     const np = this.state.np, setNp = (f, v) => this.setState(st => ({ np: { ...st.np, [f]: v } }));
     return { peopleOpen: true, pdGroups: groups.map(([g, rows]) => ({ label: g, rows: rows.map(row) })),
-      adminNote: admin ? 'You can add managers and choose which companies each person can open.' : 'Only Remy can add managers or change which companies people can open.',
+      adminNote: admin ? 'You can add Managers and Admins and choose which companies each person can open.' : 'Only Remy can add Managers or Admins, or change which companies people can open.',
       npName: np.name, npEmail: np.email, npRole: np.role, npDept: np.dept,
       onNpName: e => setNp('name', e.target.value), onNpEmail: e => setNp('email', e.target.value), npRoleLabel: ROLE_LABEL[np.role], npDeptLabel: np.dept || 'No Dept',
       openNpRole: e => this.openPd(e, { k: '#new', field: 'role', opts: roleOpts(admin) }), openNpDept: e => this.openPd(e, { k: '#new', field: 'dept', opts: deptOpts }),
       onNpKey: e => { if (e.key === 'Enter') this.addPerson(); },
       addPerson: this.addPerson, savePeople: this.savePeople, closePeople: () => this.setState({ pd: null, pdMenu: null }),
       peopleKey: e => { if (e.key === 'Escape') this.setState(st => st.pdMenu ? { pdMenu: null } : { pd: null }); },
-      ...(() => { const m = this.state.pdMenu, cur = m ? (m.k === '#new' ? np[m.field] : m.field === 'role' ? (pd.mgrs.includes(m.k) || ROOT_MANAGERS.includes(m.k) ? 'manager' : (pd.dir[m.k] || {}).role) : (pd.dir[m.k] || {}).dept || '') : '';
+      ...(() => { const m = this.state.pdMenu, cur = m ? (m.k === '#new' ? np[m.field] : m.field === 'role' ? (pd.mgrs.includes(m.k) || ROOT_MANAGERS.includes(m.k) ? 'manager' : pd.adms.includes(m.k) ? 'admin' : (pd.dir[m.k] || {}).role) : (pd.dir[m.k] || {}).dept || '') : '';
         return { pdMenuOpen: !!m, pdMenuTop: m ? m.top + 'px' : '0px', pdMenuLeft: m ? m.left + 'px' : '0px', pdMenuTransform: m && m.flip ? 'translateY(-100%)' : 'none',
           closePdMenu: () => this.setState({ pdMenu: null }),
           pdMenuSheet: m && this.state.mob ? 'top: auto; left: 0; right: 0; bottom: 0; transform: none; min-width: 0; padding: 8px 8px 20px; border-radius: 20px 20px 0 0;' : '',
@@ -3162,18 +3217,21 @@ class Component extends DCLogic {
     // Managers: MGMT / Team / Personal. Team leaders, and members with the department toggle on: Team / Personal.
     // Everyone else: Personal only. Offline appears while this device holds offline tasks.
     const role = live ? this.roleOf(this._key) : 'member', teamDepts = live ? this.seesOf(this._key) : [], myDept = live ? this.deptOf(this._key) : '';
+    const boss = role === 'manager' || role === 'admin';   // Admins: Manager powers, but no MGMT
     const views = !live ? ['offline'] : [...(role === 'manager' ? ['mgmt', 'team', 'personal'] : teamDepts.length ? ['team', 'personal'] : ['personal']), ...(hasOffline ? ['offline'] : [])];
     const scope = views.includes(this.state.scope) ? this.state.scope : views[0];
     const dept = teamDepts.includes(this.state.dept) ? this.state.dept : teamDepts.length > 1 ? 'all' : teamDepts[0] || 'all';
+    // Team → DISPO (owner 2026-12-14): Team Tasks (everything else) or DISPO DAILY (only the Grok bot's action items).
+    const SRC_DD = 'DISPO DAILY', ddTab = this.state.ddTab === 'daily' ? 'daily' : 'team';
     const keyOfToken = m => m.slice(m.indexOf(':') + 1);
     // A personal list's tasks belong to its owner's main department; a MGMT task to the departments of the members on it.
     const deptsOf = t => t.scope === 'mgmt' ? [...new Set(this.membersOf(t).map(m => this.deptOf(keyOfToken(m))))] : [this.deptOf(t.list || this._key)];
     const inTeam = t => { const sc = t.scope || 'mgmt';
-      return sc === 'team' || (sc === 'mgmt' && this.membersOf(t).length > 0) || (sc === 'personal' && role !== 'manager' && teamDepts.includes(myDept)); };
-    const inDept = (t, d) => d === 'all' ? role === 'manager' || deptsOf(t).some(x => teamDepts.includes(x)) : deptsOf(t).includes(d);
+      return sc === 'team' || (sc === 'mgmt' && this.membersOf(t).length > 0) || (sc === 'personal' && !boss && teamDepts.includes(myDept)); };
+    const inDept = (t, d) => d === 'all' ? boss || deptsOf(t).some(x => teamDepts.includes(x)) : deptsOf(t).includes(d);
     const inScope = t => { const sc = t.scope || 'mgmt';
       if (scope === 'personal') return sc === 'personal' || sc === 'assigned';             // plus tasks elsewhere they own parts of
-      if (scope === 'team') return inTeam(t) && inDept(t, dept);
+      if (scope === 'team') return inTeam(t) && inDept(t, dept) && (dept !== 'DISPO' || (t.source === SRC_DD) === (ddTab === 'daily'));
       return sc === scope; };
     // Completion % is hidden on the sign-in screen; when shown it counts the list being viewed (team or personal).
     const companyTabs = COMPANIES.filter(c => myCos.includes(c.key)).map(c => ({ label: c.label, pct: gate ? '' : pctOf(allTasks.filter(t => (t.company || 'tchb') === c.key && inScope(t))),
@@ -3188,7 +3246,7 @@ class Component extends DCLogic {
     const others = owners.filter(n => n && !dirNames.has(n.trim().toLowerCase()));
     const av = nm => ({ hasAvatar: true, photo: this.photoOf(nm), hasPhoto: !!this.photoOf(nm), initials: initials(nm), avBg: 'var(--avatar-bg, var(--tchb-indigo-700))', avFg: '#fff' });
     const grouped = (keep, valueOf) => [].concat(...this.groups(company, keep).map(([g, ks]) => [{ isHeader: true, label: g, value: '#' + g },
-      ...ks.map(k => ({ value: valueOf(k), label: this.nameOf(k), note: this.rec(k).role === 'lead' && !this.isMgr(k) ? 'Team Leader' : '', ...av(this.nameOf(k)) }))]));
+      ...ks.map(k => ({ value: valueOf(k), label: this.nameOf(k), note: this.rec(k).role === 'lead' && !this.isBoss(k) ? 'Team Leader' : '', ...av(this.nameOf(k)) }))]));
     const ownerItems = () => [...grouped(() => true, k => this.nameOf(k)), ...(others.length ? [{ isHeader: true, label: 'Other', value: '#other' }, ...others.map(o => ({ value: o, label: o, ...av(o) }))] : [])];
     // On phones, task/subtask owner pills show just the initials avatar once someone is picked (nameHide).
     const chipOf = o => ({ owner: o || '', photo: this.photoOf(o), hasPhoto: !!this.photoOf(o), ownerLabel: o || 'Assign', nameHide: o && this.state.mob ? 'display: none;' : '', ownerAria: o ? 'Owner: ' + o : 'Assign owner', ownerLabelColor: o ? 'var(--text-body)' : 'var(--text-muted)', initials: initials(o) || '+', ownerBg: o ? 'var(--avatar-bg, var(--tchb-indigo-700))' : 'var(--tchb-gray-100)', ownerFg: o ? '#fff' : 'var(--tchb-gray-500)' });
@@ -3202,13 +3260,17 @@ class Component extends DCLogic {
         // With subtasks the task's status follows them; the only choice here is cancelling (or reopening) all of it.
         if (tk && !menu.sid && tk.subs.length) menuItems = [{ isHeader: true, label: 'Follows Its Subtasks', value: '#h' },
           statusOf(tk) === 'cancelled' ? { value: 'reopen', label: 'Reopen Task', hasDot: true, dot: 'var(--tchb-indigo-500)' } : { value: 'cancelAll', label: 'Cancel Whole Task', hasDot: true, dot: 'var(--tchb-red-500)' }];
+      } else if (['urg', 'newUrg', 'dlgUrg'].includes(menu.kind)) {
+        const tk = menu.kind === 'urg' && allTasks.find(x => x.id === menu.tid), dk = mode === 'dark';
+        menuCur = menu.kind === 'urg' ? (tk ? urgOf(tk) : '') : menu.kind === 'newUrg' ? this.state.newUrg : ((this.state[menu.dlg] || {}).urg || '');
+        menuItems = [{ isHeader: true, label: 'Urgency', value: '#h' }, ...URG_ORDER.filter(Boolean).map(k => ({ value: k, label: URG[k][0], note: URG[k][4], hasDot: true, dot: URG[k][dk ? 3 : 2] }))];
       } else if (menu.kind === 'deployPick' || menu.kind === 'addTpl') {
         menuItems = [{ isHeader: true, label: menu.kind === 'addTpl' ? 'Add A Template' : 'Deploy A Template', value: '#h' },
           ...(this.state.myTpls || []).map(l => ({ value: l.id, label: l.name, note: (l.subs || []).length + ' subtasks' }))];
       } else if (menu.kind === 'forMember') {
         // Managers add for anyone but managers; team leaders for people in the departments they see.
         menuCur = this.state.forWho;
-        menuItems = grouped(k => !this.isMgr(k) && (role === 'manager' || teamDepts.includes(this.deptOf(k))), k => k);
+        menuItems = grouped(k => role === 'manager' ? !this.isMgr(k) : role === 'admin' ? !this.isBoss(k) : !this.isBoss(k) && teamDepts.includes(this.deptOf(k)), k => k);
       } else {
         if (menu.kind === 'owner') { const tk = allTasks.find(x => x.id === menu.tid); menuCur = tk ? (menu.sid ? (tk.subs.find(y => y.id === menu.sid) || {}).owner : tk.owner) || '' : ''; }
         else if (menu.kind === 'newSubOwner') { const ns = this.state.newSubs[menu.idx]; menuCur = ns ? ns.owner ?? this.state.newOwner : ''; }
@@ -3236,8 +3298,10 @@ class Component extends DCLogic {
     const inFilter = t => filter === 'pending' ? !['done', 'cancelled'].includes(statusOf(t)) : statusOf(t) === filter;
     let list = tasks.filter(t => inFilter(t) && ownerMatch(t) && searchMatch(t));
     // Group by status (In Progress, then Not Started, then Done); within a group keep the saved drag order.
-    const RANK = { progress: 0, todo: 1, done: 2, cancelled: 3 };
-    list = list.map((t, i) => [t, i]).sort((a, b) => RANK[statusOf(a[0])] - RANK[statusOf(b[0])] || a[1] - b[1]).map(([t]) => t);
+    // Then by urgency section (No Urgency Set first, then Urgent & Important … Not Urgent & Not Important).
+    const RANK = { progress: 0, todo: 1, done: 2, cancelled: 3 }, UR = t => URG_ORDER.indexOf(urgOf(t));
+    list = list.map((t, i) => [t, i]).sort((a, b) => UR(a[0]) - UR(b[0]) || RANK[statusOf(a[0])] - RANK[statusOf(b[0])] || a[1] - b[1]).map(([t]) => t);
+    const secCount = {}; list.forEach(t => { secCount[urgOf(t)] = (secCount[urgOf(t)] || 0) + 1; });
     const STAT = { done: ['Done', 'green'], progress: ['In Progress', 'indigo'], todo: ['Not Started', 'neutral'], cancelled: ['Cancelled', 'neutral'] };
     const fileBtn = (n, k, idle) => ({ hasFiles: n > 0, filesCount: n, fileColor: n ? 'var(--tchb-indigo-700)' : idle, filesAria: n ? n + (n === 1 ? ' file or link' : ' files and links') : 'Add a file or link', fileBusy: this.state.uploading[k] ? 'opacity: 0.5;' : '' });
     // Due chip: indigo when just set, redder as the due time gets closer, full red once overdue; grey once done.
@@ -3252,8 +3316,14 @@ class Component extends DCLogic {
     };
     const datesOf = o => [['Created', o.createdAt], ['Started', o.startedAt], ['Done', o.doneAt], ['Due', o.due]].filter(x => x[1]).map(([l, v]) => l + ' ' + when(v)).join(' · ');
     const noteBtn = (o, idle) => { const n = (o.notes || []).length; return { hasNotes: n > 0, notesCount: n, noteColor: n ? 'var(--tchb-indigo-700)' : idle, notesAria: n ? n + (n === 1 ? ' note' : ' notes') : 'Add a note' }; };
-    const visibleTasks = list.map(t => {
-      const d = this.isDone(t), st = statusOf(t), gone = st === 'cancelled';
+    const visibleTasks = list.map((t, i) => {
+      const d = this.isDone(t), st = statusOf(t), gone = st === 'cancelled', uk = urgOf(t), U = URG[uk], uc = U ? U[mode === 'dark' ? 3 : 2] : '';
+      const sec = { secHead: i === 0 || urgOf(list[i - 1]) !== uk, secLabel: U ? U[0] : 'No Urgency Set', secCount: secCount[uk] || 0,
+        secColor: U ? uc : 'var(--text-muted)', secBar: U ? 'background: ' + uc + ';' : 'background: repeating-linear-gradient(180deg, var(--tchb-gray-300) 0 5px, transparent 5px 8px);',
+        secHint: U ? '' : 'Older tasks: pick an urgency on each card', secTop: i === 0 ? 'margin-top: 0;' : '',
+        urgLabel: U ? (this.state.mob ? U[1].replace('Not ', 'Not ') : U[1]) : 'Set Urgency', urgFg: U ? uc : 'var(--text-muted)',
+        urgStyle: U ? 'background: color-mix(in srgb, ' + uc + ' 13%, transparent); border: 1px solid transparent;' : 'background: transparent; border: 1.5px dashed var(--border-strong);',
+        hasUrgDot: !!U, openUrg: e => this.openMenu(e, { kind: 'urg', tid: t.id }) };
       const asg = t.scope === 'assigned', whole = ownsAll(t), mgmtInTeam = scope === 'team' && t.scope === 'mgmt';
       const who = mgmtInTeam ? this.membersOf(t).map(m => this.nameOf(keyOfToken(m))).join(', ') : '';
       // Members with the department toggle can work on their department's tasks but only team leaders and managers delete them.
@@ -3269,7 +3339,7 @@ class Component extends DCLogic {
       // A DISPO OPS deal: the ring shows the deal's overall % from DISPO OPS (its subtasks are phases, not equal steps).
       const dispoPct = t.ext && t.ext.app === 'dispo-ops' && typeof t.ext.percent === 'number' ? Math.max(0, Math.min(100, Math.round(t.ext.percent))) : null;
       const pct = dispoPct !== null ? dispoPct : live.length ? Math.round(n / live.length * 100) : (d ? 100 : 0);
-      return {
+      return { ...sec,
         dragOpacity: this.state.dragId === t.id ? 0.45 : 1,
         dropOutline: this.state.overId === t.id && this.state.dragId && this.state.dragId !== t.id ? '2px solid var(--tchb-indigo-500)' : 'none',
         onDragStart: e => { e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', t.id); } catch (_) {} const art = e.currentTarget.closest('article'); if (art) e.dataTransfer.setDragImage(art, 24, 28); this.setState({ dragId: t.id }); },
@@ -3298,7 +3368,7 @@ class Component extends DCLogic {
         hasTagRow: !!tag || due.hasDue || !!(t.ext && t.ext.url),
         // The ring sits beside the title on desktop and starts the progress line on phones; the tags share that line.
         ringDesk: live.length > 0 && !this.state.mob, ringPhone: live.length > 0 && this.state.mob,
-        hasProgLine: live.length > 0 || !!tag || due.hasDue || !!(t.ext && t.ext.url) || !!(t.deployed || []).length,
+        hasProgLine: true,   // the urgency pill is always on it
         // A deployed task can take another template's subtasks (Add Template), if you can work on the whole task.
         canAddTpl: live && !!(t.deployed || []).length && !(asg && !whole) && t.scope !== 'offline' && (this.state.myTpls || []).length > 0,
         openAddTpl: e => this.openMenu(e, { kind: 'addTpl', tid: t.id }),
@@ -3440,6 +3510,11 @@ class Component extends DCLogic {
       showScopes: views.length > 1, isMember: live && views.length === 1,
       // Team is split by department: All plus each department this person sees (one department: just that one).
       showDepts: scope === 'team' && teamDepts.length > 1,
+      showDd: scope === 'team' && dept === 'DISPO',
+      ddTabs: [['team', 'Team Tasks', 'Everything in DISPO except the DISPO DAILY action items'], ['daily', 'DISPO DAILY', 'Every action item from the DISPO meetings, one task each']].map(([k, label, hint]) => {
+        const on = k === ddTab, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, 'DISPO') && (t.source === SRC_DD) === (k === 'daily')).length;
+        return { label, hint, on, cal: k === 'daily', count: n, onClick: () => this.setState({ ddTab: k, ownerFilter: '', filter: 'pending' }),
+          bg: on ? '#0f766e' : 'var(--surface-card)', color: on ? '#fff' : 'var(--tchb-indigo-700)', edge: on ? '#0f766e' : 'var(--border-strong)', countBg: on ? 'rgba(255,255,255,0.25)' : 'var(--tchb-gray-100)' }; }),
       deptTabs: [...(teamDepts.length > 1 ? ['all'] : []), ...teamDepts].map(d => { const on = d === dept, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, d)).length;
         return { label: d === 'all' ? 'All' : d, count: n, onClick: () => this.setState({ dept: d, ownerFilter: '', filter: 'pending' }),
           bg: on ? 'var(--surface-card)' : 'transparent', color: on ? 'var(--tchb-indigo-700)' : 'var(--tchb-gray-700)', shadow: on ? 'var(--shadow-button)' : 'none' }; }),
@@ -3447,15 +3522,15 @@ class Component extends DCLogic {
         onClick: () => this.setState({ scope: k, ownerFilter: '', filter: 'pending', menu: null }),
         bg: scope === k ? 'var(--surface-card)' : 'transparent', color: scope === k ? 'var(--tchb-indigo-700)' : 'var(--tchb-gray-700)', shadow: scope === k ? 'var(--shadow-button)' : 'none' }])),
       scopeHint: { mgmt: 'Shared by the managers only.',
-        team: role === 'manager' ? 'Everyone’s personal tasks by department, plus MGMT tasks they own.' : teamDepts.length > 1 ? 'Tasks in the departments you lead.' : 'Your department’s tasks: ' + teamDepts[0] + '.',
+        team: role === 'manager' ? 'Everyone’s personal tasks by department, plus MGMT tasks they own.' : role === 'admin' ? 'Everyone’s personal tasks by department.' : teamDepts.length > 1 ? 'Tasks in the departments you lead.' : 'Your department’s tasks: ' + teamDepts[0] + '.',
         offline: live ? 'On this device only. Push a task to move it into your personal list.' : 'Saved on this device only. Push a task to your personal list when you are online.',
-        personal: role === 'manager' ? 'Only you can see these.' : 'You, your team leaders and the managers can see these.' }[scope],
+        personal: role === 'manager' ? 'Only you can see these.' : role === 'admin' ? 'You and the managers can see these.' : 'You, your team leaders and the managers can see these.' }[scope],
       showErr: !!this.state.errs[scope], canAdd: scope !== 'team' || role !== 'member',
       // Personal tasks are yours, and Team tasks belong to the person they're for, so only MGMT and Offline ask for an owner.
       showNewOwner: scope === 'mgmt' || scope === 'offline',
       showFor: scope === 'team', forChip: chipOf(this.state.forWho ? this.nameOf(this.state.forWho) : ''), openFor: e => this.openMenu(e, { kind: 'forMember' }),
       showBack: !live, goBack: () => this.auth ? this.setState({ cloud: 'signedOut', authError: '' }) : window.location.reload(),
-      showPeopleBtn: live && role === 'manager', openPeople: this.openPeople,
+      showPeopleBtn: live && boss, openPeople: this.openPeople,
       ...this.peopleVals(),
       newTaskPlaceholder: { mgmt: 'Add a MGMT task', personal: 'Add a personal task', offline: 'Add an offline task', team: 'Add a task for a team member' }[scope] || '',
       ...(() => {
@@ -3519,7 +3594,7 @@ class Component extends DCLogic {
       hasToast: !!this.state.toast, toast: this.state.toast,
       ...(() => {
         // Help: which guide, its contents list, and the phone layout (full screen, contents as a sideways row).
-        const H = this.state.help, mob = this.state.mob, role = live ? this.roleOf(this._key) : 'member';
+        const H = this.state.help, mob = this.state.mob, role = live ? this.helpRole() : 'member';
         const NAME = { member: 'User Guide', lead: 'Team Leader Guide', manager: 'Manager Guide' };
         const g = H && this._guides && this._guides[H.role];
         return { helpBlurb: 'The ' + NAME[role] + ', with screenshots' + (role === 'member' ? '.' : ' and the delete passwords for ' + (role === 'manager' ? 'every department.' : 'your departments.')),
@@ -3571,7 +3646,7 @@ class Component extends DCLogic {
       openNewOwner: e => this.openMenu(e, { kind: 'newOwner' }),
       openOwnerFilter: e => this.openMenu(e, { kind: 'ownerFilter' }),
       // Signed in as someone else (Login As User): a bar across the top, and Back To Remy (signs Remy in with Google again).
-      impOn: !!this.state.imp && live, backLabel: this.state.backBusy ? 'Switching Back…' : 'Back To Remy', impText: this.state.imp ? 'Viewing the hub as ' + this.myName() + ' (' + this._key + ')' : '',
+      impOn: !!this.state.imp && live, backLabel: this.state.backBusy ? 'Switching Back…' : 'Back To ' + this.backName(), impText: this.state.imp ? 'Viewing the hub as ' + this.myName() + ' (' + this._key + ')' : '',
       backToRemy: () => this.backToRemy(),
       ...(() => {
         // My Settings (the avatar): templates and Sign Out.
@@ -3601,15 +3676,17 @@ class Component extends DCLogic {
         // Deploy: name the new task.
         const D = this.state.deploy, l = D && (this.state.myTpls || []).find(x => x.id === D.id);
         if (!D || !l) return { depOpen: false, depHasErr: false };
-        const go = () => { const name = (this.state.deploy.name || '').trim(); if (!name) return this.setState(st => ({ deploy: { ...st.deploy, err: 'Give the task a name.' } })); this.deployTpl(l, name); };
+        const go = () => { const name = (this.state.deploy.name || '').trim(), urg = this.state.deploy.urg; if (!name) return this.setState(st => ({ deploy: { ...st.deploy, err: 'Give the task a name.' } }));
+          if (!URG[urg]) return this.setState(st => ({ deploy: { ...st.deploy, err: 'Pick an urgency.' } })); this.deployTpl(l, name, urg); };
         return { depOpen: true, depHead: 'Deploy ' + l.name, depWhat: (l.subs || []).length + ' subtasks go into a new task in your list, assigned to you.',
           depName: D.name, onDepName: e => { const v = e.target.value; this.setState(st => ({ deploy: { ...st.deploy, name: v, err: '' } })); },
           onDepKey: e => { if (e.key === 'Enter') { e.preventDefault(); go(); } else if (e.key === 'Escape') this.setState({ deploy: null }); },
+          depUrg: this.urgChips(D.urg, k => this.setState(st => ({ deploy: st.deploy && { ...st.deploy, urg: k, err: '' } }))),
           depHasErr: !!D.err, depErr: D.err, doDeploy: go, closeDeploy: () => this.setState({ deploy: null }) };
       })(),
       ...(() => {
         // Upload Tasks: pick a template (your departments; managers all), then the address, file and switches.
-        const U = this.state.upl, mine = role === 'manager' ? UPLOAD_TEMPLATES : UPLOAD_TEMPLATES.filter(x => x.dept === myDept || teamDepts.includes(x.dept));
+        const U = this.state.upl, mine = role === 'manager' || role === 'admin' ? UPLOAD_TEMPLATES : UPLOAD_TEMPLATES.filter(x => x.dept === myDept || teamDepts.includes(x.dept));
         const openUpload = () => this.setState({ upl: { tpl: mine.length === 1 ? mine[0].key : '', address: '', file: null, text: '', header: true, summary: true, rows: [], err: '', busy: false }, menu: null });
         if (!U) return { openUpload, upOpen: false, upPicking: false, upForm: false, upHasPreview: false, upHasErr: false, upNone: false, upGroups: [], upPreview: [] };
         const tpl = UPLOAD_TEMPLATES.find(x => x.key === U.tpl), set = x => this.setState(st => ({ upl: st.upl && { ...st.upl, ...x } }));
@@ -3621,6 +3698,7 @@ class Component extends DCLogic {
           upPicking: !tpl, upForm: !!tpl, upNone: !mine.length,
           upGroups: [...new Set(mine.map(x => x.dept))].map(d => ({ dept: d, items: mine.filter(x => x.dept === d).map(x => ({ name: x.name, help: x.help, onPick: () => set({ tpl: x.key, rows: reparse(U.text, U.header, U.summary), err: '' }) })) })),
           upTplLabel: tpl ? 'CSV Upload ' + tpl.name + ' · ' + tpl.dept : '', upBack: () => set({ tpl: '', err: '' }),
+          upUrg: this.urgChips(U.urg, k => set({ urg: k, err: '' })),
           upAddress: U.address, onUpAddress: e => set({ address: e.target.value, err: '' }), upTitle: tpl ? tpl.title((U.address || '').trim() || '<address>') : '',
           upFileLabel: U.file ? U.file.name : 'Choose the CSV file',
           onUpFile: e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (!f) return;
@@ -3688,6 +3766,10 @@ class Component extends DCLogic {
       onNewSubDraft: e => this.setState({ newSubDraft: e.target.value }),
       onNewSubKey: e => { if (e.key !== 'Enter') return; const v = this.state.newSubDraft.trim(); if (v) this.setState(st => ({ newSubs: [...st.newSubs, { title: v, owner: null }], newSubDraft: '' })); },
       addTask: this.addTask,
+      ...(() => { const u = URG[this.state.newUrg], c = u ? u[mode === 'dark' ? 3 : 2] : '';
+        return { openNewUrg: e => this.openMenu(e, { kind: 'newUrg' }), newUrgSet: !!u, newUrgColor: c, newUrgLabel: u ? u[0] : 'Urgency (Required)',
+          newUrgStyle: u ? 'color: ' + c + '; background: color-mix(in srgb, ' + c + ' 12%, var(--surface-card)); border: 1px solid color-mix(in srgb, ' + c + ' 40%, transparent);'
+            : 'color: var(--action-primary); background: var(--surface-card); border: 1.5px solid var(--action-primary);' }; })(),
       filters, visibleTasks, showProgress,
       expandAll: () => this.setState(st => { const o = { ...st.openMap }; tasks.forEach(t => { o[t.id] = true; }); return { openMap: o }; }),
       collapseAll: () => this.setState(st => { const o = { ...st.openMap }; tasks.forEach(t => { o[t.id] = false; }); return { openMap: o }; }),
@@ -3717,7 +3799,7 @@ class Component extends DCLogic {
           askKey: e => { if (e.key === 'Escape') { e.preventDefault(); no(); } } }; })(),
       ...(() => {
         // The photo menu, like TC Checklist's: you (name, email, role), then My Settings, Team Members (managers), Help, Sign Out.
-        const u = this.state.user || {}, k = this._key, mgr = live && role === 'manager', dept = k ? this.deptOf(k) : '';
+        const u = this.state.user || {}, k = this._key, mgr = live && (role === 'manager' || role === 'admin'), dept = k ? this.deptOf(k) : '';
         const go = f => () => this.setState({ menu: null }, f);
         const I = { tpl: 'M12 2 2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5', settings: 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
           team: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75M13 7a4 4 0 1 1-8 0 4 4 0 0 1 8 0',
@@ -3749,7 +3831,7 @@ class Component extends DCLogic {
         return { showActive: live, activeCount: on.length, activeAria: 'Active: ' + on.length + ' online now', openActive: e => this.openMenu(e, { kind: 'active' }),
           menuIsActive: !!menu && menu.kind === 'active', activeHead: 'Online Now · ' + on.length, activeEmpty: !on.length,
           activeList: on.map(p => { const n = this.nameOf(p.key), photo = this.rec(p.key).photo || '';
-            return { name: n, initials: initials(n) || '?', photo, hasPhoto: !!photo, sub: [this.isMgr(p.key) ? 'Manager' : this.deptOf(p.key), p.key === this._key ? 'You' : ''].filter(Boolean).join(' · ') || 'Team',
+            return { name: n, initials: initials(n) || '?', photo, hasPhoto: !!photo, sub: [this.isMgr(p.key) ? 'Manager' : this.isAdm(p.key) ? 'Admin' : this.deptOf(p.key), p.key === this._key ? 'You' : ''].filter(Boolean).join(' · ') || 'Team',
               mobColor: p.mob ? lit : dim, deskColor: p.desk ? lit : dim, mobAria: p.mob ? 'On a phone' : 'Not on a phone', deskAria: p.desk ? 'On a desktop' : 'Not on a desktop' }; }) };
       })(),
       ...(() => { const d = this.state.del;

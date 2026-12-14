@@ -87,3 +87,19 @@ test('one email per company: each company\'s tasks, logo and name', () => {
   assert.ok(e.html.includes('kpi-driver-email.png') && e.html.includes('KPI DRIVER Daily Digest') && !e.html.includes('tchb-logo.png'));
   assert.equal(isEmpty(personDigest({ key: 'lee@totalchb.com', tasks, keyOfName, nameOf, now: NOW, company: 'kpi' })), true);
 });
+
+test('urgency: Still Open in a section per level, No Urgency Set last, done rows say their urgency', () => {
+  const tasks = [
+    { id: 'a', title: 'Old one', list: 'sam@totalchb.com', owner: 'Sam Test', subs: [sub('x', { due: NOW - 24 * H })] },
+    { id: 'b', title: 'Calm', list: 'sam@totalchb.com', owner: 'Sam Test', urg: 'nn', subs: [sub('y')] },
+    { id: 'c', title: 'Fire', list: 'sam@totalchb.com', owner: 'Sam Test', urg: 'ui', subs: [sub('z'), doneSub('w', Y + 9 * H)] }];
+  const d = digest(tasks);
+  assert.deepEqual(d.open.map(o => o.title), ['Fire', 'Calm', 'Old one']);
+  const { html } = digestEmail(d, { first: 'Sam', now: NOW });
+  const at = s => html.indexOf(s);
+  assert.ok(at('>Urgent &amp; Important<') > 0 && at('>Urgent &amp; Important<') < at('>Not Urgent &amp; Not Important<'));
+  assert.ok(at('>Not Urgent &amp; Not Important<') < at('>No Urgency Set<'));
+  assert.ok(!html.includes('>Urgent &amp; Not Important<'), 'empty sections are hidden');
+  assert.ok(html.includes('Set its urgency in the hub'));
+  assert.ok(html.includes('· Urgent &amp; Important</span>'), 'done rows show their urgency');
+});

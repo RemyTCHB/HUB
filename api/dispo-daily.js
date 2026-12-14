@@ -1,7 +1,8 @@
 // /api/dispo-daily: the two-way task sync for the DISPO DAILY Grok bot (owner 2026-11-30). Grok runs the meeting
 // follow-up (reads the transcript in Google Drive, assigns the action items, reminds people in Slack); the hub keeps the
-// tasks: one task per meeting in DISPO (the DISPO owner's list, owner 2026-12-03), "DISPO DAILY - Mon 11/30/2026", tagged
-// "Added by DISPO DAILY", one subtask per action item owned by its person (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
+// tasks: since 2026-12-14 each action item is its own task in DISPO (the DISPO owner's list), owned by its person, tagged
+// "Added by DISPO DAILY", with the note "Added from the DISPO meeting on <date>": one running list, Team → DISPO → DISPO
+// DAILY (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
 // Grok's guide: docs/DISPO-DAILY-GROK.md; the calls as OpenAPI: docs/dispo-daily-openapi.json.
 //
 // Access, with DISPO_DAILY_SECRET (Vercel; Grok keeps the same value as its key), any one of:
@@ -10,8 +11,8 @@
 // POST a JSON body, or GET with the same fields in the address (items as JSON text). Each action also has its own
 // address, /api/dispo-daily/<action> (vercel.json rewrites those here).
 //   team                          who's who: name, email, role, department (to assign items by email)
-//   open                          every open item: id, title, assignee, due, meeting (what to remind people about)
-//   meeting  { date, items }      create or add to that day's task
+//   open                          every open item: id, title, assignee, due, urgency, addedOn (what to remind people about)
+//   meeting  { date, items }      a task per new item (a repeat of one its person has open is answered "duplicate"), updates the rest
 //   update   { items } or id=…    change items: done, reopened, cancelled, renamed, re-dated, reassigned
 //   changes  { since }            what changed in the hub since the cursor; the bot's own changes are never sent back
 // Logs counts only, never the key.
@@ -41,7 +42,7 @@ function fieldsOf(req, query, body) {
   if (p.items === undefined && query.get('items') !== null) p.items = JSON.parse(query.get('items'));
   if (p.items === undefined && query.get('id') !== null) {
     const it = { id: query.get('id') };
-    for (const k of ['title', 'assignee', 'due', 'status', 'note', 'by']) if (query.get(k) !== null) it[k] = query.get(k);
+    for (const k of ['title', 'assignee', 'due', 'status', 'urgency', 'note', 'by']) if (query.get(k) !== null) it[k] = query.get(k);
     p.items = [it];
   }
   return p;
@@ -57,20 +58,18 @@ module.exports = async (req, res) => {
   if (!['team', 'open', 'meeting', 'update', 'changes'].includes(p.action)) return send(res, 400, { error: 'action must be team, open, meeting, update or changes.' });
   try {
     const who = await team(), { nameOf } = store.lookups(who);
-    await store.moveFromMgmt(who);   // meetings first saved in MGMT move to DISPO
+    await store.migrate(who);   // meetings saved as one task per day become one task per item
 
     if (p.action === 'team') {
       const people = [...new Set([...Object.keys(who.people), ...who.managers])].map(email => ({ email, name: who.nameOf(email),
-        role: who.managers.includes(email) ? 'Manager' : (who.people[email] || {}).role === 'lead' ? 'Team Leader' : 'Member', department: who.managers.includes(email) ? '' : (who.people[email] || {}).dept || '' }))
+        role: who.managers.includes(email) ? 'Manager' : (who.admins || []).includes(email) ? 'Admin' : (who.people[email] || {}).role === 'lead' ? 'Team Leader' : 'Member', department: who.managers.includes(email) || (who.admins || []).includes(email) ? '' : (who.people[email] || {}).dept || '' }))
         .filter(x => x.name && x.name !== x.email).sort((a, b) => a.name.localeCompare(b.name));
       console.log(`dispo-daily team: ${people.length} people`);
       return send(res, 200, { ok: true, people });
     }
 
     if (p.action === 'open') {
-      const byPerson = await store.openByPerson(who), now = Date.now();
-      const items = Object.entries(byPerson).flatMap(([email, list]) => list.map(it => ({ id: it.id, title: it.title, assignee: email, name: who.nameOf(email),
-        due: it.due ? new Date(it.due).toISOString() : null, overdue: !!(it.due && it.due <= now), meeting: it.task, date: it.date })));
+      const items = await store.openItems(who), now = Date.now();
       console.log(`dispo-daily open: ${items.length} items`);
       return send(res, 200, { ok: true, now: new Date(now).toISOString(), items });
     }
@@ -83,8 +82,9 @@ module.exports = async (req, res) => {
       if (new Set(p.items.map(it => it.id)).size !== p.items.length) return send(res, 400, { error: 'Each item id may appear once.' });
       const r = await store.saveMeeting(who, p.date, p.items);
       if (r.error) return send(res, 400, { error: r.error });
-      console.log(`dispo-daily meeting: ${r.items.length} items, ${r.created ? 'created' : r.changed ? 'updated' : 'no change'}, ${r.unmatched.length} unmatched`);
-      return send(res, 200, { ok: true, task: r.task.id, title: r.task.title, created: r.created, items: r.items, unmatched: r.unmatched });
+      const c = r.counts;
+      console.log(`dispo-daily meeting: ${c.created} created, ${c.updated} updated, ${c.unchanged} unchanged, ${c.duplicate} duplicates, ${r.unmatched.length} unmatched`);
+      return send(res, 200, { ok: true, ...c, items: r.items, unmatched: r.unmatched });
     }
 
     if (p.action === 'update') {
