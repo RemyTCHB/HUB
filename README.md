@@ -24,7 +24,8 @@
 Plan the work, assign it, and watch it move — by department, in real time.
 
 - **Departments** — TC, DISPO, ACQ, OPS and FUS. Everyone's personal list belongs to their main department.
-- **Roles** — Managers see everything; Team Leaders see and assign within their departments; Members see their own list (plus their department when a manager turns that on).
+- **Roles** — Managers see everything; **Admins** (owner 2026-12-14) have a manager's powers in every department but no MGMT tasks, and Login As only for Team Leaders and Members (`meta/admins`, set by Remy); Team Leaders see and assign within their departments; Members see their own list (plus their department when a manager turns that on).
+- **Urgency** (owner 2026-12-14) — every new task needs one: Urgent & Important, Urgent & Not Important, Not Urgent & Important or Not Urgent & Not Important (task field `urg`: `ui`/`un`/`ni`/`nn`). Lists are split into a section per level, with older tasks under No Urgency Set until someone picks one on the card; tasks from connected apps come in as Urgent & Important; the Daily Digest uses the same sections.
 - **Shared Work** — own a subtask on anyone's task and that task shows in your list, with the parts you don't own blurred.
 - **Tasks & Subtasks** — check off subtasks and the main task closes itself, or complete the whole task in one click.
 - **Clear Statuses** — Not Started, In Progress, Done and Cancelled, with the date each one started and finished. A cancelled subtask (red) stops counting and leaves its task open; Cancel Whole Task cancels every subtask (Reopen Task brings them back as they were). Cancelled work doesn't count toward anyone's % and has its own filter.
@@ -35,9 +36,10 @@ Plan the work, assign it, and watch it move — by department, in real time.
 - **Two Company Boards** — TCHB and KPI DRIVER, each with its own tasks, progress, and brand look; access is set per person.
 - **People** — managers set roles, departments and access in one place.
 - **Pending First** — the task list opens on Pending (Not Started and In Progress together), then In Progress, Not Started and Done.
-- **Photo menu** — clicking your photo opens a small menu, like TC Checklist's: your name, email and role, then My Settings (nothing to set yet), Task Templates, Team Members (managers), Help and Sign Out. The header is the pattern for the other apps; the full spec is in [docs/HEADER.md](docs/HEADER.md).
+- **Photo menu** — clicking your photo opens a small menu, like TC Checklist's: your name, email and role, then My Settings (the Daily Digest Email switch and Send Me A Test), Task Templates, Team Members (managers), Help and Sign Out. The header is the pattern for the other apps; the full spec is in [docs/HEADER.md](docs/HEADER.md).
 - **Task Templates** — save lists of subtasks in Task Templates (click your photo, then Task Templates) and Deploy one as a new task, named as you like; add another template to a deployed task later. Tagged *Task Deployment <template>*.
 - **Upload Tasks** — make a task from a CSV file with a department's upload template (TC: *SOW*, named SOW - <address>); the file is kept on the task. Tagged *CSV Upload <template>*.
+- **No Owner** — the All Owners menu starts with No Owner: only tasks or subtasks nobody is assigned to.
 - **Search** — find tasks and subtasks by name; matching titles glow green and tasks open to show the subtasks that matched.
 - **Who's Online** — the Active pill shows how many people are in the hub right now; click it for who, on phone or desktop (seen in the last five minutes).
 - **Help** — your photo → Help opens the guide for the person's role (User, Team Leader or Manager) with screenshots; Team Leaders and managers also see the delete passwords they may use, loaded from the server after sign-in.
@@ -95,11 +97,11 @@ Leader's or manager's own copy gets a last page, *Your Delete Passwords*, built 
 `/api/hub/passwords` answer (pdf-lib and fontkit in `help/vendor/`, brand fonts cut to Latin in `help/fonts/`). Team
 Leaders can also open the User Guide, and managers all three, without passwords, to send to someone new.
 
-## Login As User (Remy)
+## Login As User (Remy and Admins)
 
-In Team Members, Remy can sign in as anyone who has signed in to the hub before (`POST /api/hub/login-as`). The hub signs
+In Team Members, Remy can sign in as anyone who has signed in to the hub before, and Admins as any Team Leader or Member (`POST /api/hub/login-as`). The hub signs
 him in with a one-time Firebase sign-in for that person (marked `imp`), so he sees and changes exactly what they can.
-An orange bar shows whose view it is, with Back To Remy, which switches straight back to his own account (the server only allows that from a sign-in he started; Google sign-in if it fails). Changes are logged as `<their name> (via Ahmed Ramy)`, they
+An orange bar shows whose view it is, with Back To <first name>, which switches straight back to his own account (the server only allows that from a sign-in he started; Google sign-in if it fails). Changes are logged as `<their name> (via Ahmed Ramy)`, they
 don't show as online, and each use is kept in `audit/` (server only). The service account in
 `HUB_FIREBASE_SERVICE_ACCOUNT` (hub-integrations) needs the Firebase Authentication Viewer role for this (it only looks people up; the sign-in is made with its own key).
 
@@ -172,8 +174,12 @@ Tasks live in a person's list (`personal/<login>/items`) and belong to that pers
 
 A Grok bot runs the daily DISPO meeting's follow-up: it reads the transcript in Google Drive, assigns the action items,
 and reminds people by Slack direct message (the bot's own app) every two hours from 8 AM to 8 PM. The hub keeps the tasks and keeps them in step both ways:
-one task per meeting day in DISPO (the DISPO owner's list; meetings first saved in MGMT move there), **DISPO DAILY - Mon 11/30/2026**, tagged *Added by DISPO DAILY*, owned by Carlos
-(`HUB_DISPO_DAILY_OWNER`), one subtask per action item owned by its person. The bot's calls, at
+**one task per action item** (owner 2026-12-14), owned by its person, in the DISPO owner's list (Carlos,
+`HUB_DISPO_DAILY_OWNER`), tagged *Added by DISPO DAILY* with the meeting date beside the tag (`ext.date`; notes hold only
+real meeting notes). Team → DISPO has two buttons beside Files, **Team Tasks** and **DISPO DAILY** (the running list).
+Older day tasks with subtasks are split into tasks on the bot's next call; an open item with the same person and title is
+not added twice. Urgency: only `urgent-important` / `not-urgent-important` (no timing → the hub default, Urgent &
+Important). The bot's calls, at
 `/api/dispo-daily/<action>` (`api/dispo-daily.js`; vercel.json rewrites the addresses): `team` (who's who, to assign by
 email), `open` (what to remind people about, including ticks made in the hub), `meeting` (save a meeting's items),
 `update` (what people told the bot: done, reopened, cancelled, renamed, re-dated, reassigned; recorded "<name> (via
