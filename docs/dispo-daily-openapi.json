@@ -3,7 +3,7 @@
   "info": {
     "title": "Universal Team Hub: DISPO DAILY",
     "version": "1.0.0",
-    "description": "The task store for the DISPO DAILY Grok bot. Each meeting day is one task in the hub's DISPO department (the DISPO Team Leader's list), 'DISPO DAILY - Mon 11/30/2026', tagged 'Added by DISPO DAILY'; each action item is a subtask owned by its person. Grok creates the items, marks what people tell it is done, asks what's open before reminding, and can ask what changed in the hub. Send the key as 'Authorization: Bearer <key>' (or X-API-Key, or ?key= only if headers aren't possible). Guide: https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/DISPO-DAILY-GROK.md"
+    "description": "The task store for the DISPO DAILY Grok bot. Each action item is its own task in the hub's DISPO department (the DISPO Team Leader's list, Team → DISPO → DISPO DAILY), owned by its person, tagged 'Added by DISPO DAILY', with the note 'Added from the DISPO meeting on <date>': one running list. Grok runs the meeting follow-up; the hub keeps the tasks in step both ways. Guide: https://github.com/RemyTCHB/HUB/blob/main/docs/DISPO-DAILY-GROK.md"
   },
   "servers": [
     {
@@ -67,7 +67,8 @@
           },
           "note": {
             "type": "string",
-            "maxLength": 2000
+            "maxLength": 2000,
+            "description": "Optional context. The hub adds the date note (Added from the DISPO meeting on <date>) itself."
           },
           "status": {
             "type": "string",
@@ -76,6 +77,16 @@
               "done",
               "cancelled"
             ]
+          },
+          "urgency": {
+            "type": "string",
+            "enum": [
+              "urgent-important",
+              "urgent-not-important",
+              "not-urgent-important",
+              "not-urgent-not-important"
+            ],
+            "description": "Which of the hub's four urgency sections. A new item without one is urgent-important."
           }
         }
       },
@@ -106,6 +117,45 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "unchanged",
+              "duplicate"
+            ],
+            "description": "meeting and update answers: what happened to this item. duplicate: the same person already has an open item with the same title; nothing was made."
+          },
+          "duplicateOf": {
+            "type": "string",
+            "description": "With result duplicate: the id of the open item already in the hub. Use it from then on."
+          },
+          "urgency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "urgent-important",
+              "urgent-not-important",
+              "not-urgent-important",
+              "not-urgent-not-important",
+              null
+            ]
+          },
+          "addedOn": {
+            "type": "string",
+            "description": "The meeting day the item was added (YYYY-MM-DD)."
+          },
+          "name": {
+            "type": "string",
+            "description": "open only: the owner's name"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "open only"
           }
         }
       }
@@ -203,37 +253,7 @@
                     "items": {
                       "type": "array",
                       "items": {
-                        "type": "object",
-                        "properties": {
-                          "id": {
-                            "type": "string"
-                          },
-                          "title": {
-                            "type": "string"
-                          },
-                          "assignee": {
-                            "type": "string"
-                          },
-                          "name": {
-                            "type": "string"
-                          },
-                          "due": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "format": "date-time"
-                          },
-                          "overdue": {
-                            "type": "boolean"
-                          },
-                          "meeting": {
-                            "type": "string"
-                          },
-                          "date": {
-                            "type": "string"
-                          }
-                        }
+                        "$ref": "#/components/schemas/ItemOut"
                       }
                     }
                   }
@@ -262,13 +282,14 @@
           "500": {
             "description": "The hub couldn't do it just then; send it again"
           }
-        }
+        },
+        "description": "Every open DISPO DAILY item, with owner (empty when unassigned), due date, urgency and the meeting day it was added. Use it before saving a meeting (to avoid repeats) and at every reminder round."
       }
     },
     "/api/dispo-daily/meeting": {
       "post": {
         "operationId": "saveMeeting",
-        "summary": "After a meeting: create that day's DISPO DAILY task with its action items, or add to it / update it",
+        "summary": "After a meeting: save its action items, one task each (new ones created, known ids updated, repeats answered as duplicate)",
         "requestBody": {
           "required": true,
           "content": {
@@ -309,15 +330,6 @@
                     "ok": {
                       "type": "boolean"
                     },
-                    "task": {
-                      "type": "string"
-                    },
-                    "title": {
-                      "type": "string"
-                    },
-                    "created": {
-                      "type": "boolean"
-                    },
                     "items": {
                       "type": "array",
                       "items": {
@@ -330,6 +342,22 @@
                         "type": "string"
                       },
                       "description": "Emails not on the hub's team; those items were added unassigned"
+                    },
+                    "created": {
+                      "type": "integer",
+                      "description": "How many items were created"
+                    },
+                    "updated": {
+                      "type": "integer",
+                      "description": "How many items were updated"
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "description": "How many items were unchanged"
+                    },
+                    "duplicate": {
+                      "type": "integer",
+                      "description": "How many were repeats of open items (nothing made)"
                     }
                   }
                 }
@@ -357,7 +385,8 @@
           "500": {
             "description": "The hub couldn't do it just then; send it again"
           }
-        }
+        },
+        "description": "Save a meeting's action items. Each item is its own task in the hub (Team → DISPO → DISPO DAILY), owned by its person, with the note 'Added from the DISPO meeting on <date>'. Call open first and don't send repeats of open items as new ones: send an existing item's id to update it. A new item that its person already has open under the same title comes back as duplicate."
       }
     },
     "/api/dispo-daily/update": {

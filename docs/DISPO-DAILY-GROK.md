@@ -11,11 +11,13 @@ summary per meeting in the **DISPO summary channel**; everything else by direct 
 message the bot back there.
 
 1. **After the meeting**: read the meeting's new transcript in the DISPO transcripts folder, list its action items, give each one to the
-   person it belongs to, and save them in the hub. The hub shows them as one task, **DISPO DAILY - Mon 11/30/2026**,
-   tagged *Added by DISPO DAILY*, with one subtask per action item owned by its person.
+   person it belongs to, **check them against what's already open** (`open`), and save only what's new or changed.
+   In the hub **each action item is its own task**, owned by its person, tagged *Added by DISPO DAILY*, with the note
+   "Added from the DISPO meeting on Mon 11/30/2026". They make **one running list** (Team → DISPO → **DISPO DAILY**)
+   that grows meeting after meeting; there is no task per day any more.
 2. **Tell the team in Slack**: post the meeting's summary in the DISPO summary channel (the whole list, person by
    person), and send each person their own items by direct message.
-   Then add the meeting to the **DISPO notes** section in Aframe, on top of what's there: the meeting's name, each
+   Then add the meeting to the **DISPO notes** section in Aframe, on top of what's there: the meeting's date, each
    person with their action items, and anything unassigned. **Add only; never edit or delete existing notes.**
 3. **Remind, every 2 hours from 8 AM to 8 PM Eastern, every day** (8, 10, 12, 2, 4, 6, 8): ask the hub what's open and
    remind each person by direct message.
@@ -68,6 +70,13 @@ since people join and leave. Use the same email to find the person in Slack.
 
 ### `meeting`: Save the Meeting's Action Items
 
+**First, avoid repeats.** Before saving, call `open` and compare the meeting's action items with the open ones:
+- **Already open** (the same task for the same person, even in other words, e.g. "send the comps for Oak St" and "get
+  Sara's comps to the Oak St buyer"): don't make a new item. If the meeting changed something about it (a new due date,
+  a different person, a new detail), send it with **the existing item's `id`**, which updates it.
+- **Finished or cancelled earlier, but brought up again as still to do**: that's a new item (a new `id`).
+- **New**: a new item with a new `id`.
+
 `POST https://hub.totalchb.com/api/dispo-daily/meeting`
 
 ```json
@@ -75,9 +84,13 @@ since people join and leave. Use the same email to find the person in Slack.
   "items": [
     { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
       "due": "2026-12-02T17:00:00-05:00", "note": "The buyer asked twice." },
-    { "id": "dd-20261130-02", "title": "Order the title search for 48 Elm Ave", "assignee": "monz@totalchb.com", "due": "2026-12-01" }
+    { "id": "dd-20261130-02", "title": "Order the title search for 48 Elm Ave", "assignee": "monz@totalchb.com", "due": "2026-12-01",
+      "urgency": "urgent-not-important" },
+    { "id": "dd-20261126-04", "due": "2026-12-03" }
   ] }
 ```
+
+(The third one is an item from an earlier meeting that this meeting gave a new due date.)
 
 - `date`: the meeting day, `YYYY-MM-DD`.
 - `id`: **the bot chooses it and never changes it**, for example `dd-<date without dashes>-<number>`. Letters, digits and
@@ -87,10 +100,19 @@ since people join and leave. Use the same email to find the person in Slack.
 - `assignee`: the owner's email from `team`. Everyone in the meeting is on the team, so leave it out only when the
   meeting didn't say who would do it; the item is then added unassigned and flagged in the summary for Carlos to assign.
 - `due`: an ISO time, or just a day (`2026-12-01` means 5:00 PM Eastern that day). Leave it out when no deadline was said.
-- `note`: optional context.
+- `urgency` (optional): `urgent-important` (the default), `urgent-not-important`, `not-urgent-important` or
+  `not-urgent-not-important`. Every task in the hub sits in one of these four sections. Leave it out unless the meeting
+  made it clear; people adjust it in the hub.
+- `note`: optional context. The hub adds the date note ("Added from the DISPO meeting on Mon 11/30/2026") itself.
 
-Sending the same day again adds new items and updates the ones it already has, without duplicates. The answer lists
-each item's state, and `unmatched` lists any email that isn't on the hub's team.
+**The answer** gives each item's `result`:
+- `created`: a new task.
+- `updated` / `unchanged`: an item the hub already had (same `id`).
+- `duplicate`: **the same person already has an open item with the same title**, so nothing was made; `duplicateOf` is
+  that item's `id`. Use that id for it from then on (in Slack, Aframe and later updates).
+
+It also counts them (`created`, `updated`, `unchanged`, `duplicate`), and `unmatched` lists any email that isn't on the
+hub's team. Sending the same call twice is safe.
 
 ### `open`: What to Remind People About
 
@@ -100,10 +122,11 @@ each item's state, and `unmatched` lists any email that isn't on the hub's team.
 { "ok": true, "now": "2026-12-01T15:00:00.000Z",
   "items": [ { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
                "name": "Sara Albert", "due": "2026-12-02T22:00:00.000Z", "overdue": false,
-               "meeting": "DISPO DAILY - Mon 11/30/2026", "date": "2026-11-30" } ] }
+               "urgency": "urgent-important", "addedOn": "2026-11-30", "status": "open" } ] }
 ```
 
-Every item that is still open, from every meeting, with its owner. This is the hub's current state, including ticks
+Every item that is still open, from every meeting, with its owner (`assignee` is empty for an unassigned one) and the
+meeting day it was added (`addedOn`). This is the hub's current state, including ticks
 made in the hub, so use it at **every reminder round** and when someone asks "what do I still have?".
 
 ### `update`: Someone Told the Bot
@@ -115,7 +138,7 @@ made in the hub, so use it at **every reminder round** and when someone asks "wh
 ```
 
 - `status`: `done`, `open` (reopen) or `cancelled` (no longer needed).
-- `title`, `due`, `assignee`, `note`: send any of them to change them.
+- `title`, `due`, `assignee`, `urgency`, `note`: send any of them to change them.
 - `by`: the email of the person who told the bot. The hub records the change as theirs, "Sara Albert (via Grok)".
 - To find the right item when someone says "I sent the comps", look at their items from `open` and pick the match. If
   more than one could match, ask them which.
@@ -124,8 +147,9 @@ made in the hub, so use it at **every reminder round** and when someone asks "wh
 
 `GET https://hub.totalchb.com/api/dispo-daily/changes?since=<cursor>`
 
-What people changed in the hub since the bot last asked: ticked, reopened, renamed, re-dated, reassigned, removed, and
-items someone added to a DISPO DAILY task in the hub (`"new": true`, with an id starting `hub-`). Save the `cursor` from
+What people changed in the hub since the bot last asked: ticked, reopened, renamed, re-dated, reassigned, a new
+urgency, deleted (`"removed": true`), and DISPO DAILY tasks that came from somewhere else (`"new": true`, with an id
+starting `hub-`). Save the `cursor` from
 each answer and send it next time; leave `since` out the first time. The bot's own changes are never included. The bot
 doesn't need this when it uses `open` for reminders; it's there if the bot keeps its own list.
 
@@ -156,12 +180,13 @@ https://hub.totalchb.com/api/dispo-daily/meeting?date=2026-11-30&items=<the item
 Find each person in Slack by their email from `team`. The summary channel's ID is in the bot's settings (given with
 this guide, not written here).
 
-- **The summary, after the meeting, in the DISPO summary channel**: the meeting's name ("DISPO DAILY - Mon 11/30/2026"),
-  then each person (mentioned with @) and their items with due dates; then anything the meeting didn't give to anyone,
+- **The summary, after the meeting, in the DISPO summary channel**: "DISPO meeting, Mon 11/30/2026", then each person
+  (mentioned with @) and their **new or changed** items with due dates (repeats of open items aren't listed again; a line
+  "Still open from earlier: N" is enough); then anything the meeting didn't give to anyone,
   flagged for Carlos to assign (by replying to the bot, which then sends `update` with the `assignee`, or in the hub).
   One summary per meeting; if the meeting is saved again, post the new items in the same summary's thread.
 
-- **To each person, after the meeting**: "Your action items from DISPO DAILY - Mon 11/30/2026", their items with due
+- **To each person, after the meeting**: "Your new action items from the DISPO meeting, Mon 11/30/2026", their new or changed items with due
   dates, and how to tell the bot when one is done (just reply, e.g. "done with the comps"; ticking it in the hub works too).
 - **Everything else is a direct message** to one person, and people reply to the bot in that conversation.
 - **Reminders**: overdue items first, marked overdue; then what's due today or soon. Short and friendly; one direct
@@ -183,8 +208,10 @@ this guide, not written here).
 
 1. Call `team` and check the team comes back.
 2. Save a test meeting for today with one made-up item assigned to yourself, titled "Test item, please ignore".
-3. Check the hub shows **DISPO DAILY - <today>** under DISPO (the Team tab's DISPO department, in Carlos's list) with
-   that item.
-4. Tell the bot "done" for it, and check it's ticked in the hub. Untick it in the hub, then call `open` and check it's
+3. Check the hub shows the item as its own task under Team → DISPO → **DISPO DAILY**, tagged *Added by DISPO DAILY*,
+   with the note "Added from the DISPO meeting on <today>".
+4. Save the same meeting again with the same title under a new `id`, and check the answer says `duplicate` with the
+   first item's id (and no second task appears).
+5. Tell the bot "done" for it, and check it's ticked in the hub. Untick it in the hub, then call `open` and check it's
    back.
-5. Afterwards, a manager deletes the test task in the hub.
+6. Afterwards, a manager deletes the test task in the hub.
