@@ -25,7 +25,7 @@ module.exports = async (req, res) => {
       const link = await tx.get(linkRef);
       if (link.exists) return { skipped: true };
       const now = Date.now(), task = buildTask({ id: key, title: 'TC - ' + address, owner: name, subOwner: name, by: 'GHL CRM', now,
-        subs: (tpl.subs || []).map(t => ({ title: t })), extra: { deployed: [tpl.name], members: [] } });
+        subs: (tpl.subs || []).map(t => ({ title: t })), extra: { deployed: [tpl.name], members: [], urg: 'ui' } });   // owner 2026-12-15: GHL tasks come in as Urgent & Important
       task.members = who.members(task, forKey);
       tx.set(ref, task);
       tx.set(linkRef, { kind: 'ghl', path: ref.path, template: tpl.name, created: true, at: now });
