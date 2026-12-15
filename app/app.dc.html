@@ -3017,9 +3017,18 @@ class Component extends DCLogic {
     this.setState({ rn: { ...rn, busy: true, err: '' } });
     u.getIdToken().then(token => fetch('/api/hub/rename-person', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ from: rn.k, to, name }) }))
       .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'Could not make the change. Try again.'); return b; }))
-      .then(b => { this.setState({ rn: null, pd: null }); this.say(`${b.name} (${b.email}) is set everywhere: ${b.renamed} task${b.renamed === 1 ? '' : 's'} updated${b.moved ? ', ' + b.moved + ' moved to their new list' : ''}`); })
+      .then(b => { this.setState({ rn: null, pd: null }); this.pushTeam(); this.say(`${b.name} (${b.email}) is set everywhere: ${b.renamed} task${b.renamed === 1 ? '' : 's'} updated${b.moved ? ', ' + b.moved + ' moved to their new list' : ''}`); })
       .catch(e => this.setState(st => ({ rn: st.rn && { ...st.rn, busy: false, err: e.message || 'Could not make the change. Try again.' } })));
   };
+  // After Team Members changes, the hub tells the other apps (Title Agent, TC Checklist, DISPO OPS), which save the
+  // team as it is now (api/_lib/hubops/team-push.js). Quiet unless an app couldn't be reached.
+  pushTeam() {
+    const u = this.auth && this.auth.currentUser; if (!u) return;
+    u.getIdToken().then(token => fetch('/api/hub/team-push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: '{}' }))
+      .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'status ' + r.status); return b; }))
+      .then(b => { if (b.failed && b.failed.length) this.say('Saved here; ' + b.failed.join(' and ') + ' could not be reached. Press Refresh From Hub there later.'); })
+      .catch(e => { console.warn('team push:', e.message); this.say('Saved here, but the other apps were not told. Press Refresh From Hub in each app.'); });
+  }
   removePerson(k) {
     if (ROOT_MANAGERS.includes(k)) return;
     if ((this.state.pd.mgrs.includes(k) || this.state.pd.adms.includes(k)) && this._key !== ADMIN) return this.say('Only Remy can remove a Manager or an Admin');
@@ -3047,7 +3056,7 @@ class Component extends DCLogic {
     if (this._key === ADMIN) { b.set(this.db.doc('meta/managers'), { keys: pd.mgrs.filter(k => dir[k] && !ROOT_MANAGERS.includes(k)) }); b.set(this.db.doc('meta/companies'), { access: pd.cos }); }
     b.commit()
       .then(() => admChanged ? this.db.doc('meta/admins').set({ keys: adms }).then(() => 'ok', () => 'admins') : 'ok')
-      .then(r => this.say(r === 'ok' ? 'Team members saved' : 'Team members saved, but the Admins list was refused: the database rules need updating'))
+      .then(r => { this.say(r === 'ok' ? 'Team members saved' : 'Team members saved, but the Admins list was refused: the database rules need updating'); this.pushTeam(); })
       .catch(e => this.say('Could not save: ' + e.message));
     this.setState({ dir, ...(this._key === ADMIN ? { mgrs: pd.mgrs, admins: pd.adms, cos: pd.cos } : {}), pd: null }, () => this.syncListeners());
   };

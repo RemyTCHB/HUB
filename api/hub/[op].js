@@ -1,11 +1,12 @@
 // /api/hub/<op>: the hub's own endpoints in one Vercel function (the plan allows 12 functions per deployment), each kept
-// in api/_lib/hubops/<op>.js: delete, digest, login-as, passwords, rename-person, upload. The addresses are the same as before.
+// in api/_lib/hubops/<op>.js: delete, digest, login-as, passwords, rename-person, team-push, upload. The addresses are the same as before.
 const OPS = {
   delete: () => require('../_lib/hubops/delete'),
   digest: () => require('../_lib/hubops/digest'),
   'login-as': () => require('../_lib/hubops/login-as'),
   passwords: () => require('../_lib/hubops/passwords'),
   'rename-person': () => require('../_lib/hubops/rename-person'),
+  'team-push': () => require('../_lib/hubops/team-push'),
   upload: () => require('../_lib/hubops/upload'),
 };
 
