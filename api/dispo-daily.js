@@ -2,7 +2,7 @@
 // follow-up (reads the transcript in Google Drive, assigns the action items, reminds people in Slack); the hub keeps the
 // tasks: since 2026-12-14 each action item is its own task in DISPO (the DISPO owner's list), owned by its person, tagged
 // "Added by DISPO DAILY" with the meeting date beside the tag (ext.date; never a note): one running list, Team → DISPO →
-// DISPO DAILY. Two urgency levels only: urgent-important and not-urgent-important (owner 2026-12-14) (rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js).
+// DISPO DAILY. No urgency (owner 2026-12-15): an urgency Grok sends is ignored. Rules: api/_lib/dispodaily.js; saving: api/_lib/ddstore.js.
 // Grok's guide: docs/DISPO-DAILY-GROK.md; the calls as OpenAPI: docs/dispo-daily-openapi.json.
 //
 // Access, with DISPO_DAILY_SECRET (Vercel; Grok keeps the same value as its key), any one of:
@@ -11,10 +11,11 @@
 // POST a JSON body, or GET with the same fields in the address (items as JSON text). Each action also has its own
 // address, /api/dispo-daily/<action> (vercel.json rewrites those here).
 //   team                          who's who: name, email, role, department (to assign items by email)
-//   open                          every open item: id, title, assignee, due, urgency, addedOn (what to remind people about)
+//   open                          every open item: id, title, assignee, due, addedOn (what to remind people about)
 //   meeting  { date, items }      a task per new item (a repeat of one its person has open is answered "duplicate"), updates the rest
 //   update   { items } or id=…    change items: done, reopened, cancelled, renamed, re-dated, reassigned
 //   changes  { since }            what changed in the hub since the cursor; the bot's own changes are never sent back
+//   report   { date }             the 8 PM report: that day's items (assigned, done, %) and earlier days' open items
 // Logs counts only, never the key.
 const crypto = require('crypto');
 const { rawBody, team, send } = require('./_lib/hub');
@@ -23,6 +24,9 @@ const DD = require('./_lib/dispodaily');
 const store = require('./_lib/ddstore');
 
 const MAX = 200;
+const ACTIONS = ['team', 'open', 'meeting', 'update', 'changes', 'report'];
+const ACTION_ERR = 'action must be team, open, meeting, update, changes or report.';
+const todayET = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date());
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
 
 function allowed(req, query, body, secret) {
@@ -37,7 +41,7 @@ function fieldsOf(req, query, body) {
   if (req.method === 'POST' && body.trim()) { p = JSON.parse(body); if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error('bad'); }
   for (const k of ['action', 'date', 'since']) if (p[k] === undefined && query.get(k) !== null) p[k] = query.get(k);
   // /api/dispo-daily/<action> (vercel.json rewrites it here): the action from the address
-  const m = /^\/api\/dispo-daily\/(team|open|meeting|update|changes)\/?$/.exec(new URL(req.url || '/', 'https://hub.totalchb.com').pathname);
+  const m = /^\/api\/dispo-daily\/(team|open|meeting|update|changes|report)\/?$/.exec(new URL(req.url || '/', 'https://hub.totalchb.com').pathname);
   if (p.action === undefined && m) p.action = m[1];
   if (p.items === undefined && query.get('items') !== null) p.items = JSON.parse(query.get('items'));
   if (p.items === undefined && query.get('id') !== null) {
@@ -55,10 +59,9 @@ module.exports = async (req, res) => {
   const query = new URL(req.url || '/', 'https://hub.totalchb.com').searchParams, body = req.method === 'POST' ? await rawBody(req) : '';
   if (!allowed(req, query, body, secret)) return send(res, 401, { error: 'Missing or wrong key.' });
   let p; try { p = fieldsOf(req, query, body); } catch (e) { return send(res, 400, { error: 'The request is not valid JSON (the body, or items in the address).' }); }
-  if (!['team', 'open', 'meeting', 'update', 'changes'].includes(p.action)) return send(res, 400, { error: 'action must be team, open, meeting, update or changes.' });
+  if (!ACTIONS.includes(p.action)) return send(res, 400, { error: ACTION_ERR });
   try {
     const who = await team(), { nameOf } = store.lookups(who);
-    await store.migrate(who);   // meetings saved as one task per day become one task per item
 
     if (p.action === 'team') {
       const people = [...new Set([...Object.keys(who.people), ...who.managers])].map(email => ({ email, name: who.nameOf(email),
@@ -97,6 +100,14 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, ...r });
     }
 
+    if (p.action === 'report') {
+      const date = p.date === undefined || p.date === null || p.date === '' ? todayET() : p.date;
+      if (!DD.isDate(date)) return send(res, 400, { error: 'date must be the meeting day as YYYY-MM-DD.' });
+      const r = await store.report(who, date);
+      console.log(`dispo-daily report: ${r.today.assigned} assigned, ${r.today.done} done, ${r.earlier.length} earlier`);
+      return send(res, 200, { ok: true, ...r });
+    }
+
     if (p.action === 'changes') {
       const since = p.since === undefined || p.since === null || p.since === '' ? Date.now() - 24 * 3600e3 : Number(p.since);
       if (!Number.isFinite(since)) return send(res, 400, { error: 'since must be the cursor from the last answer.' });
@@ -105,7 +116,7 @@ module.exports = async (req, res) => {
       return send(res, 200, { ok: true, cursor: r.cursor, more: r.more, changes: r.changes });
     }
 
-    send(res, 400, { error: 'action must be team, open, meeting, update or changes.' });
+    send(res, 400, { error: ACTION_ERR });
   } catch (e) {
     console.error('dispo-daily failed', p && p.action, e.code || '', e.message || '');
     send(res, 500, { error: 'The hub could not do that just now. Send it again.' });

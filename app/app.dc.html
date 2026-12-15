@@ -1175,7 +1175,7 @@ h1, h2, h3, h4 {
         <svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg>
       </button>
       </sc-if>
-      <button sc-camel-on-click="{{ openNewUrg }}" title="Urgency (required)" aria-haspopup="listbox" style="display: flex; align-items: center; gap: 8px; flex: none; padding: 0 14px; height: 44px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-size: 14px; font-weight: 700; white-space: nowrap; {{ newUrgStyle }} {{ mo.addUrg }}"><sc-if value="{{ newUrgSet }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 999px; flex: none; background: {{ newUrgColor }};"></span></sc-if>{{ newUrgLabel }}<svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button>
+      <sc-if value="{{ needUrg }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ openNewUrg }}" title="Urgency (required)" aria-haspopup="listbox" style="display: flex; align-items: center; gap: 8px; flex: none; padding: 0 14px; height: 44px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-size: 14px; font-weight: 700; white-space: nowrap; {{ newUrgStyle }} {{ mo.addUrg }}"><sc-if value="{{ newUrgSet }}" hint-placeholder-val="{{ false }}"><span aria-hidden="true" style="width: 9px; height: 9px; border-radius: 999px; flex: none; background: {{ newUrgColor }};"></span></sc-if>{{ newUrgLabel }}<svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
       <div style="display: contents; {{ mo.btnWrap }}"><x-import component-from-global-scope="TotalCashHomeBuyersDesignSystem_161e1a.Button" variant="primary" sc-camel-on-click="{{ addTask }}" hint-size="120px,48px">Add Task</x-import></div>
       <sc-if value="{{ showTplBtns }}" hint-placeholder-val="{{ false }}">
         <div aria-hidden="true" style="{{ tplBreak }}"></div>
@@ -1250,17 +1250,40 @@ h1, h2, h3, h4 {
       </div>
     </section>
 
-    <section style="display: flex; flex-direction: column; gap: 14px;">
+    <section style="display: flex; flex-direction: column; gap: 14px; {{ listBox }}">
+      <sc-if value="{{ dd.on }}" hint-placeholder-val="{{ false }}">
+        <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 22px;">
+          <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: {{ dd.teal }}; border: 1.5px solid currentColor;"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span>
+          <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px;">
+            <span role="heading" aria-level="2" style="font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--tchb-indigo-700);">DISPO DAILY Running List</span>
+            <span style="font-size: 13px; color: var(--text-muted);">{{ dd.sub }}</span>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 6px 0 12px; box-sizing: border-box; border-radius: 999px; background-color: var(--glass-bg, rgba(255,255,255,0.55)); border: 1px solid var(--border-default); color: var(--tchb-gray-500);">
+            <svg width="15" height="15" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
+            <input type="text" enterkeyhint="search" autocomplete="off" aria-label="Search for a property address" placeholder="Search An Address" value="{{ dd.q }}" sc-camel-on-input="{{ dd.onQ }}" style="flex: 1 1 0; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--font-body); font-size: 14px; color: var(--text-body);">
+            <sc-if value="{{ dd.hasQ }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ dd.clearQ }}" title="Clear the address search" aria-label="Clear the address search" style="width: 28px; height: 28px; flex: none; border: none; background: transparent; border-radius: 999px; cursor: pointer; color: var(--tchb-gray-500); display: flex; align-items: center; justify-content: center; padding: 0;"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg></button></sc-if>
+          </label>
+          <div role="group" aria-label="Sort" style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tchb-gray-100);">
+            <button sc-camel-on-click="{{ dd.onOld }}" style="border: none; cursor: pointer; border-radius: 999px; padding: 6px 12px; font-family: var(--font-display); font-weight: 700; font-size: 13px; white-space: nowrap; {{ dd.oldStyle }}">Oldest First</button>
+            <button sc-camel-on-click="{{ dd.onNew }}" style="border: none; cursor: pointer; border-radius: 999px; padding: 6px 12px; font-family: var(--font-display); font-weight: 700; font-size: 13px; white-space: nowrap; {{ dd.newStyle }}">Newest First</button>
+          </div>
+          <div role="group" aria-label="Group by" style="display: flex; gap: 2px; padding: 3px; border-radius: 999px; background: var(--tchb-gray-100);">
+            <button sc-camel-on-click="{{ dd.onAddr }}" style="border: none; cursor: pointer; border-radius: 999px; padding: 6px 12px; font-family: var(--font-display); font-weight: 700; font-size: 13px; white-space: nowrap; {{ dd.addrStyle }}">By Address</button>
+            <button sc-camel-on-click="{{ dd.onDay }}" style="border: none; cursor: pointer; border-radius: 999px; padding: 6px 12px; font-family: var(--font-display); font-weight: 700; font-size: 13px; white-space: nowrap; {{ dd.dayStyle }}">By Day</button>
+          </div>
+        </div>
+      </sc-if>
       <sc-for list="{{ visibleTasks }}" as="t" hint-placeholder-count="3">
         <sc-if value="{{ t.secHead }}" hint-placeholder-val="{{ false }}">
           <div role="heading" aria-level="3" style="display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 -4px; {{ t.secTop }}">
             <span aria-hidden="true" style="width: 6px; height: 24px; border-radius: 4px; flex: none; {{ t.secBar }}"></span>
+            <sc-if value="{{ t.secHasIcon }}" hint-placeholder-val="{{ false }}"><svg aria-hidden="true" width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="{{ t.secIconColor }}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path sc-camel-d="{{ t.secIcon }}"></path></svg></sc-if>
             <span style="font-family: var(--font-display); font-weight: 800; font-size: 19px; color: {{ t.secColor }};">{{ t.secLabel }}</span>
             <span style="font-family: var(--font-display); font-weight: 800; font-size: 12px; border-radius: 999px; padding: 1px 9px; background: var(--tchb-gray-100); color: {{ t.secColor }};">{{ t.secCount }}</span>
             <span style="font-size: 13px; font-style: italic; color: var(--text-muted);">{{ t.secHint }}</span>
           </div>
         </sc-if>
-        <article data-tid="{{ t.id }}" sc-camel-on-drag-over="{{ t.onDragOver }}" sc-camel-on-drop="{{ t.onDrop }}" style="background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; transition: opacity 120ms; outline-offset: 2px; opacity: {{ t.dragOpacity }}; outline: {{ t.dropOutline }}; {{ t.dueEdge }}">
+        <article data-tid="{{ t.id }}" sc-camel-on-drag-over="{{ t.onDragOver }}" sc-camel-on-drop="{{ t.onDrop }}" style="background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden; transition: opacity 120ms; outline-offset: 2px; opacity: {{ t.dragOpacity }}; outline: {{ t.dropOutline }}; {{ t.dueEdge }} {{ t.rowStyle }}">
           <div style="display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto auto auto auto auto; align-items: center; gap: 14px; padding: 16px 18px 16px 8px; {{ mo.card }}">
             <button draggable="{{ gripDraggable }}" sc-camel-on-drag-start="{{ t.onDragStart }}" sc-camel-on-drag-end="{{ onDragEnd }}" sc-camel-on-pointer-down="{{ t.onGripDown }}" sc-camel-on-pointer-move="{{ onGripMove }}" sc-camel-on-pointer-up="{{ onGripUp }}" sc-camel-on-pointer-cancel="{{ onGripCancel }}" title="Drag to reorder" style="width: 24px; height: 36px; margin-right: -8px; border: none; background: transparent; border-radius: 8px; cursor: grab; color: var(--tchb-gray-300); display: flex; align-items: center; justify-content: center; padding: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; {{ mo.grip }} {{ mo.taskGrip }} {{ t.hideGrip }}" style-hover="color: var(--tchb-indigo-700); background: var(--tchb-indigo-050);">
               <svg width="16" height="16" sc-camel-view-box="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.8"></circle><circle cx="15" cy="5" r="1.8"></circle><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle><circle cx="9" cy="19" r="1.8"></circle><circle cx="15" cy="19" r="1.8"></circle></svg>
@@ -1283,11 +1306,14 @@ h1, h2, h3, h4 {
                   <span title="{{ t.metaTitle }}" style="font-size: 13px; color: var(--text-muted);">{{ t.meta }}</span>
                   <sc-if value="{{ t.hasProgLine }}" hint-placeholder-val="{{ false }}">
                     <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 4px; min-width: 0; {{ mo.progLine }}">
-                      <button sc-camel-on-click="{{ t.openUrg }}" title="Urgency" aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; color: {{ t.urgFg }}; {{ t.urgStyle }}"><sc-if value="{{ t.hasUrgDot }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; flex: none; background: {{ t.urgFg }};"></span></sc-if>{{ t.urgLabel }}<svg width="11" height="11" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button>
+                      <sc-if value="{{ t.showUrg }}" hint-placeholder-val="{{ true }}"><button sc-camel-on-click="{{ t.openUrg }}" title="Urgency" aria-haspopup="listbox" style="display: inline-flex; align-items: center; gap: 6px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; color: {{ t.urgFg }}; {{ t.urgStyle }}"><sc-if value="{{ t.hasUrgDot }}" hint-placeholder-val="{{ true }}"><span aria-hidden="true" style="width: 8px; height: 8px; border-radius: 999px; flex: none; background: {{ t.urgFg }};"></span></sc-if>{{ t.urgLabel }}<svg width="11" height="11" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
                       <sc-if value="{{ t.ringPhone }}" hint-placeholder-val="{{ false }}"><span title="{{ t.ringTitle }}" style="display: flex; flex: none;"><div aria-hidden="true" style="width: {{ ringBox }}; height: {{ ringBox }}; flex: none; border-radius: 999px; display: flex; align-items: center; justify-content: center; background: conic-gradient({{ t.ringColor }} {{ t.pct }}, var(--tchb-gray-100) 0);"><b style="width: {{ ringIn }}; height: {{ ringIn }}; border-radius: 999px; background: var(--surface-card); display: flex; align-items: center; justify-content: center; font-family: var(--font-display); font-weight: 800; font-size: {{ ringFont }}; color: {{ t.ringText }}; font-variant-numeric: tabular-nums;">{{ t.pct }}</b></div></span></sc-if>
                       <sc-if value="{{ t.hasBar }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 260px; max-width: 420px; min-width: 0; {{ mo.barBlock }}"><div style="flex: 1 1 120px; min-width: 60px; height: 6px; border-radius: 999px; background: var(--tchb-gray-100); overflow: hidden;"><i style="display: block; height: 100%; width: {{ t.pct }}; border-radius: 999px; background: {{ t.barColor }}; transition: width 400ms cubic-bezier(0.2,0.8,0.3,1);"></i></div><span style="font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">{{ t.barLabel }}</span></div></sc-if>
                       <sc-if value="{{ t.hasTag }}" hint-placeholder-val="{{ false }}"><span title="{{ t.tagTitle }}" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 4px 10px; box-sizing: border-box; max-width: 100%; line-height: 1.3; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: normal; text-transform: uppercase; background: {{ t.tagBg }}; color: {{ t.tagFg }}; {{ t.tagEdge }}"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path sc-camel-d="{{ t.tagIcon }}"></path></svg>{{ t.tagText }}</span></sc-if>
                       <sc-if value="{{ t.hasTagDate }}" hint-placeholder-val="{{ false }}"><span title="The DISPO meeting this was added in" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 2px; font-family: var(--font-display); font-weight: 700; font-size: 12px; white-space: nowrap; color: var(--text-muted); font-variant-numeric: tabular-nums;"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>{{ t.tagDate }}</span></sc-if>
+                      <sc-if value="{{ t.hasCarry }}" hint-placeholder-val="{{ false }}"><span title="Added on an earlier day and still open" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; background: color-mix(in srgb, #2dd4bf 16%, transparent); color: {{ t.ddTeal }};"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>Carried Over</span></sc-if>
+                      <sc-if value="{{ t.hasWritten }}" hint-placeholder-val="{{ false }}"><span title="How this item's title writes the address" style="font-size: 13px; font-style: italic; color: var(--text-muted); overflow-wrap: anywhere;">{{ t.writtenText }}</span></sc-if>
+                      <sc-if value="{{ t.hasAddrChip }}" hint-placeholder-val="{{ false }}"><span title="The property" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; max-width: 100%; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 12px; background: var(--tchb-gray-100); color: var(--tchb-indigo-700); overflow-wrap: anywhere;"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="var(--tchb-red-500)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>{{ t.addrChip }}</span></sc-if>
                       <sc-if value="{{ t.canAddTpl }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ t.openAddTpl }}" title="Add another template's subtasks to this task" style="display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: {{ t.tagFg }}; background: transparent; border: 1px dashed {{ t.tagFg }};" style-hover="background: {{ t.tagBg }};"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Template</button></sc-if>
                       <sc-if value="{{ t.hasDue }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ t.openDue }}" title="{{ t.dueTitle }}" style="display: inline-flex; align-items: center; gap: 5px; height: 26px; padding: 0 10px; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: nowrap; border: none; cursor: pointer; font-variant-numeric: tabular-nums; background: {{ t.dueBg }}; color: {{ t.dueColor }}; {{ t.dueLock }}" style-hover="filter: brightness(0.96);"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M8 2v4"></path><path d="M16 2v4"></path><rect width="18" height="18" x="3" y="4" rx="2"></rect><path d="M3 10h18"></path></svg>{{ t.dueLabel }}</button></sc-if>
                       <sc-if value="{{ t.hasExtLink }}" hint-placeholder-val="{{ false }}"><a href="{{ t.extUrl }}" target="_blank" rel="noopener" title="Open this deal in the Title Commitment &amp; Lien Agent" style="display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 12px; border-radius: 999px; border: 1px solid var(--tchb-indigo-500); color: var(--tchb-indigo-700); text-decoration: none; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.02em; white-space: nowrap; {{ mo.pushBtn }}" style-hover="background: var(--tchb-indigo-050);"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6"></path><path d="M10 14 21 3"></path><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path></svg>{{ t.extLabel }}</a></sc-if>
@@ -2099,6 +2125,125 @@ const ddDateNote = n => !!n && (String(n.id || '').endsWith('-date') || (String(
 const ddClean = t => t && t.source === 'DISPO DAILY' && (t.notes || []).some(ddDateNote) ? { ...t, notes: t.notes.filter(n => !ddDateNote(n)) } : t;
 const ddDate = t => { const d = t && t.source === 'DISPO DAILY' && t.ext && t.ext.date; if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
   const dt = new Date(d + 'T12:00:00Z'); return dt.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }) + ' ' + dt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }); };
+// DISPO DAILY running list (owner 2026-12-15): items grouped by property address, worked out from their titles each
+// time (nothing stored, no title changed). The same code as api/_lib/ddaddress.js (tests/ddaddress.test.js checks).
+// DD-ADDRESS-START
+const DD_SUFFIX = { street: 'st', st: 'st', str: 'st', avenue: 'ave', ave: 'ave', av: 'ave', road: 'rd', rd: 'rd', drive: 'dr', dr: 'dr',
+  way: 'way', wy: 'way', lane: 'ln', ln: 'ln', court: 'ct', ct: 'ct', boulevard: 'blvd', blvd: 'blvd', place: 'pl', pl: 'pl',
+  circle: 'cir', cir: 'cir', terrace: 'ter', ter: 'ter', parkway: 'pkwy', pkwy: 'pkwy', highway: 'hwy', hwy: 'hwy', trail: 'trl', trl: 'trl',
+  square: 'sq', sq: 'sq', loop: 'loop', run: 'run', pike: 'pike', alley: 'aly', aly: 'aly', point: 'pt', pt: 'pt', crossing: 'xing', xing: 'xing' };
+// Street types that end the street when more words follow without a comma ("123 Main Street Springfield IL").
+const DD_CUT = new Set(['st', 'ave', 'rd', 'dr', 'way', 'ln', 'ct', 'blvd', 'pl', 'cir', 'ter', 'pkwy', 'hwy']);
+const DD_DIR = { north: 'n', n: 'n', south: 's', s: 's', east: 'e', e: 'e', west: 'w', w: 'w',
+  northeast: 'ne', ne: 'ne', northwest: 'nw', nw: 'nw', southeast: 'se', se: 'se', southwest: 'sw', sw: 'sw' };
+const DD_ORD = { first: '1st', second: '2nd', third: '3rd', fourth: '4th', fifth: '5th', sixth: '6th', seventh: '7th', eighth: '8th', ninth: '9th', tenth: '10th' };
+const DD_STATES = new Set('al ak az ar ca co ct de fl ga hi id il in ia ks ky la me md ma mi mn ms mo mt ne nv nh nj nm ny nc nd oh ok or pa ri sc sd tn tx ut vt va wa wv wi wy dc'.split(' '));
+const DD_SEP = /\s+[-–—]\s+/;   // " - ", " – ", " — " (a hyphen inside a word is not one)
+const ddWords = s => String(s || '').toLowerCase().replace(/[.#'’]/g, '').replace(/[^a-z0-9\s-]/g, ' ').split(/[\s-]+/).filter(Boolean);
+
+/** The address part of a title (before the first " - ") and the task part. No separator: no address. */
+function ddSplit(title) {
+  const t = String(title || '').trim(), m = DD_SEP.exec(t);
+  if (!m || m.index === 0) return { address: '', task: t };
+  return { address: t.slice(0, m.index).trim(), task: t.slice(m.index + m[0].length).trim() };
+}
+
+/**
+ * An address as written -> { number, core (street name words), dir, suffix, city, looks (an address for sure), written,
+ * score (how complete) }, or null. Only the street is matched; the city (after the first comma, or after the street
+ * type when there are no commas) only keeps two towns apart. State and ZIP are dropped.
+ */
+function ddParse(written) {
+  const w = String(written || '').trim(); if (!w) return null;
+  const parts = w.split(',').map(s => s.trim()).filter(Boolean);
+  let toks = ddWords(parts[0]);
+  while (toks.length > 1 && /^\d{5}(\d{4})?$/.test(toks[toks.length - 1])) toks.pop();                       // ZIP
+  if (toks.length > 2 && DD_STATES.has(toks[toks.length - 1]) && !DD_SUFFIX[toks[toks.length - 1]]) toks.pop();  // state
+  let number = '';
+  if (toks.length && /^\d+[a-z]?$/.test(toks[0])) number = toks.shift();
+  toks = toks.map(x => DD_ORD[x] || x);
+  let city = parts.length > 1 ? ddWords(parts[1]).filter(x => !DD_STATES.has(x) && !/^\d+$/.test(x)).join(' ') : '';
+  const cut = toks.findIndex((x, i) => i > 0 && i < toks.length - 1 && DD_CUT.has(DD_SUFFIX[x]));
+  if (cut > 0) { if (!city) city = toks.slice(cut + 1).join(' '); toks = toks.slice(0, cut + 1); }
+  let dir = '', suffix = '';
+  const core = [];
+  toks.forEach((x, i) => {
+    if (DD_DIR[x] && (i === 0 || i === toks.length - 1) && toks.length > 1) { dir = dir || DD_DIR[x]; return; }   // "NW 5th", "Clark St E"
+    if (DD_SUFFIX[x] && i === toks.length - 1 && core.length) { suffix = DD_SUFFIX[x]; return; }                 // the last word only
+    core.push(x);
+  });
+  if (!number && !core.length) return null;
+  const looks = !!number || !!suffix || parts.slice(1).some(p => ddWords(p).some(x => DD_STATES.has(x) || /^\d{5}$/.test(x)));
+  const score = (number ? 2 : 0) + (core.length ? 2 : 0) + (suffix ? 1 : 0) + (dir ? 1 : 0) + (city ? 1 : 0) + (parts.length > 2 ? 1 : 0);
+  return { number, core, dir, suffix, city, looks, written: w, score };
+}
+
+function ddLev(a, b) {
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i, ...Array(n).fill(0)]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[m][n];
+}
+/** How alike two street names are, 0..1. */
+const ddSim = (a, b) => { const x = a.join(' '), y = b.join(' '); return !x || !y ? 0 : 1 - ddLev(x, y) / Math.max(x.length, y.length); };
+const DD_FUZZY = 0.85;
+// The same street name: equal, or close (both at least 5 letters; short names like "Oak" / "Elm" must match exactly).
+const ddSameCore = (a, b) => a.join(' ') === b.join(' ') || (a.join(' ').length >= 5 && b.join(' ').length >= 5 && ddSim(a, b) >= DD_FUZZY);
+// A direction, street type or town that both give and that differs: another property (owner 2026-12-15: two towns apart).
+const ddClash = (a, b) => (a.dir && b.dir && a.dir !== b.dir) || (a.suffix && b.suffix && a.suffix !== b.suffix) || (a.city && b.city && a.city !== b.city);
+
+/**
+ * Group items by property. items: [{ title, ... }] (shown); known: more items (done / cancelled) whose addresses help
+ * match bare forms ("446") and pick headings, never returned.
+ * Returns [{ key, heading, items, flag: '' | 'ambiguous', candidates, addresses (every way it was written) }] in
+ * first-seen order, with General (no address, or text that isn't one) last.
+ */
+function ddGroup(items, known = []) {
+  const groups = [], general = { key: 'general', heading: 'General', items: [], flag: '', candidates: [], addresses: [] };
+  const full = [], partial = [];
+  for (const x of [...items.map(it => ({ it, show: true })), ...known.map(it => ({ it, show: false }))]) {
+    x.a = ddParse(ddSplit(x.it.title).address);
+    if (!x.a) { if (x.show) general.items.push(x.it); continue; }
+    (x.a.number && x.a.core.length ? full : partial).push(x);
+  }
+  const best = g => g.members.reduce((b, x) => (x.a.score > b.a.score || (x.a.score === b.a.score && x.a.written.length > b.a.written.length) ? x : b));
+  // 1. Full addresses: the same number and street (or a near spelling), nothing that clashes.
+  for (const x of full) {
+    const g = groups.find(g => g.number === x.a.number && g.members.some(m => m.a.core.length && ddSameCore(m.a.core, x.a.core) && !ddClash(m.a, x.a)));
+    if (g) g.members.push(x); else groups.push({ number: x.a.number, members: [x], flag: '', candidates: [] });
+  }
+  // 2. A bare number or a bare street name joins the one property that has it. More than one: its own group, flagged,
+  //    never guessed. None: its own group if it looks like an address, else General (owner 2026-12-15).
+  for (const x of partial) {
+    const fits = groups.filter(g => g.members.some(m => x.a.number ? m.a.number === x.a.number && (!x.a.core.length || ddSameCore(m.a.core, x.a.core))
+      : m.a.core.length && ddSameCore(m.a.core, x.a.core) && !ddClash(m.a, x.a)));
+    const fulls = fits.filter(g => g.members.some(m => m.a.number && m.a.core.length));
+    const pick = fulls.length === 1 ? fulls[0] : !fulls.length && fits.length === 1 ? fits[0] : null;
+    if (pick) { pick.members.push(x); continue; }
+    if (fulls.length > 1) { groups.push({ number: x.a.number, members: [x], flag: 'ambiguous', candidates: fulls.map(g => best(g).a.written) }); continue; }
+    if (!x.a.looks) { if (x.show) general.items.push(x.it); continue; }
+    groups.push({ number: x.a.number, members: [x], flag: '', candidates: [] });
+  }
+  const out = groups.map(g => { const b = best(g);
+    return { key: (b.a.number + ' ' + b.a.core.join(' ') + (b.a.city ? ' ' + b.a.city : '')).trim(), heading: b.a.written,
+      items: g.members.filter(m => m.show).map(m => m.it), flag: g.flag, candidates: g.candidates, addresses: [...new Set(g.members.map(m => m.a.written))] }; })
+    .filter(g => g.items.length);
+  return general.items.length ? [...out, general] : out;
+}
+
+/** The DISPO DAILY address search: every word typed (abbreviations unified) starts a word of one of the addresses. */
+function ddAddressHit(query, addresses) {
+  const norm = w => DD_SUFFIX[w] || DD_DIR[w] || DD_ORD[w] || w;
+  const q = ddWords(query).map(norm); if (!q.length) return true;
+  return (addresses || []).some(a => { const words = ddWords(a).map(norm); return q.every(x => words.some(w => w.startsWith(x))); });
+}
+// DD-ADDRESS-END
+const ddDay = ms => new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(new Date(ms)), ddToday = () => ddDay(hubNow());
+const ddShort = d => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return ''; const dt = new Date(d + 'T12:00:00Z');
+  return dt.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }) + ' ' + (dt.getUTCMonth() + 1) + '/' + dt.getUTCDate(); };
+const DD_ICON = { pin: 'M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
+  day: 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z',
+  general: 'M4 6h16M4 12h16M4 18h10', flag: 'M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z' };
 // The owner filter's "No Owner" choice (a value no person can have).
 const NO_OWNER = '\u0000none';
 const noOwnerIn = t => t.subs.length ? t.subs.some(s => !(s.owner || '').trim()) : !(t.owner || '').trim();
@@ -2621,7 +2766,14 @@ class Component extends DCLogic {
     const title = this.state.newTask.trim();
     if (!title) return;
     if (this.state.scope === 'team' && !this.state.forWho) return this.say('Assign this task to someone first');
-    if (!URG[this.state.newUrg]) return this.say('Pick an urgency first');
+    const ddL = this._dd && this.state.scope === 'team' ? this._dd.list : '';
+    if (!ddL && !URG[this.state.newUrg]) return this.say('Pick an urgency first');
+    if (ddL) return this.setState(st => {   // owner 2026-12-15: a DISPO DAILY item, added today, no urgency; the bot hears of it
+      let t = { ...mk(st.company, title, this.nameOf(st.forWho)), scope: 'team', list: ddL, source: 'DISPO DAILY', ext: { app: 'dispo-daily', date: ddToday() }, order: hubNow(), ...(this.me() ? { updatedBy: this.me(), updatedAt: hubNow() } : {}) };
+      t.subs = [...st.newSubs, { title: st.newSubDraft.trim(), owner: null }].filter(s => s.title).map(s => ({ id: id(), title: s.title, owner: s.owner ?? t.owner, status: 'todo', done: false, ...this.sst() }));
+      t = stamp(null, t, this.me());
+      return { tasks: [...st.tasks, t], newTask: '', newUrg: '', newSubs: [], newSubDraft: '', openMap: t.subs.length ? { ...st.openMap, [t.id]: true } : st.openMap };
+    });
     this.setState(st => {
       const sc = st.scope === 'team' && st.forWho === this._key ? 'personal' : st.scope;
       const owner = sc === 'personal' ? this.myName() : sc === 'team' ? this.nameOf(st.forWho) : st.newOwner.trim();
@@ -3270,7 +3422,7 @@ class Component extends DCLogic {
     const scope = views.includes(this.state.scope) ? this.state.scope : views[0];
     const dept = teamDepts.includes(this.state.dept) ? this.state.dept : teamDepts.length > 1 ? 'all' : teamDepts[0] || 'all';
     // Team → DISPO (owner 2026-12-14): Team Tasks (everything else) or DISPO DAILY (only the Grok bot's action items).
-    const SRC_DD = 'DISPO DAILY', ddTab = this.state.ddTab === 'daily' ? 'daily' : 'team';
+    const SRC_DD = 'DISPO DAILY', ddTab = this.state.ddTab === 'daily' ? 'daily' : 'team', isDD = t => t.source === SRC_DD;
     const keyOfToken = m => m.slice(m.indexOf(':') + 1);
     // A personal list's tasks belong to its owner's main department; a MGMT task to the departments of the members on it.
     const deptsOf = t => t.scope === 'mgmt' ? [...new Set(this.membersOf(t).map(m => this.deptOf(keyOfToken(m))))] : [this.deptOf(t.list || this._key)];
@@ -3286,6 +3438,9 @@ class Component extends DCLogic {
       onClick: () => this.setState({ company: c.key, ownerFilter: '', filter: 'pending' }),
       bg: company === c.key ? 'var(--action-secondary)' : 'transparent', color: company === c.key ? '#fff' : 'var(--tchb-gray-700)', shadow: company === c.key ? 'var(--shadow-button)' : 'none' }));
     const tasks = allTasks.filter(t => (t.company || 'tchb') === company && inScope(t));
+    // Team → DISPO → DISPO DAILY: one running list, no urgency (owner 2026-12-15).
+    const ddMode = scope === 'team' && dept === 'DISPO' && ddTab === 'daily';
+    this._dd = ddMode ? { list: (allTasks.find(t => isDD(t) && t.list) || {}).list || 'carlos@totalchb.com' } : null;
     const owners = this.state.team;
     if (this._savedTeam !== owners) { this._savedTeam = owners; try { localStorage.setItem(KEY + '-team', JSON.stringify(owners)); } catch (e) {} }
     if (this._themed !== company + mode) { this._themed = company + mode; this.applyTheme(company, mode); try { localStorage.setItem(KEY + '-co', company); localStorage.setItem(KEY + '-mode', mode); } catch (e) {} }
@@ -3323,7 +3478,7 @@ class Component extends DCLogic {
       } else if (menu.kind === 'forMember') {
         // Managers add for anyone but managers; team leaders for people in the departments they see.
         menuCur = this.state.forWho;
-        menuItems = grouped(k => role === 'manager' ? !this.isMgr(k) : role === 'admin' ? !this.isBoss(k) : !this.isBoss(k) && teamDepts.includes(this.deptOf(k)), k => k);
+        menuItems = grouped(k => ddMode ? true : role === 'manager' ? !this.isMgr(k) : role === 'admin' ? !this.isBoss(k) : !this.isBoss(k) && teamDepts.includes(this.deptOf(k)), k => k);
       } else {
         if (menu.kind === 'owner') { const tk = allTasks.find(x => x.id === menu.tid); menuCur = tk ? (menu.sid ? (tk.subs.find(y => y.id === menu.sid) || {}).owner : tk.owner) || '' : ''; }
         else if (menu.kind === 'newSubOwner') { const ns = this.state.newSubs[menu.idx]; menuCur = ns ? ns.owner ?? this.state.newOwner : ''; }
@@ -3345,7 +3500,7 @@ class Component extends DCLogic {
     const counts = { todo: 0, progress: 0, done: 0, cancelled: 0 };
     tasks.forEach(t => counts[statusOf(t)]++); counts.pending = counts.todo + counts.progress;
     const filters = [['pending', 'Pending'], ['progress', 'In Progress'], ['todo', 'Not Started'], ['done', 'Done'], ['cancelled', 'Cancelled']].map(([k, label]) => ({
-      label, count: counts[k], onClick: () => this.setState({ filter: k }),
+      label, count: counts[k], onClick: () => this.setState({ filter: k, ddSort: '' }),
       bg: filter === k ? 'var(--surface-card)' : 'transparent',
       color: filter === k ? 'var(--tchb-indigo-700)' : 'var(--tchb-gray-700)',
       shadow: filter === k ? 'var(--shadow-button)' : 'none'
@@ -3353,10 +3508,47 @@ class Component extends DCLogic {
     const inFilter = t => filter === 'pending' ? !['done', 'cancelled'].includes(statusOf(t)) : statusOf(t) === filter;
     let list = tasks.filter(t => inFilter(t) && ownerMatch(t) && searchMatch(t));
     // Group by status (In Progress, then Not Started, then Done); within a group keep the saved drag order.
-    // Then by urgency section (No Urgency Set first, then Urgent & Important … Not Urgent & Not Important).
-    const RANK = { progress: 0, todo: 1, done: 2, cancelled: 3 }, UR = t => URG_ORDER.indexOf(urgOf(t));
+    // Then by urgency section (No Urgency Set first, then Urgent & Important … Not Urgent & Not Important). DISPO DAILY
+    // items have no urgency (owner 2026-12-15): outside their own view they sit in a DISPO DAILY section after the rest.
+    const RANK = { progress: 0, todo: 1, done: 2, cancelled: 3 }, secKey = t => isDD(t) ? 'dd' : urgOf(t), UR = t => isDD(t) ? URG_ORDER.length : URG_ORDER.indexOf(urgOf(t));
     list = list.map((t, i) => [t, i]).sort((a, b) => UR(a[0]) - UR(b[0]) || RANK[statusOf(a[0])] - RANK[statusOf(b[0])] || a[1] - b[1]).map(([t]) => t);
-    const secCount = {}; list.forEach(t => { secCount[urgOf(t)] = (secCount[urgOf(t)] || 0) + 1; });
+    const secCount = {}; list.forEach(t => { secCount[secKey(t)] = (secCount[secKey(t)] || 0) + 1; });
+    // The DISPO DAILY running list: by property address (or by the day added), oldest first unless flipped; Done and
+    // Cancelled newest finished first. Groups use every DISPO DAILY item, finished ones too, so a bare "446" still finds
+    // its full address. The address search looks at every way the property was written.
+    const today = ddToday(), ddSec = new Map();
+    let dd = { on: false };
+    if (ddMode) {
+      const fin = filter === 'done' || filter === 'cancelled', newest = this.state.ddSort ? this.state.ddSort === 'new' : fin, byDay = this.state.ddView === 'day';
+      const groups = ddGroup(allTasks.filter(t => (t.company || 'tchb') === company && isDD(t))), gOf = new Map();
+      groups.forEach(g => g.items.forEach(t => gOf.set(t.id, g)));
+      const ddq = (this.state.ddQ || '').trim(), pad = n => String(n || 0).padStart(15, '0');
+      const key = t => fin ? pad(t.doneAt || t.cancelledAt || t.updatedAt) : ((t.ext && t.ext.date) || '') + pad(t.createdAt) + ((t.ext && t.ext.item) || '');
+      const cmp = (a, b) => (key(a) < key(b) ? -1 : key(a) > key(b) ? 1 : 0) * (newest ? -1 : 1);
+      list = list.filter(t => !ddq || ddAddressHit(ddq, (gOf.get(t.id) || { addresses: [] }).addresses)).sort(cmp);
+      const buckets = new Map();
+      for (const t of list) { const g = gOf.get(t.id) || { key: 'general', heading: 'General', flag: '', candidates: [] };
+        const k = byDay ? 'day:' + ((t.ext && t.ext.date) || '') : 'addr:' + g.key;
+        if (!buckets.has(k)) buckets.set(k, { k, g, date: (t.ext && t.ext.date) || '', items: [] });
+        buckets.get(k).items.push(t); }
+      let order = [...buckets.values()];
+      if (byDay) order.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) * (newest ? -1 : 1));
+      else order = [...order.filter(b => b.g.key !== 'general'), ...order.filter(b => b.g.key === 'general')];
+      list = [];
+      order.forEach(b => b.items.forEach((t, i) => { list.push(t); ddSec.set(t.id, { head: i === 0, b, g: gOf.get(t.id) || b.g }); }));
+      const ddAll = tasks, open = ddAll.filter(t => !['done', 'cancelled'].includes(statusOf(t)));
+      const last = ddAll.reduce((m, t) => ((t.ext && t.ext.date) || '') > m ? t.ext.date : m, '');
+      const seg = (on) => on ? 'background: var(--surface-card); color: var(--tchb-indigo-700); box-shadow: var(--shadow-button);' : 'background: transparent; color: var(--tchb-gray-700); box-shadow: none;';
+      dd = { on: true, teal: TAGS.dispodaily[mode === 'dark' ? 3 : 1], q: this.state.ddQ || '', hasQ: !!ddq,
+        sub: fin ? (filter === 'done' ? 'Finished items' : 'Cancelled items') + ' · ' + list.length + ' shown · ' + (newest ? 'newest finished first' : 'oldest finished first')
+          : [last ? 'After the ' + ddShort(last) + ' meeting' : 'No meetings yet', open.length + ' open',
+            open.filter(t => ((t.ext && t.ext.date) || '') < today).length + ' carried over from earlier days'].join(' · '),
+        onQ: e => this.setState({ ddQ: e.target.value }), clearQ: () => this.setState({ ddQ: '' }),
+        oldStyle: seg(!newest), newStyle: seg(newest), addrStyle: seg(!byDay), dayStyle: seg(byDay),
+        onOld: () => this.setState({ ddSort: 'old' }), onNew: () => this.setState({ ddSort: 'new' }),
+        onAddr: () => this.setState({ ddView: 'addr' }), onDay: () => this.setState({ ddView: 'day' }),
+        emptyQ: ddq && !list.length ? 'No property matches “' + ddq + '”.' : '' };
+    }
     const STAT = { done: ['Done', 'green'], progress: ['In Progress', 'indigo'], todo: ['Not Started', 'neutral'], cancelled: ['Cancelled', 'neutral'] };
     const fileBtn = (n, k, idle) => ({ hasFiles: n > 0, filesCount: n, fileColor: n ? 'var(--tchb-indigo-700)' : idle, filesAria: n ? n + (n === 1 ? ' file or link' : ' files and links') : 'Add a file or link', fileBusy: this.state.uploading[k] ? 'opacity: 0.5;' : '' });
     // Due chip: indigo when just set, redder as the due time gets closer, full red once overdue; grey once done.
@@ -3373,12 +3565,32 @@ class Component extends DCLogic {
     const noteBtn = (o, idle) => { const n = (o.notes || []).length; return { hasNotes: n > 0, notesCount: n, noteColor: n ? 'var(--tchb-indigo-700)' : idle, notesAria: n ? n + (n === 1 ? ' note' : ' notes') : 'Add a note' }; };
     const visibleTasks = list.map((t, i) => {
       const d = this.isDone(t), st = statusOf(t), gone = st === 'cancelled', uk = urgOf(t), U = URG[uk], uc = U ? U[mode === 'dark' ? 3 : 2] : '';
-      const sec = { secHead: i === 0 || urgOf(list[i - 1]) !== uk, secLabel: U ? U[0] : 'No Urgency Set', secCount: secCount[uk] || 0,
+      const ddT = isDD(t), ddc = TAGS.dispodaily[mode === 'dark' ? 3 : 1], ds = ddSec.get(t.id);
+      const sec = ds ? (() => { const b = ds.b, day = b.k.startsWith('day:'), gen = !day && b.g.key === 'general', amb = !day && b.g.flag === 'ambiguous';
+          return { secHead: ds.head, secLabel: day ? (b.date ? 'Added ' + ddShort(b.date) : 'No Date') : b.g.heading, secCount: b.items.length,
+            secColor: amb ? 'var(--tchb-red-500)' : 'var(--tchb-indigo-700)', secBar: 'display: none;', secHasIcon: true,
+            secIcon: DD_ICON[day ? 'day' : gen ? 'general' : amb ? 'flag' : 'pin'], secIconColor: gen ? 'var(--text-muted)' : 'var(--tchb-red-500)',
+            secHint: amb ? 'Check Address: could be ' + b.g.candidates.join(' or ') : gen ? 'No property address in the title' : '',
+            secTop: 'margin: 0; padding: 18px 22px 2px; border-top: 1px solid var(--border-default);' }; })()
+        : ddT ? { secHead: i === 0 || secKey(list[i - 1]) !== 'dd', secLabel: 'DISPO DAILY', secCount: secCount.dd || 0, secColor: ddc, secBar: 'background: ' + ddc + ';',
+            secHasIcon: false, secIcon: '', secIconColor: '', secHint: 'Action items from the DISPO meetings (no urgency)', secTop: i === 0 ? 'margin-top: 0;' : '' }
+        : { secHead: i === 0 || secKey(list[i - 1]) !== uk, secLabel: U ? U[0] : 'No Urgency Set', secCount: secCount[uk] || 0,
         secColor: U ? uc : 'var(--text-muted)', secBar: U ? 'background: ' + uc + ';' : 'background: repeating-linear-gradient(180deg, var(--tchb-gray-300) 0 5px, transparent 5px 8px);',
-        secHint: U ? '' : 'Older tasks: pick an urgency on each card', secTop: i === 0 ? 'margin-top: 0;' : '',
+        secHasIcon: false, secIcon: '', secIconColor: '',
+        secHint: U ? '' : 'Older tasks: pick an urgency on each card', secTop: i === 0 ? 'margin-top: 0;' : '' };
+      // In the running list the heading carries the address: the row shows the task part, and how it was written when that differs.
+      const parts = ddSplit(t.title), ddAddrRow = !!ds && !!parts.address && ds.g.key !== 'general', addedD = ddT ? ((t.ext && t.ext.date) || '') : '';
+      // The title's address part exactly as written (separator included): put back in front of every edit, untouched.
+      const ddSepAt = ddAddrRow ? DD_SEP.exec(t.title) : null, ddPrefix = ddSepAt ? t.title.slice(0, ddSepAt.index + ddSepAt[0].length) : '';
+      Object.assign(sec, { showUrg: !ddT,
         urgLabel: U ? (this.state.mob ? U[1].replace('Not ', 'Not ') : U[1]) : 'Set Urgency', urgFg: U ? uc : 'var(--text-muted)',
         urgStyle: U ? 'background: color-mix(in srgb, ' + uc + ' 13%, transparent); border: 1px solid transparent;' : 'background: transparent; border: 1.5px dashed var(--border-strong);',
-        hasUrgDot: !!U, openUrg: e => this.openMenu(e, { kind: 'urg', tid: t.id }) };
+        hasUrgDot: !!U, openUrg: e => this.openMenu(e, { kind: 'urg', tid: t.id }),
+        ddRow: !!ds, rowStyle: ds ? 'border: none; border-radius: 0; box-shadow: none;' + (ds.head ? '' : ' border-top: 1px dashed var(--border-default);') : '',
+        hasCarry: !!ds && addedD && addedD < today && !['done', 'cancelled'].includes(st),
+        hasWritten: ddAddrRow && this.state.ddView !== 'day' && parts.address !== ds.g.heading, writtenText: 'Written as “' + parts.address + '”',
+        hasAddrChip: ddAddrRow && this.state.ddView === 'day', addrChip: ds ? ds.g.heading : '',
+        shownTitle: ddPrefix ? t.title.slice(ddPrefix.length) : t.title, ddTeal: ddc });
       const asg = t.scope === 'assigned', whole = ownsAll(t), mgmtInTeam = scope === 'team' && t.scope === 'mgmt';
       const who = mgmtInTeam ? this.membersOf(t).map(m => this.nameOf(keyOfToken(m))).join(', ') : '';
       // Members with the department toggle can work on their department's tasks but only team leaders and managers delete them.
@@ -3389,7 +3601,7 @@ class Component extends DCLogic {
       const tag = t.source ? [SOURCE_TAG[t.source] || 'agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)] : t.upload ? ['upload', 'CSV Upload ' + t.upload.template]
         : (t.deployed || []).length ? ['deploy', 'Task Deployment ' + t.deployed.join(' + ')] : asg ? (t.list ? ['shared', 'Shared by ' + this.nameOf(t.list)] : ['mgmt', 'Added by MGMT'])
         : mgmtInTeam ? ['mgmt', 'Added by MGMT for ' + who] : t.scope === 'team' ? ['person', this.nameOf(t.list) + "'s Task"] : scope === 'team' ? ['person', 'Your Task'] : null;
-      const tc = tag && TAGS[tag[0]], dk = mode === 'dark', due = dueOf(t, d || gone);
+      const tc = tag && TAGS[tag[0]], dk = mode === 'dark', due = { ...dueOf(t, d || gone), ...(ds ? { dueEdge: '' } : {}) };
       const live = liveSubs(t.subs), n = live.filter(s => s.done).length, nc = t.subs.length - live.length;
       // A DISPO OPS deal: the ring shows the deal's overall % from DISPO OPS (its subtasks are phases, not equal steps).
       const dispoPct = t.ext && t.ext.app === 'dispo-ops' && typeof t.ext.percent === 'number' ? Math.max(0, Math.min(100, Math.round(t.ext.percent))) : null;
@@ -3416,8 +3628,12 @@ class Component extends DCLogic {
             detailsAria: 'Details: ' + [due.hasDue ? due.dueTitle : 'no due date', nn + (nn === 1 ? ' note' : ' notes'), nf + (nf === 1 ? ' file' : ' files')].join(', ') }; })(),
         // A member's view of a MGMT task: no moving, deleting or changing owners; only the task owner can tick or rename the whole task.
         lockMain: asg && !whole ? 'pointer-events: none; opacity: 0.55;' : '', readOnly: asg && !whole,
-        hideEdit: noDelete ? 'display: none;' : '', hideGrip: asg ? 'visibility: hidden; pointer-events: none;' : '', ownerLock: asg ? 'pointer-events: none;' : '', addSubStyle: asg && !whole ? 'display: none;' : '',
-        hasTag: !!tag, tagText: tag ? tag[1] : '', hasTagDate: !!ddDate(t), tagDate: ddDate(t), tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
+        hideEdit: noDelete ? 'display: none;' : '', hideGrip: asg || ds ? 'visibility: hidden; pointer-events: none;' : '', ownerLock: asg ? 'pointer-events: none;' : '', addSubStyle: asg && !whole ? 'display: none;' : '',
+        hasTag: !!tag && !ds, tagText: tag ? tag[1] : '',
+        // Running list: when it was added (not repeated under a day heading), and when it was finished.
+        ...(() => { if (!ds) return { hasTagDate: !!ddDate(t), tagDate: ddDate(t) };
+          const fin = d ? t.doneAt : gone ? t.cancelledAt : 0, txt = [this.state.ddView === 'day' ? '' : 'Added ' + ddShort(addedD), fin ? (d ? 'Done ' : 'Cancelled ') + ddShort(ddDay(fin)) : ''].filter(Boolean).join(' · ');
+          return { hasTagDate: !!txt, tagDate: txt }; })(), tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
         tagEdge: tc && tc[5] ? `box-shadow: inset 0 0 0 1.5px ${tc[dk ? 3 : 1]};` : '',   // outlined (DISPO DAILY)
         tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
         hasTagRow: !!tag || due.hasDue || !!(t.ext && t.ext.url),
@@ -3430,7 +3646,7 @@ class Component extends DCLogic {
         hasExtLink: !!(t.ext && t.ext.url), extUrl: (t.ext && t.ext.url) || '', extLabel: t.source === AGENT_TITLE ? 'Open In Title Agent' : 'Open',
         canPushMgmt: live && role === 'manager' && t.scope === 'personal', onPushMgmt: () => this.pushMgmt(t.id),
         titleMatch: hit(t.title) ? MATCH_GLOW : '',
-        id: t.id, title: t.title, isDone: d, open: !!this.state.openMap[t.id], draft: drafts[t.id] || '',
+        id: t.id, title: sec.shownTitle, isDone: d, open: !!this.state.openMap[t.id], draft: drafts[t.id] || '',
         status: STAT[st][0], tone: STAT[st][1], pct: pct + '%',
         // No subtasks: the status is a pick list (same pill as a subtask's); with subtasks it's a badge that follows them.
         // A task with subtasks: the pill shows their status and offers Cancel Whole Task / Reopen Task.
@@ -3438,7 +3654,7 @@ class Component extends DCLogic {
         statusBg: st === 'done' ? 'var(--tchb-green-050)' : st === 'progress' ? 'var(--tchb-indigo-050)' : st === 'cancelled' ? 'var(--tchb-red-050)' : 'var(--tchb-gray-100)',
         statusFg: st === 'done' ? 'var(--tchb-green-600)' : st === 'progress' ? 'var(--tchb-indigo-700)' : st === 'cancelled' ? 'var(--tchb-red-500)' : 'var(--tchb-gray-700)',
         metaTitle: datesOf(t),
-        meta: [deptTag, t.subs.length ? (live.length ? (nc ? `${nc} subtask${nc === 1 ? '' : 's'} cancelled` : '') : 'All subtasks cancelled') : gone ? 'Cancelled' : 'No subtasks',
+        meta: ds ? (t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : '') : [deptTag, t.subs.length ? (live.length ? (nc ? `${nc} subtask${nc === 1 ? '' : 's'} cancelled` : '') : 'All subtasks cancelled') : gone ? 'Cancelled' : 'No subtasks',
           t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : ''].filter(Boolean).join(' · '),
         boxBg: d ? 'var(--tchb-green-500)' : 'var(--surface-card)',
         boxBorder: d ? 'var(--tchb-green-500)' : 'var(--border-strong)',
@@ -3453,7 +3669,8 @@ class Component extends DCLogic {
         onToggle: () => this.toggleTask(t),
         onExpand: () => this.setState(st => ({ openMap: { ...st.openMap, [t.id]: !st.openMap[t.id] } })),
         onDelete: () => this.deleteTask(t),
-        onTitle: e => { const v = e.target.value; this.upd(t.id, x => ({ ...x, title: v })); },
+        // The running list shows the task part only: the address part is put back in front, so it is never lost.
+        onTitle: e => { const v = e.target.value; this.upd(t.id, x => ({ ...x, title: ddPrefix && x.title.startsWith(ddPrefix) ? ddPrefix + v : v })); },
         onDraft: e => { const v = e.target.value; this.setState(s => ({ drafts: { ...s.drafts, [t.id]: v } })); },
         onDraftKey: e => { if (e.key === 'Enter') this.addSub(t.id); },
         subs: t.subs.map(s => ({
@@ -3834,15 +4051,16 @@ class Component extends DCLogic {
         return { openNewUrg: e => this.openMenu(e, { kind: 'newUrg' }), newUrgSet: !!u, newUrgColor: c, newUrgLabel: u ? u[0] : 'Urgency (Required)',
           newUrgStyle: u ? 'color: ' + c + '; background: color-mix(in srgb, ' + c + ' 12%, var(--surface-card)); border: 1px solid color-mix(in srgb, ' + c + ' 40%, transparent);'
             : 'color: var(--action-primary); background: var(--surface-card); border: 1.5px solid var(--action-primary);' }; })(),
-      filters, visibleTasks, showProgress,
+      filters, visibleTasks, showProgress, dd, needUrg: !ddMode,
+      listBox: ddMode ? 'gap: 0; background: var(--surface-card); border: 1px solid var(--border-default); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); overflow: hidden;' : '',
       expandAll: () => this.setState(st => { const o = { ...st.openMap }; tasks.forEach(t => { o[t.id] = true; }); return { openMap: o }; }),
       collapseAll: () => this.setState(st => { const o = { ...st.openMap }; tasks.forEach(t => { o[t.id] = false; }); return { openMap: o }; }),
       // Phones: one button that expands everything, or collapses it once anything is open (leaves room for All Owners).
       bothExpand: !this.state.mob, oneExpand: this.state.mob, toggleAllLabel: tasks.some(t => this.state.openMap[t.id]) ? 'Collapse All' : 'Expand All',
       toggleAll: () => this.setState(st => { const any = tasks.some(t => st.openMap[t.id]), o = { ...st.openMap }; tasks.forEach(t => { o[t.id] = !any; }); return { openMap: o }; }),
       isEmpty: visibleTasks.length === 0,
-      emptyTitle: tasks.length ? (filter === 'pending' && !q && !ownerFilter ? 'All caught up' : 'Nothing here') : { personal: 'No personal tasks yet', team: 'No team tasks yet', mgmt: 'No MGMT tasks yet', offline: 'No offline tasks' }[scope] || 'No tasks yet',
-      emptyBody: tasks.length ? (q ? 'No tasks or subtasks match “' + this.state.search.trim() + '”.' : filter === 'pending' && !ownerFilter ? 'Every task here is done. They are under Done.' : 'No tasks match these filters.') : scope === 'team' ? 'Personal tasks in this department show up here as people add them.' : 'Add your first task above to get started.',
+      emptyTitle: dd.emptyQ ? 'No matching property' : tasks.length ? (filter === 'pending' && !q && !ownerFilter ? 'All caught up' : 'Nothing here') : { personal: 'No personal tasks yet', team: 'No team tasks yet', mgmt: 'No MGMT tasks yet', offline: 'No offline tasks' }[scope] || 'No tasks yet',
+      emptyBody: dd.emptyQ ? dd.emptyQ : tasks.length ? (q ? 'No tasks or subtasks match “' + this.state.search.trim() + '”.' : filter === 'pending' && !ownerFilter ? 'Every task here is done. They are under Done.' : 'No tasks match these filters.') : scope === 'team' ? 'Personal tasks in this department show up here as people add them.' : 'Add your first task above to get started.',
       hasUndo: !!undo, undoLabel: undo ? undo.t.title : '',
       ...(() => { const rn = this.state.rn;   // Change Name / Email (Remy): api/_lib/hubops/rename-person.js
         if (!rn) return { rnOpen: false };

@@ -34,8 +34,10 @@ const live = subs => (subs || []).filter(s => s.status !== 'cancelled');
 // Urgency (owner, 2026-12-14), as in the app: Still Open comes in a section per level, No Urgency Set last.
 const URG = { ui: ['Urgent & Important', '#BD2239', '#FBF0F2'], un: ['Urgent & Not Important', '#C2410C', '#FFF1E6'],
   ni: ['Not Urgent & Important', '#4D458A', '#F5F4FA'], nn: ['Not Urgent & Not Important', '#5B6170', '#F0F1F4'] };
-const URG_ORDER = ['ui', 'un', 'ni', 'nn', ''];
-const urgOf = t => (URG[t.urg] ? t.urg : '');
+// DISPO DAILY items have no urgency (owner 2026-12-15): their own section, after the rest.
+const DD_SEC = ['DISPO DAILY', '#0F6E64', '#E3F6F2'];
+const URG_ORDER = ['ui', 'un', 'ni', 'nn', '', 'dd'];
+const urgOf = t => (t.source === 'DISPO DAILY' ? 'dd' : URG[t.urg] ? t.urg : '');
 const statusOf = t => { const s = t.subs || [];
   if (s.length) { const l = live(s); return !l.length ? 'cancelled' : l.every(x => x.done) ? 'done' : l.some(x => x.done || x.status === 'progress') || t.status === 'progress' ? 'progress' : 'todo'; }
   return t.status === 'cancelled' ? 'cancelled' : t.done ? 'done' : t.status === 'progress' ? 'progress' : 'todo'; };
@@ -148,7 +150,7 @@ function digestEmail(d, { first, now, site = SITE, company = 'tchb' }) {
   };
   // A heading per urgency section (only the ones with something in them).
   const openCards = URG_ORDER.map(k => { const g = open.filter(o => (o.urg || '') === k); if (!g.length) return '';
-    const [label, fg, bg] = URG[k] || ['No Urgency Set', MUTED, LINE];
+    const [label, fg, bg] = k === 'dd' ? DD_SEC : URG[k] || ['No Urgency Set', MUTED, LINE];
     return `<tr><td style="padding:4px 0 8px"><span style="display:inline-block;width:5px;height:16px;border-radius:3px;vertical-align:-3px;background:${k ? fg : '#C9C7D4'}"></span>`
       + `<span style="${HEAD};font-size:15px;color:${fg};padding-left:8px">${esc(label)}</span> ${chip(String(g.length), fg, bg, 11)}`
       + (k ? '' : `<span style="${TEXT};font-size:12px;color:${MUTED}"> &nbsp;Set its urgency in the hub</span>`) + `</td></tr>` + g.map(openCard).join(''); }).join('');

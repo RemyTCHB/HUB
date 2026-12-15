@@ -1,6 +1,6 @@
 # DISPO DAILY Bot: Build Guide for Grok
 
-Give this whole page to the Grok bot maker. It describes the bot to build, the connections it needs, and the five
+Give this whole page to the Grok bot maker. It describes the bot to build, the connections it needs, and the six
 calls it makes to the Universal Team Hub. **Grok runs the bot; the hub keeps the tasks** and keeps them in step both ways.
 
 ## 1. What the Bot Does
@@ -14,7 +14,9 @@ message the bot back there.
    person it belongs to, **check them against what's already open** (`open`), and save only what's new or changed.
    In the hub **each action item is its own task**, owned by its person, tagged *Added by DISPO DAILY* with the meeting
    date beside the tag (Mon 11/30/2026). They make **one running list** (Team → DISPO → **DISPO DAILY**)
-   that grows meeting after meeting; there is no task per day any more.
+   that grows meeting after meeting; there is no task per day any more. Open items from earlier days stay on it with
+   their original date, and the page groups everything **by property address**, taken from the start of each title
+   (see section 4). DISPO DAILY has **no urgency**.
 2. **Tell the team in Slack**: post the meeting's summary in the DISPO summary channel (the whole list, person by
    person), and send each person their own items by direct message.
    Then add the meeting to the **DISPO notes** section in Aframe, on top of what's there: the meeting's date, each
@@ -25,7 +27,9 @@ message the bot back there.
    - **The other rounds**: only people with something **overdue**, or **due before the next round**.
 4. **When someone messages the bot that they did something** ("I sent the comps"): mark it done in the hub and reply to
    confirm. The same for "I didn't finish it after all" (reopen), a new due date, or handing it to someone else.
-5. **Ticks in the hub count too**: people can also tick their items in the hub. The bot doesn't need to track that,
+5. **The 8 PM report**: the day's items (assigned, done, the completion percentage), then the open items from earlier
+   days. The `report` call gives all of it in one answer.
+6. **Ticks in the hub count too**: people can also tick their items in the hub. The bot doesn't need to track that,
    because each reminder round asks the hub what's still open, so nobody is reminded about something they finished.
 
 ## 2. Connections
@@ -35,7 +39,7 @@ message the bot back there.
 | **Google Drive** | Read the DISPO meeting transcripts in the DISPO transcripts folder (its address is given with this guide; each meeting's transcript is a new document there; the bot's Google account needs access) |
 | **Slack** | The bot's own Slack app: post the meeting summary in the DISPO summary channel (the bot must be invited to it); send direct messages to people and read their direct messages back |
 | **Aframe** | Add each meeting's action items, grouped by person, to the **DISPO notes** section. Add only: never edit or delete what's there |
-| **The Universal Team Hub** | The five calls below, with the DISPO DAILY key |
+| **The Universal Team Hub** | The six calls below, with the DISPO DAILY key |
 
 **The key**: the hub's `DISPO_DAILY_SECRET` (it's already set in the hub's Vercel settings). Store the same value in
 the bot's **secrets / credentials** setting. **Never** put it in the bot's instructions, a Slack message or a chat. To
@@ -82,10 +86,9 @@ since people join and leave. Use the same email to find the person in Slack.
 ```json
 { "date": "2026-11-30",
   "items": [
-    { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
+    { "id": "dd-20261130-01", "title": "12 Oak St - Send comps to the buyer", "assignee": "sara@totalchb.com",
       "due": "2026-12-02T17:00:00-05:00", "note": "The buyer asked twice." },
-    { "id": "dd-20261130-02", "title": "Order the title search for 48 Elm Ave", "assignee": "monz@totalchb.com", "due": "2026-12-01",
-      "urgency": "urgent-important" },
+    { "id": "dd-20261130-02", "title": "48 Elm Ave - Order the title search", "assignee": "monz@totalchb.com", "due": "2026-12-01" },
     { "id": "dd-20261126-04", "due": "2026-12-03" }
   ] }
 ```
@@ -95,20 +98,12 @@ since people join and leave. Use the same email to find the person in Slack.
 - `date`: the meeting day, `YYYY-MM-DD`.
 - `id`: **the bot chooses it and never changes it**, for example `dd-<date without dashes>-<number>`. Letters, digits and
   `. _ : @ -`, up to 100 characters. It is how the bot and the hub find the same item later.
-- `title` (needed for a new item): a short instruction starting with a verb, with the property address or buyer when
-  one was named.
+- `title` (needed for a new item): **the property address, then " - ", then the task**, e.g. "12 Oak St - Send comps to
+  the buyer". With no property, just the task. See section 4.
 - `assignee`: the owner's email from `team`. Everyone in the meeting is on the team, so leave it out only when the
   meeting didn't say who would do it; the item is then added unassigned and flagged in the summary for Carlos to assign.
 - `due`: an ISO time, or just a day (`2026-12-01` means 5:00 PM Eastern that day). Leave it out when no deadline was said.
-- `urgency`: DISPO DAILY uses **two levels only**, decided from the timing said in the meeting:
-  - `urgent-important`: **ASAP, today or tomorrow**. Also, when the meeting is on a **Friday**, **"next week"** or a
-    **Monday** deadline (the weekend is off; some people work Saturdays or Sundays, but the rule stays).
-  - `not-urgent-important`: anything due **after tomorrow**, such as "this week", "by Thursday" or later.
-  - **No timing said: leave `urgency` out**, and the hub uses its default (Urgent & Important).
-  - Never send `urgent-not-important` or `not-urgent-not-important` for DISPO DAILY; the hub ignores them.
-  - Examples for a Wednesday meeting: "ASAP" or "by tomorrow" → `urgent-important`; "Friday" or "next week" →
-    `not-urgent-important`. For a Friday meeting: "Monday" or "next week" → `urgent-important`; "by Wednesday" →
-    `not-urgent-important`.
+- `urgency`: **not used** (since 2026-12-15, DISPO DAILY has no urgency). Leave it out; if it's sent, the hub ignores it.
 - `note`: optional, **the real meeting notes only** (context, what was said). Don't write when or in which meeting it was
   added: the hub shows the meeting date beside the *Added by DISPO DAILY* tag, and drops notes that only say that.
 
@@ -127,9 +122,9 @@ hub's team. Sending the same call twice is safe.
 
 ```json
 { "ok": true, "now": "2026-12-01T15:00:00.000Z",
-  "items": [ { "id": "dd-20261130-01", "title": "Send comps to the buyer for 12 Oak St", "assignee": "sara@totalchb.com",
+  "items": [ { "id": "dd-20261130-01", "title": "12 Oak St - Send comps to the buyer", "assignee": "sara@totalchb.com",
                "name": "Sara Albert", "due": "2026-12-02T22:00:00.000Z", "overdue": false,
-               "urgency": "urgent-important", "addedOn": "2026-11-30", "status": "open" } ] }
+               "addedOn": "2026-11-30", "status": "open" } ] }
 ```
 
 Every item that is still open, from every meeting, with its owner (`assignee` is empty for an unassigned one) and the
@@ -145,7 +140,7 @@ made in the hub, so use it at **every reminder round** and when someone asks "wh
 ```
 
 - `status`: `done`, `open` (reopen) or `cancelled` (no longer needed).
-- `title`, `due`, `assignee`, `urgency`, `note`: send any of them to change them.
+- `title`, `due`, `assignee`, `note`: send any of them to change them.
 - `by`: the email of the person who told the bot. The hub records the change as theirs, "Sara Albert (via Grok)".
 - To find the right item when someone says "I sent the comps", look at their items from `open` and pick the match. If
   more than one could match, ask them which.
@@ -154,11 +149,30 @@ made in the hub, so use it at **every reminder round** and when someone asks "wh
 
 `GET https://hub.totalchb.com/api/dispo-daily/changes?since=<cursor>`
 
-What people changed in the hub since the bot last asked: ticked, reopened, renamed, re-dated, reassigned, a new
-urgency, deleted (`"removed": true`), and DISPO DAILY tasks that came from somewhere else (`"new": true`, with an id
+What people changed in the hub since the bot last asked: ticked, reopened, renamed, re-dated, reassigned, deleted (`"removed": true`), and DISPO DAILY tasks that came from somewhere else (`"new": true`, with an id
 starting `hub-`). Save the `cursor` from
 each answer and send it next time; leave `since` out the first time. The bot's own changes are never included. The bot
 doesn't need this when it uses `open` for reminders; it's there if the bot keeps its own list.
+
+### `report`: The 8 PM Report
+
+`GET https://hub.totalchb.com/api/dispo-daily/report?date=2026-12-15` (leave `date` out for today, Eastern time)
+
+```json
+{ "ok": true, "date": "2026-12-15",
+  "today": { "assigned": 2, "done": 1, "open": 1, "cancelled": 0, "percent": 50,
+             "items": [ { "id": "dd-20261215-01", "title": "45 Oak Ave - Get contractor quotes", "assignee": "chris@totalchb.com",
+                          "name": "Chris Test", "status": "done", "due": "2026-12-16T22:00:00.000Z", "overdue": false,
+                          "addedOn": "2026-12-15", "doneAt": "2026-12-15T19:02:00.000Z" } ] },
+  "earlier": [ { "id": "dd-20261214-01", "title": "123 Main St - Get a price reduction from the seller", "assignee": "carlos@totalchb.com",
+                 "name": "Carlos Test", "status": "open", "due": "2026-12-14T22:00:00.000Z", "overdue": true,
+                 "addedOn": "2026-12-14", "doneAt": null } ] }
+```
+
+- `today`: every item added in that day's meeting. `assigned` leaves out cancelled items; `percent` is done ÷ assigned.
+- `earlier`: every item from an earlier day that is still open, oldest first, each with its original `addedOn`.
+- Read only: it changes nothing. Send the report as before: today's items with the percentage, then "Open items from
+  previous days" underneath.
 
 ### Without Headers or a JSON Body
 
@@ -174,8 +188,12 @@ https://hub.totalchb.com/api/dispo-daily/meeting?date=2026-11-30&items=<the item
 ## 4. How the Bot Should Write Action Items
 
 - An action item is a concrete task someone agreed to do or was asked to do. Leave out updates, opinions and small talk.
-- One item per task; a short instruction that starts with a verb (at most 120 characters), with the property address or
-  buyer when one was named, e.g. "Send comps to the buyer for 12 Oak St".
+- One item per task. **Title format: the property address, then " - ", then the task** (a short instruction that
+  starts with a verb; at most 120 characters in all), e.g. "12 Oak St - Send comps to the buyer". With no property,
+  just the task ("Call every realtor with no traction for feedback").
+- Write the address the fullest way the meeting gives it ("446 NW 5th Avenue, Homestead, FL" beats "446"). The hub
+  groups items by property even when the address is written differently ("446", "446 NW 5th Ave", "Holstein" for
+  "53 Holstein Wy"), but a full address keeps the groups clear. Never put a dash and space (" - ") inside the address.
 - The owner is the person who took it on, matched to an email from `team` (everyone in the meeting is there). Never
   make up an email; if the meeting didn't say who, leave it unassigned.
 - A deadline that was said ("tomorrow", "by Friday", "end of day") becomes the due date, worked out from the meeting
@@ -215,10 +233,11 @@ this guide, not written here).
 
 1. Call `team` and check the team comes back.
 2. Save a test meeting for today with one made-up item assigned to yourself, titled "Test item, please ignore".
-3. Check the hub shows the item as its own task under Team → DISPO → **DISPO DAILY**, tagged *Added by DISPO DAILY*,
-   with today's date beside the tag, and no date in its notes.
+3. Check the hub shows the item in the running list under Team → DISPO → **DISPO DAILY**, in the **General** group
+   (it has no address), with "Added" and today's date, and no date in its notes.
 4. Save the same meeting again with the same title under a new `id`, and check the answer says `duplicate` with the
    first item's id (and no second task appears).
 5. Tell the bot "done" for it, and check it's ticked in the hub. Untick it in the hub, then call `open` and check it's
    back.
-6. Afterwards, a manager deletes the test task in the hub.
+6. Call `report` and check the test item is counted under `today`.
+7. Afterwards, a manager deletes the test task in the hub.

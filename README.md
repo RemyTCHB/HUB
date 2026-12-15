@@ -176,14 +176,18 @@ A Grok bot runs the daily DISPO meeting's follow-up: it reads the transcript in 
 and reminds people by Slack direct message (the bot's own app) every two hours from 8 AM to 8 PM. The hub keeps the tasks and keeps them in step both ways:
 **one task per action item** (owner 2026-12-14), owned by its person, in the DISPO owner's list (Carlos,
 `HUB_DISPO_DAILY_OWNER`), tagged *Added by DISPO DAILY* with the meeting date beside the tag (`ext.date`; notes hold only
-real meeting notes). Team → DISPO has two buttons beside Files, **Team Tasks** and **DISPO DAILY** (the running list).
-Older day tasks with subtasks are split into tasks on the bot's next call; an open item with the same person and title is
-not added twice. Urgency: only `urgent-important` / `not-urgent-important` (no timing → the hub default, Urgent &
-Important). The bot's calls, at
+real meeting notes). Team → DISPO has two buttons beside Files, **Team Tasks** and **DISPO DAILY**: one running list
+(owner 2026-12-15) of open items, each keeping the day it was added (*Carried Over* from earlier days), grouped by
+property address worked out from the titles ("(Address) - (task)") each time it's shown, never stored and no title
+changed (`api/_lib/ddaddress.js`, the page keeps an identical copy, `tests/ddaddress.test.js`); General last, an
+ambiguous short form flagged *Check Address*. Search An Address, Oldest / Newest First, By Address / By Day; Done and
+Cancelled newest finished first. An open item with the same person and title is not added twice. **No urgency**: one
+the bot sends is ignored, and DISPO DAILY items sit in their own section in Personal and the 8 AM email. The bot's calls, at
 `/api/dispo-daily/<action>` (`api/dispo-daily.js`; vercel.json rewrites the addresses): `team` (who's who, to assign by
 email), `open` (what to remind people about, including ticks made in the hub), `meeting` (save a meeting's items),
 `update` (what people told the bot: done, reopened, cancelled, renamed, re-dated, reassigned; recorded "<name> (via
-Grok)"), `changes` (what changed in the hub since a cursor). Key: `DISPO_DAILY_SECRET`, sent as a Bearer token,
+Grok)"), `changes` (what changed in the hub since a cursor), `report` (the 8 PM report: a day's items with done and %, then
+earlier days' open items; read only). Key: `DISPO_DAILY_SECRET`, sent as a Bearer token,
 `X-API-Key` or `?key=`. Rules in `api/_lib/dispodaily.js`, saving in `api/_lib/ddstore.js`
 (`tests/dispodaily.test.js`). The bot maker's guide: [`docs/DISPO-DAILY-GROK.md`](docs/DISPO-DAILY-GROK.md), with the
 OpenAPI description [`docs/dispo-daily-openapi.json`](docs/dispo-daily-openapi.json).

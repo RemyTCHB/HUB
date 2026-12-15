@@ -2,8 +2,8 @@
 // hub, for the Grok bot's API (api/dispo-daily.js). Rules: api/_lib/dispodaily.js.
 // Owner 2026-12-14: each action item is its own task, personal/<owner>/items/dd-<hash of Grok's id>, in the DISPO
 // owner's list (HUB_DISPO_DAILY_OWNER, default carlos@totalchb.com, the DISPO Team Leader), owned by its person, so it
-// shows in Team → DISPO → DISPO DAILY and as theirs for whoever it belongs to. Meetings saved before as one task per day
-// (in MGMT before 2026-12-03, then in the owner's list) are split into one task per item on the next call. Each item's
+// shows in Team → DISPO → DISPO DAILY and as theirs for whoever it belongs to. (Owner 2026-12-15: the one-time split of
+// meetings saved as one task per day is done and switched off, so nothing here deletes anything.) Each item's
 // last known state is hubsync/dispo-daily-<id> (task = the task's path); changes for the bot are dispoDailyChanges/ (server only).
 const { db, personKey } = require('./hub');
 const DD = require('./dispodaily');
@@ -23,42 +23,9 @@ const lookups = who => ({
 const iso = ms => (ms ? new Date(ms).toISOString() : null);
 /** An item as the outside side sees it. */
 const view = (id, t, emailOf, x = {}) => { const s = DD.stateOf(t, emailOf);
-  return { id, ...x, status: s.status, title: s.title, assignee: s.assignee, due: iso(s.due), urgency: s.urgency, addedOn: (t.ext && t.ext.date) || '' }; };
+  return { id, ...x, status: s.status, title: s.title, assignee: s.assignee, due: iso(s.due), addedOn: (t.ext && t.ext.date) || '' }; };
 // A meeting saved the old way: one task per day with subtasks (no item id of its own).
 const isDay = t => t.source === DD.APP && !(t.ext && t.ext.item) && (t.subs || []).length > 0;
-
-/** Split meetings saved as one task per day (and any still in MGMT) into one task per item; point their links there. */
-async function migrate(who) {
-  const { emailOf } = lookups(who);
-  const [mgmt, mine] = await Promise.all([db().collection('tasks').where('source', '==', DD.APP).get(), db().collection(listPath()).where('source', '==', DD.APP).get()]);
-  const days = [...mgmt.docs, ...mine.docs].filter(d => isDay(d.data()) || d.ref.path.startsWith('tasks/'));
-  let split = 0, made = 0;
-  for (const d of days) {
-    const parts = DD.splitMeeting({ ...d.data(), id: d.id });
-    await db().runTransaction(async tx => {
-      const refs = parts.map(x => taskRef(x.id)), snaps = refs.length ? await tx.getAll(...refs) : [];
-      parts.forEach((x, i) => { if (!snaps[i].exists) { tx.set(refs[i], { ...x.task, members: membersOf(who, x.task) }); made++; } });
-      tx.delete(d.ref);
-    });
-    const keep = new Set(parts.map(x => x.id));
-    const links = await db().collection('hubsync').where('task', 'in', [d.id, d.ref.path]).get();
-    for (let i = 0; i < links.docs.length; i += 400) {
-      const b = db().batch();
-      links.docs.slice(i, i + 400).forEach(l => { const item = l.data().item, x = parts.find(p => p.id === item);
-        if (x) b.set(l.ref, linkFor(item, taskRef(item).path, x.task, emailOf)); else if (!keep.has(item)) b.update(l.ref, { removed: true }); });
-      await b.commit();
-    }
-    split++;
-  }
-  if (split) console.log(`dispo-daily: ${split} meeting days split into ${made} tasks`);
-  // Notes that only said when DISPO DAILY added the item: the date now shows beside the tag (owner 2026-12-14).
-  const gone = new Set(days.map(d => d.ref.path)), dated = mine.docs.filter(d => !gone.has(d.ref.path) && (d.data().notes || []).some(DD.isDateNote));
-  for (let i = 0; i < dated.length; i += 400) {
-    const b = db().batch(); dated.slice(i, i + 400).forEach(d => b.update(d.ref, { notes: d.data().notes.filter(n => !DD.isDateNote(n)) })); await b.commit();
-  }
-  if (dated.length) console.log(`dispo-daily: date notes taken out of ${dated.length} tasks`);
-  return split;
-}
 
 /** Every DISPO DAILY task: [{ path, data }]. */
 async function all() {
@@ -132,4 +99,12 @@ async function openItems(who) {
     .sort((a, b) => (Date.parse(a.due) || Infinity) - (Date.parse(b.due) || Infinity) || a.addedOn.localeCompare(b.addedOn));
 }
 
-module.exports = { saveMeeting, saveUpdates, changesSince, openItems, migrate, lookups, linkRef, ownerKey };
+/** The bot's 8 PM report for one day (api/_lib/dispodaily.js report): each item with its person, status, due and when it was finished. */
+async function report(who, date) {
+  const { emailOf } = lookups(who), now = Date.now();
+  const v = t => { const x = view(DD.itemIdOf(t), t, emailOf);
+    return { ...x, name: x.assignee ? who.nameOf(x.assignee) : '', overdue: x.status === 'open' && !!(t.due && t.due <= now), doneAt: x.status === 'done' ? iso(t.doneAt) : null }; };
+  return DD.report((await all()).map(x => x.data), date, v);
+}
+
+module.exports = { saveMeeting, saveUpdates, changesSince, openItems, report, lookups, linkRef, ownerKey };

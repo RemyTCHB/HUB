@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Universal Team Hub: DISPO DAILY",
-    "version": "1.0.0",
-    "description": "The task store for the DISPO DAILY Grok bot. Each action item is its own task in the hub's DISPO department (the DISPO Team Leader's list, Team → DISPO → DISPO DAILY), owned by its person, tagged 'Added by DISPO DAILY' with the meeting date beside the tag: one running list. Two urgency levels only (urgent-important, not-urgent-important). Grok runs the meeting follow-up; the hub keeps the tasks in step both ways. Guide: https://github.com/RemyTCHB/HUB/blob/main/docs/DISPO-DAILY-GROK.md"
+    "version": "1.1.0",
+    "description": "The task store for the DISPO DAILY Grok bot. Each action item is its own task in the hub's DISPO department (the DISPO Team Leader's list, Team → DISPO → DISPO DAILY), owned by its person, tagged 'Added by DISPO DAILY' with the meeting date beside the tag: one running list. No urgency (since 1.1.0). Open items from earlier days stay on the list with their original date; the page groups them by property address. Grok runs the meeting follow-up; the hub keeps the tasks in step both ways. Guide: https://github.com/RemyTCHB/HUB/blob/main/docs/DISPO-DAILY-GROK.md"
   },
   "servers": [
     {
@@ -80,11 +80,8 @@
           },
           "urgency": {
             "type": "string",
-            "enum": [
-              "urgent-important",
-              "not-urgent-important"
-            ],
-            "description": "DISPO DAILY uses two levels only. urgent-important: ASAP, today or tomorrow; on a Friday meeting also next week or a Monday deadline. not-urgent-important: due after tomorrow (this week or later). No timing said: leave it out (the hub's default, urgent-important). Any other value is ignored."
+            "deprecated": true,
+            "description": "Ignored since 1.1.0: DISPO DAILY has no urgency. Leave it out; a value sent is accepted and ignored."
           }
         }
       },
@@ -130,17 +127,6 @@
             "type": "string",
             "description": "With result duplicate: the id of the open item already in the hub. Use it from then on."
           },
-          "urgency": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "urgent-important",
-              "not-urgent-important",
-              null
-            ]
-          },
           "addedOn": {
             "type": "string",
             "description": "The meeting day the item was added (YYYY-MM-DD)."
@@ -154,6 +140,34 @@
             "description": "open only"
           }
         }
+      },
+      "ReportItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ItemOut"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The assignee's name ('' when unassigned)"
+              },
+              "overdue": {
+                "type": "boolean",
+                "description": "Open and past its due time"
+              },
+              "doneAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When it was done (done items only)"
+              }
+            }
+          }
+        ]
       }
     }
   },
@@ -279,7 +293,7 @@
             "description": "The hub couldn't do it just then; send it again"
           }
         },
-        "description": "Every open DISPO DAILY item, with owner (empty when unassigned), due date, urgency and the meeting day it was added. Use it before saving a meeting (to avoid repeats) and at every reminder round."
+        "description": "Every open DISPO DAILY item, with owner (empty when unassigned), due date and the meeting day it was added (addedOn). Use it before saving a meeting (to avoid repeats) and at every reminder round."
       }
     },
     "/api/dispo-daily/meeting": {
@@ -562,6 +576,99 @@
                             "type": "string"
                           }
                         }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/dispo-daily/report": {
+      "get": {
+        "operationId": "getDayReport",
+        "summary": "The 8 PM report for one meeting day: that day's items with how many are done, then earlier days' open items",
+        "description": "Read only. today: every item added on that day (assigned leaves out cancelled ones; percent = done ÷ assigned, rounded). earlier: every item added on an earlier day that is still open, oldest first, each keeping its original addedOn date. Done and cancelled items from earlier days are not listed.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "The meeting day, YYYY-MM-DD. Default: today (Eastern)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "today": {
+                      "type": "object",
+                      "properties": {
+                        "assigned": {
+                          "type": "integer"
+                        },
+                        "done": {
+                          "type": "integer"
+                        },
+                        "open": {
+                          "type": "integer"
+                        },
+                        "cancelled": {
+                          "type": "integer"
+                        },
+                        "percent": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReportItem"
+                          }
+                        }
+                      }
+                    },
+                    "earlier": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReportItem"
                       }
                     }
                   }

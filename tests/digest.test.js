@@ -112,3 +112,15 @@ test('a task with subtasks set In Progress by hand counts as In Progress', () =>
   assert.equal(statusOf({ subs: subs.map(s => ({ ...s, status: 'done', done: true })), status: 'progress' }), 'done');
   assert.equal(statusOf({ subs: subs.map(s => ({ ...s, status: 'cancelled' })), status: 'progress' }), 'cancelled');
 });
+
+test('DISPO DAILY items: their own section after the urgency ones, no urgency shown', () => {
+  const tasks = [{ id: 'a', title: 'Fire', list: 'sam@totalchb.com', owner: 'Sam Test', urg: 'ui', subs: [sub('z')] },
+    { id: 'd', title: '123 Main St - Call the seller', list: 'carlos@totalchb.com', owner: 'Sam Test', urg: 'ui', source: 'DISPO DAILY', subs: [], status: 'todo', done: false },
+    { id: 'e', title: '45 Oak Ave - Get quotes', list: 'carlos@totalchb.com', owner: 'Sam Test', urg: 'ui', source: 'DISPO DAILY', subs: [], status: 'done', done: true, doneAt: Y + 9 * H }];
+  const d = digest(tasks);
+  assert.deepEqual(d.open.map(o => o.title), ['Fire', '123 Main St - Call the seller']);
+  const { html } = digestEmail(d, { first: 'Sam', now: NOW });
+  const at = s => html.indexOf(s);
+  assert.ok(at('>Urgent &amp; Important<') > 0 && at('>Urgent &amp; Important<') < at('>DISPO DAILY<') && at('>DISPO DAILY<') < at('123 Main St'));
+  assert.ok(!html.includes('Get quotes</b> <span style="font-size:12px;color:#') || !/Get quotes[^<]*<\/b>[^<]*<span[^>]*>[^<]*Urgent/.test(html), 'a done DISPO DAILY item shows no urgency');
+});
