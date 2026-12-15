@@ -19,26 +19,33 @@ const targets = (e = process.env) => [
     url: e.DISPO_OPS_TEAM_URL || 'https://us-central1-dispo-ops.cloudfunctions.net/hubTeam' },
 ];
 
-/** Sends the team to every app that has its secret here. Returns { [key]: 'ok' | 'off' | 'failed' } and the labels that failed. */
+/** Sends the team to every app that has its secret here. Returns { [key]: 'ok' | 'off' | 'failed' }, the labels that
+ *  failed, and why (why[label]: a short reason for the person who saved, e.g. a secret that doesn't match). */
 async function pushTeam(by, { fetchImpl = fetch, env = process.env, who } = {}) {
   const t = who || await team();
   const people = teamFor(t.people, t.managers, [], { admins: t.admins, all: true });
   const body = JSON.stringify({ event: 'team', by, at: Date.now(), people });
-  const results = {}, failed = [];
+  const results = {}, failed = [], why = {};
   await Promise.all(targets(env).map(async a => {
     if (!a.secret) { results[a.key] = 'off'; return; }
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 15000);
     try {
       const r = await fetchImpl(a.url, { method: 'POST', headers: { 'Content-Type': 'application/json', ...sign(a.secret, body) }, body, signal: ctl.signal });
       results[a.key] = r.ok ? 'ok' : 'failed';
-      if (!r.ok) console.error(`team-push ${a.key}: status ${r.status}`);
+      if (!r.ok) {
+        console.error(`team-push ${a.key}: status ${r.status}`);
+        let said = ''; try { const b = await r.json(); said = String((b && b.error) || '').replace(/\s+/g, ' ').trim().slice(0, 120); } catch (e) {}
+        why[a.label] = r.status === 401 || r.status === 403 ? 'its sync secret does not match the hub\'s (status ' + r.status + ')'
+          : r.status === 404 ? 'it has no team address yet (status 404)' : (said || 'it answered status ' + r.status) + (said ? ' (status ' + r.status + ')' : '');
+      }
     } catch (e) {
       results[a.key] = 'failed'; console.error(`team-push ${a.key}: ${e && e.name}`);
+      why[a.label] = e && e.name === 'AbortError' ? 'it did not answer within 15 seconds' : 'it could not be reached';
     } finally { clearTimeout(timer); }
     if (results[a.key] === 'failed') failed.push(a.label);
   }));
   console.log(`team-push: ${people.length} people, ${Object.entries(results).map(([k, v]) => k + ' ' + v).join(', ')}`);
-  return { results, failed, people: people.length };
+  return { results, failed, why, people: people.length };
 }
 
 const handler = async (req, res) => {
@@ -50,7 +57,7 @@ const handler = async (req, res) => {
     const who = await team(), me = personKey(String(claims.email || '').toLowerCase());
     if (!who.managers.includes(me) && !who.admins.includes(me)) return send(res, 403, { error: 'Only Managers and Admins can change Team Members.' });
     const out = await pushTeam(who.nameOf(me), { who });
-    send(res, 200, { ok: !out.failed.length, results: out.results, failed: out.failed });
+    send(res, 200, { ok: !out.failed.length, results: out.results, failed: out.failed, why: out.why });
   } catch (e) {
     console.error('team-push failed', e && e.name);
     send(res, 500, { error: 'The hub could not tell the other apps.' });

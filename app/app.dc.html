@@ -1973,7 +1973,13 @@ h1, h2, h3, h4 {
     </div>
   </sc-if>
   <sc-if value="{{ hasToast }}" hint-placeholder-val="{{ false }}">
-    <div role="status" style="position: fixed; z-index: 41; left: 50%; top: 20px; transform: translateX(-50%); background: var(--tchb-indigo-900); color: #fff; border-radius: 999px; padding: 10px 18px; box-shadow: var(--shadow-raised); font-family: var(--font-display); font-weight: 700; font-size: 14px; white-space: nowrap;">{{ toast }}</div>
+    <div role="status" style="position: fixed; z-index: 41; left: 50%; top: 20px; transform: translateX(-50%); background: var(--tchb-indigo-900); color: #fff; border-radius: 999px; padding: 10px 18px; box-shadow: var(--shadow-raised); font-family: var(--font-display); font-weight: 700; font-size: 14px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; text-align: center;">{{ toast }}</div>
+  </sc-if>
+  <sc-if value="{{ updateReady }}" hint-placeholder-val="{{ false }}">
+    <div role="status" style="position: fixed; z-index: 42; left: 50%; {{ updBottom }} transform: translateX(-50%); display: flex; align-items: center; gap: 14px; background: var(--tchb-indigo-900); color: #fff; border-radius: 999px; padding: 8px 8px 8px 20px; box-shadow: var(--shadow-raised); font-family: var(--font-display); font-weight: 700; font-size: 14px; width: max-content; max-width: calc(100vw - 32px); box-sizing: border-box; {{ mo.updBar }}">
+      <span style="min-width: 0;">A new version of the hub is ready.</span>
+      <button sc-camel-on-click="{{ onReload }}" style="flex: none; border: none; cursor: pointer; background: #fff; color: var(--tchb-indigo-900); border-radius: 999px; padding: 9px 16px; min-height: 40px; font-family: var(--font-display); font-weight: 800; font-size: 13px; white-space: nowrap;">Refresh To Update</button>
+    </div>
   </sc-if>
   <sc-if value="{{ hasUndo }}" hint-placeholder-val="{{ false }}">
     <div style="position: fixed; z-index: 40; left: 50%; bottom: 24px; transform: translateX(-50%); background: var(--tchb-indigo-900); color: #fff; border-radius: 999px; padding: 10px 10px 10px 20px; display: flex; align-items: center; gap: 14px; box-shadow: var(--shadow-raised); font-size: 15px; {{ mo.toast }}">
@@ -2083,11 +2089,15 @@ const squarePhoto = (file, size = 256) => new Promise((res, rej) => {
 // The Hub clock: every date the hub records comes from the website server's clock (its Date header), not the
 // device's, and is shown in Eastern time. clockOffset = server time minus this device's time, refreshed every 15 minutes.
 let clockOffset = 0;
+// Refresh To Update (owner 2026-12-16): the same check reads the page's ETag; when a newer version of the hub is live
+// than the one open here, onNewVersion shows the Refresh To Update bar.
+let pageTag = '', onNewVersion = null;
 try { clockOffset = +localStorage.getItem(KEY + '-clock') || 0; } catch (e) {}
 const hubNow = () => Math.round(Date.now() + clockOffset);
 const syncClock = () => { const t0 = Date.now();
   return fetch(location.pathname + '?clock=' + t0, { method: 'HEAD', cache: 'no-store' }).then(r => {
-    const d = Date.parse(r.headers.get('date')), t1 = Date.now();
+    const d = Date.parse(r.headers.get('date')), t1 = Date.now(), tag = (r.headers.get('etag') || '').replace(/^W\//, '');
+    if (r.ok && tag) { if (!pageTag) pageTag = tag; else if (tag !== pageTag && onNewVersion) onNewVersion(); }
     if (!isNaN(d)) { clockOffset = d + 500 - (t0 + t1) / 2; try { localStorage.setItem(KEY + '-clock', String(Math.round(clockOffset))); } catch (e) {} }
   }).catch(() => {}); };
 const ET_PARTS = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', weekday: 'short', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23', timeZoneName: 'short' });
@@ -2475,6 +2485,7 @@ const MOBILE = {
   shade: 'background: rgba(10, 12, 24, 0.35);',
   menuItem: 'padding: 12px; font-size: 16px;',
   toast: 'left: 16px; right: 16px; bottom: 16px; transform: none;',
+  updBar: 'left: 16px; right: 16px; width: auto; transform: none; justify-content: space-between; border-radius: 20px;',
   toastLabel: 'flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;',
   toastBtn: 'flex: none; min-height: 40px;',
   deptSeg: 'flex: 1 1 100%;', deptBtn: 'flex: 1 0 auto; justify-content: center; min-height: 38px;',
@@ -2685,7 +2696,7 @@ class Component extends DCLogic {
       this.fixMembers();
     });
   }
-  say(msg) { clearTimeout(this._tt); this.setState({ toast: msg }); this._tt = setTimeout(() => this.setState({ toast: '' }), 3000); }
+  say(msg) { clearTimeout(this._tt); this.setState({ toast: msg }); this._tt = setTimeout(() => this.setState({ toast: '' }), Math.max(3000, String(msg).length * 70)); }
   // Push To Live: move one offline task (with its subtasks and notes) into your personal list.
   pushLive(tid) {
     if (this.state.cloud !== 'ready') {
@@ -3182,7 +3193,7 @@ class Component extends DCLogic {
     const u = this.auth && this.auth.currentUser; if (!u) return;
     u.getIdToken().then(token => fetch('/api/hub/team-push', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: '{}' }))
       .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'status ' + r.status); return b; }))
-      .then(b => { if (b.failed && b.failed.length) this.say('Saved here; ' + b.failed.join(' and ') + ' could not be reached. Press Refresh From Hub there later.'); })
+      .then(b => { if (b.failed && b.failed.length) this.say('Saved here, but ' + b.failed.map(l => l + ' was not updated' + (b.why && b.why[l] ? ': ' + b.why[l] : '')).join('; ') + '. Press Refresh From Hub there later.'); })
       .catch(e => { console.warn('team push:', e.message); this.say('Saved here, but the other apps were not told. Press Refresh From Hub in each app.'); });
   }
   removePerson(k) {
@@ -3282,6 +3293,7 @@ class Component extends DCLogic {
     if (window.visualViewport) { window.visualViewport.addEventListener('resize', this._onResize); window.visualViewport.addEventListener('scroll', this._onResize); }
     this.startAurora();
     // Hub clock: synced with the server now, every 15 minutes and whenever the tab comes back; redrawn each second.
+    onNewVersion = () => { if (!this.state.updateReady) this.setState({ updateReady: true }); };
     syncClock(); this._cs = setInterval(syncClock, 15 * 60 * 1000);
     this._onVis = () => { if (!document.hidden) syncClock(); }; document.addEventListener('visibilitychange', this._onVis);
     this._clk = setInterval(() => this.tickClock(), 250);
@@ -3872,6 +3884,8 @@ class Component extends DCLogic {
           files: (t.files || []).map(f => { const s = f.sid ? t.subs.find(y => y.id === f.sid) : null; return { name: f.name, url: f.url, icon: f.link ? ICON_LINK : ICON_FILE, meta: [s ? s.title : '', fileMeta(f), ago(f.at)].filter(Boolean).join(' · ') }; }) }; }),
       foldersEmpty: !tasks.some(t => (t.files || []).length),
       hasToast: !!this.state.toast, toast: this.state.toast,
+      updateReady: !!this.state.updateReady, updBottom: (this.state.undo ? 'bottom: 86px;' : 'bottom: 24px;'),
+      onReload: () => { if (this._pending && Object.keys(this._pending).length) { this.flush(); this.say('Saving your changes first…'); setTimeout(() => location.reload(), 1500); } else location.reload(); },
       ...(() => {
         // Help: which guide, its contents list, and the phone layout (full screen, contents as a sideways row).
         const H = this.state.help, mob = this.state.mob, role = live ? this.helpRole() : 'member';
