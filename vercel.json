@@ -13,6 +13,10 @@
     {
       "source": "/api/dispo-daily/:action",
       "destination": "/api/dispo-daily?action=:action"
+    },
+    {
+      "source": "/api/tc-daily/:action",
+      "destination": "/api/tc-daily?action=:action"
     }
   ]
 }

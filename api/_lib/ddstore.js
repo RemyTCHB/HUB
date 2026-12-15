@@ -6,12 +6,20 @@
 // meetings saved as one task per day is done and switched off, so nothing here deletes anything.) Each item's
 // last known state is hubsync/dispo-daily-<id> (task = the task's path); changes for the bot are dispoDailyChanges/ (server only).
 const { db, personKey } = require('./hub');
-const DD = require('./dispodaily');
+// Owner 2026-12-15: TC DAILY uses the same saving for the TC meetings (require('./ddstore').TC): its tasks in the TC
+// owner's list (HUB_TC_DAILY_OWNER, default monz@totalchb.com, the TC Team Leader), links hubsync/tc-daily-<id>,
+// changes tcDailyChanges/ (server only).
+const DDLIB = require('./dispodaily');
+const CFG = {
+  DISPO: { ownerEnv: 'HUB_DISPO_DAILY_OWNER', owner: 'carlos@totalchb.com', changes: 'dispoDailyChanges' },
+  TC: { ownerEnv: 'HUB_TC_DAILY_OWNER', owner: 'monz@totalchb.com', changes: 'tcDailyChanges' },
+};
 
-const ownerKey = () => personKey((process.env.HUB_DISPO_DAILY_OWNER || 'carlos@totalchb.com').toLowerCase());
+function store(DD, cfg) {
+const ownerKey = () => personKey((process.env[cfg.ownerEnv] || cfg.owner).toLowerCase());
 const listPath = () => `personal/${ownerKey()}/items`;
 const taskRef = item => db().doc(`${listPath()}/${DD.taskIdOf(item)}`);
-const linkRef = id => db().doc('hubsync/dispo-daily-' + String(id).replace(/[^\w.:@-]/g, '_'));
+const linkRef = id => db().doc('hubsync/' + DD.EXT + '-' + String(id).replace(/[^\w.:@-]/g, '_'));
 const linkFor = (id, path, sub, emailOf) => ({ app: DD.EXT, item: id, task: path, date: (sub.ext && sub.ext.date) || '', last: DD.stateOf(sub, emailOf), removed: false, at: Date.now() });
 // Members as the page keeps them: everyone with part of the task, but not the list's owner or managers.
 const membersOf = (who, t) => who.members(t, ownerKey());
@@ -80,7 +88,7 @@ async function changesSince(who, since) {
   const [tasks, links] = await Promise.all([all(), db().collection('hubsync').where('app', '==', DD.EXT).get()]);
   const known = Object.fromEntries(links.docs.map(d => [d.data().item, d.data()]));
   const found = DD.diffChanges(tasks.map(t => ({ ...t.data, id: t.path })), known, emailOf, now);
-  const col = db().collection('dispoDailyChanges');
+  const col = db().collection(cfg.changes);
   for (let i = 0; i < found.length; i += 200) {
     const b = db().batch();
     found.slice(i, i + 200).forEach((f, j) => { b.set(linkRef(f.id), { app: DD.EXT, ...f.link, at: now }); b.set(col.doc(), { ...f.change, at: now + i + j }); });
@@ -107,4 +115,7 @@ async function report(who, date) {
   return DD.report((await all()).map(x => x.data), date, v);
 }
 
-module.exports = { saveMeeting, saveUpdates, changesSince, openItems, report, lookups, linkRef, ownerKey };
+return { saveMeeting, saveUpdates, changesSince, openItems, report, lookups, linkRef, ownerKey };
+}
+
+module.exports = { ...store(DDLIB, CFG.DISPO), store, TC: store(DDLIB.TC, CFG.TC) };

@@ -29,8 +29,15 @@ service cloud.firestore {
     function seesDept(d) { return d != '' && mine().get('deptView', false) == true && d in mine().get('sees', []); }
     function isLead() { return mine().get('role', '') == 'lead'; }
     // DISPO DAILY (owner 2026-12-15): everyone whose Sees has DISPO, with or without Dept View, sees and works on its items.
-    function seesDD() {
-      return signedIn() && ('DISPO' in mine().get('sees', []) || (mine().get('sees', []).size() == 0 && mine().get('dept', '') == 'DISPO'));
+    // TC DAILY (owner 2026-12-15): the same for everyone whose Sees has TC.
+    function seesDaily(d) {
+      return signedIn() && (d in mine().get('sees', []) || (mine().get('sees', []).size() == 0 && mine().get('dept', '') == d));
+    }
+    function seesDD() { return seesDaily('DISPO'); }
+    function seesTCD() { return seesDaily('TC'); }
+    // The daily item this person may work on: a DISPO DAILY one if they see DISPO, a TC DAILY one if they see TC.
+    function dailyItem(data) {
+      return (seesDD() && data.get('source', '') == 'DISPO DAILY') || (seesTCD() && data.get('source', '') == 'TC DAILY');
     }
 
     // Companies each person can open (meta/companies); managers always both, anyone not listed TCHB only.
@@ -78,12 +85,13 @@ service cloud.firestore {
         || (signedIn() && seesDept(deptOf(owner)) && (resource == null || resource.data.company in companies()))   // null: a new task (saves read it first)
         || onTask(resource.data);
       allow create: if fullAccess() || (signedIn() && isLead() && seesDept(deptOf(owner)))
-        || (seesDD() && request.resource.data.source == 'DISPO DAILY');
+        || dailyItem(request.resource.data);
       allow delete: if signedIn() && owner == me();
       // DISPO DAILY items: read (the page asks for source == 'DISPO DAILY'), add and change, by everyone who sees DISPO.
-      allow get: if seesDD() && (resource == null || resource.data.source == 'DISPO DAILY');
-      allow list: if seesDD() && resource.data.source == 'DISPO DAILY';
-      allow update: if seesDD() && resource.data.source == 'DISPO DAILY' && request.resource.data.source == 'DISPO DAILY' && keepsSubs();
+      // TC DAILY items the same (source == 'TC DAILY'), by everyone who sees TC.
+      allow get: if (resource == null && (seesDD() || seesTCD())) || (resource != null && dailyItem(resource.data));
+      allow list: if (seesDD() && resource.data.source == 'DISPO DAILY') || (seesTCD() && resource.data.source == 'TC DAILY');
+      allow update: if dailyItem(resource.data) && request.resource.data.get('source', '') == resource.data.get('source', '') && keepsSubs();
       allow update: if (fullAccess() || (signedIn() && seesDept(deptOf(owner))) || sharedEdit()) && keepsSubs();
     }
 

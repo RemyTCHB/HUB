@@ -192,6 +192,23 @@ earlier days' open items; read only). Key: `DISPO_DAILY_SECRET`, sent as a Beare
 (`tests/dispodaily.test.js`). The bot maker's guide: [`docs/DISPO-DAILY-GROK.md`](docs/DISPO-DAILY-GROK.md), with the
 OpenAPI description [`docs/dispo-daily-openapi.json`](docs/dispo-daily-openapi.json).
 
+### TC DAILY (Grok)
+
+A copy of DISPO DAILY for the TC meetings (owner 2026-12-15): its own Grok bot joins the TC meetings (Monday, and
+Tuesday to Friday), and its items work exactly like DISPO DAILY's, with their own list and key. One task per action
+item in the TC owner's list (Monz, `HUB_TC_DAILY_OWNER`), tagged *Added by TC DAILY* (violet, outlined), **no
+urgency**. Team → TC has the same two buttons, **Team Tasks** and **TC DAILY**, and the same running list (by address
+or by day, Search An Address, Oldest / Newest First). Everyone whose Sees has TC (Dept View or not) sees, adds,
+works on and deletes its items, as for DISPO DAILY; outside the running list they get their own TC DAILY section, in
+the page and in the 8 AM email. Items from the DISPO meetings stay in DISPO DAILY, whoever they're for.
+The calls are the same six at `/api/tc-daily/<action>` (`api/tc-daily.js`, one line; both bots share
+`api/_lib/dailyapi.js`, `api/_lib/dispodaily.js` and `api/_lib/ddstore.js`, each made per board). Key:
+`TC_DAILY_SECRET` (the DISPO DAILY key doesn't open it). Task ids start `tcd-`, links are `hubsync/tc-daily-<id>`,
+the bot's changes `tcDailyChanges/` (server only). Tested in `tests/tcdaily.test.js`. The bot maker's guide:
+[`docs/TC-DAILY-GROK.md`](docs/TC-DAILY-GROK.md), with [`docs/tc-daily-openapi.json`](docs/tc-daily-openapi.json).
+The Firestore rules (`firebase/firestore.rules`) let people who see TC read and work on TC DAILY items; paste them
+into the Firebase console with this change.
+
 ### Title Commitment & Lien Agent
 
 Only **Closing Blockers** come over: one task per deal, **Title - &lt;address&gt;**, in Monz's list (TC), tagged *Added by Title Commitment & Lien Agent* (stored as `source: "Title Commitment Agent"`, its name before 2026-11, so existing tasks stay linked) with a link back to the deal. Each blocker is a subtask (the item; a note with the action needed and the source; its due date at 9:00 AM Eastern). Ticking or unticking a blocker in either app updates the other.

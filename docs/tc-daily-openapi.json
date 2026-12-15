@@ -1,0 +1,704 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Universal Team Hub: TC DAILY",
+    "version": "1.0.0",
+    "description": "The task store for the TC DAILY Grok bot. Each action item is its own task in the hub's TC department (the TC Team Leader's list, Team → TC → TC DAILY), owned by its person, tagged 'Added by TC DAILY' with the meeting date beside the tag: one running list. No urgency. Open items from earlier days stay on the list with their original date; the page groups them by property address. Grok runs the meeting follow-up; the hub keeps the tasks in step both ways. Guide: https://github.com/RemyTCHB/HUB/blob/main/docs/DISPO-DAILY-GROK.md"
+  },
+  "servers": [
+    {
+      "url": "https://hub.totalchb.com"
+    }
+  ],
+  "security": [
+    {
+      "bearer": []
+    },
+    {
+      "apiKeyHeader": []
+    },
+    {
+      "apiKeyQuery": []
+    }
+  ],
+  "components": {
+    "securitySchemes": {
+      "bearer": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "The TC DAILY key"
+      },
+      "apiKeyHeader": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-API-Key"
+      },
+      "apiKeyQuery": {
+        "type": "apiKey",
+        "in": "query",
+        "name": "key",
+        "description": "Only for a tool that can't send headers"
+      }
+    },
+    "schemas": {
+      "ItemIn": {
+        "type": "object",
+        "required": [
+          "id"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_.:@-]{1,100}$",
+            "description": "Grok's own id for the item; never changes (e.g. tc-20261130-01). For items someone added in the hub, the hub- id from changes."
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300,
+            "description": "The action item. Required for a new item."
+          },
+          "assignee": {
+            "type": "string",
+            "description": "The owner's @totalchb.com email (from team)."
+          },
+          "due": {
+            "type": "string",
+            "description": "ISO time (2026-12-02T17:00:00-05:00) or a day (2026-12-02 = 5:00 PM Eastern)."
+          },
+          "note": {
+            "type": "string",
+            "maxLength": 2000,
+            "description": "Optional: the real meeting notes only. Never when or in which meeting it was added: the hub shows the meeting date beside the tag and drops notes that only say that."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ]
+          },
+          "urgency": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Ignored: TC DAILY has no urgency. Leave it out; a value sent is accepted and ignored."
+          }
+        }
+      },
+      "ItemOut": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "done",
+              "cancelled"
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "assignee": {
+            "type": "string",
+            "description": "Email, or empty when unassigned"
+          },
+          "due": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "result": {
+            "type": "string",
+            "enum": [
+              "created",
+              "updated",
+              "unchanged",
+              "duplicate"
+            ],
+            "description": "meeting and update answers: what happened to this item. duplicate: the same person already has an open item with the same title; nothing was made."
+          },
+          "duplicateOf": {
+            "type": "string",
+            "description": "With result duplicate: the id of the open item already in the hub. Use it from then on."
+          },
+          "addedOn": {
+            "type": "string",
+            "description": "The meeting day the item was added (YYYY-MM-DD)."
+          },
+          "name": {
+            "type": "string",
+            "description": "open only: the owner's name"
+          },
+          "overdue": {
+            "type": "boolean",
+            "description": "open only"
+          }
+        }
+      },
+      "ReportItem": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/ItemOut"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "The assignee's name ('' when unassigned)"
+              },
+              "overdue": {
+                "type": "boolean",
+                "description": "Open and past its due time"
+              },
+              "doneAt": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "When it was done (done items only)"
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "paths": {
+    "/api/tc-daily/team": {
+      "get": {
+        "operationId": "getTeam",
+        "summary": "Who's who: names, emails, roles and departments, to assign each action item by email",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "people": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "name": {
+                            "type": "string"
+                          },
+                          "email": {
+                            "type": "string"
+                          },
+                          "role": {
+                            "type": "string",
+                            "enum": [
+                              "Manager",
+                              "Team Leader",
+                              "Member"
+                            ]
+                          },
+                          "department": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/tc-daily/open": {
+      "get": {
+        "operationId": "getOpenItems",
+        "summary": "Every open TC DAILY item with its owner and due date: what to remind people about",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "now": {
+                      "type": "string",
+                      "format": "date-time"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ItemOut"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        },
+        "description": "Every open TC DAILY item, with owner (empty when unassigned), due date and the meeting day it was added (addedOn). Use it before saving a meeting (to avoid repeats) and at every reminder round."
+      }
+    },
+    "/api/tc-daily/meeting": {
+      "post": {
+        "operationId": "saveMeeting",
+        "summary": "After a meeting: save its action items, one task each (new ones created, known ids updated, repeats answered as duplicate)",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "date",
+                  "items"
+                ],
+                "properties": {
+                  "date": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The meeting day, YYYY-MM-DD (Eastern)"
+                  },
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                      "$ref": "#/components/schemas/ItemIn"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ItemOut"
+                      }
+                    },
+                    "unmatched": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      },
+                      "description": "Emails not on the hub's team; those items were added unassigned"
+                    },
+                    "created": {
+                      "type": "integer",
+                      "description": "How many items were created"
+                    },
+                    "updated": {
+                      "type": "integer",
+                      "description": "How many items were updated"
+                    },
+                    "unchanged": {
+                      "type": "integer",
+                      "description": "How many items were unchanged"
+                    },
+                    "duplicate": {
+                      "type": "integer",
+                      "description": "How many were repeats of open items (nothing made)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        },
+        "description": "Save a meeting's action items. Each item is its own task in the hub (Team → TC → TC DAILY), owned by its person, with the meeting date beside its tag. Call open first and don't send repeats of open items as new ones: send an existing item's id to update it. A new item that its person already has open under the same title comes back as duplicate."
+      }
+    },
+    "/api/tc-daily/update": {
+      "post": {
+        "operationId": "updateItems",
+        "summary": "Someone told Grok: mark items done, reopen, cancel, rename, re-date or reassign them",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "items"
+                ],
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 200,
+                    "items": {
+                      "allOf": [
+                        {
+                          "$ref": "#/components/schemas/ItemIn"
+                        },
+                        {
+                          "type": "object",
+                          "properties": {
+                            "by": {
+                              "type": "string",
+                              "description": "Email of the person who told Grok; the hub records the change as theirs, via Grok"
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ItemOut"
+                      }
+                    },
+                    "notFound": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "unmatched": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/tc-daily/changes": {
+      "get": {
+        "operationId": "getChanges",
+        "summary": "What changed in the hub since the last cursor (ticks, reopens, edits, removed and new items). Grok's own changes are never included.",
+        "parameters": [
+          {
+            "name": "since",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "The cursor from the last answer; leave out the first time (last 24 hours)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "cursor": {
+                      "type": "string"
+                    },
+                    "more": {
+                      "type": "boolean"
+                    },
+                    "changes": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          },
+                          "date": {
+                            "type": "string"
+                          },
+                          "task": {
+                            "type": "string"
+                          },
+                          "title": {
+                            "type": "string"
+                          },
+                          "assignee": {
+                            "type": "string"
+                          },
+                          "due": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "open",
+                              "done",
+                              "cancelled"
+                            ]
+                          },
+                          "removed": {
+                            "type": "boolean"
+                          },
+                          "new": {
+                            "type": "boolean"
+                          },
+                          "changedAt": {
+                            "type": "string"
+                          },
+                          "changedBy": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    },
+    "/api/tc-daily/report": {
+      "get": {
+        "operationId": "getDayReport",
+        "summary": "The 8 PM report for one meeting day: that day's items with how many are done, then earlier days' open items",
+        "description": "Read only. today: every item added on that day (assigned leaves out cancelled ones; percent = done ÷ assigned, rounded). earlier: every item added on an earlier day that is still open, oldest first, each keeping its original addedOn date. Done and cancelled items from earlier days are not listed.",
+        "parameters": [
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "The meeting day, YYYY-MM-DD. Default: today (Eastern)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "date": {
+                      "type": "string",
+                      "format": "date"
+                    },
+                    "today": {
+                      "type": "object",
+                      "properties": {
+                        "assigned": {
+                          "type": "integer"
+                        },
+                        "done": {
+                          "type": "integer"
+                        },
+                        "open": {
+                          "type": "integer"
+                        },
+                        "cancelled": {
+                          "type": "integer"
+                        },
+                        "percent": {
+                          "type": "integer"
+                        },
+                        "items": {
+                          "type": "array",
+                          "items": {
+                            "$ref": "#/components/schemas/ReportItem"
+                          }
+                        }
+                      }
+                    },
+                    "earlier": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReportItem"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "What's wrong, in plain words",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "error": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or wrong key"
+          },
+          "500": {
+            "description": "The hub couldn't do it just then; send it again"
+          }
+        }
+      }
+    }
+  }
+}

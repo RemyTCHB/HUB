@@ -9,11 +9,15 @@
 // done, reopened, renamed, re-dated, reassigned or removed (api/dispo-daily.js "meeting" / "update"), and Grok asks what's
 // open / what changed in the hub, so it stops reminding people who ticked their item in the hub.
 // Pure functions (no Firebase) so they can be tested with made-up data. docs/DISPO-DAILY-GROK.md is Grok's side.
+// Owner 2026-12-15: TC DAILY is the same bot and the same rules for the TC meetings. Each board is made by board(cfg)
+// below: DISPO DAILY is this module itself (as before), TC DAILY is require('./dispodaily').TC.
 const crypto = require('crypto');
 
-const APP = 'DISPO DAILY';
-const EXT = 'dispo-daily';
 const J = JSON.stringify;
+const BOARDS = {
+  DISPO: { APP: 'DISPO DAILY', EXT: 'dispo-daily', PREFIX: 'dd', MEETING: 'DISPO' },
+  TC: { APP: 'TC DAILY', EXT: 'tc-daily', PREFIX: 'tcd', MEETING: 'TC' },
+};
 
 // ---------------------------------------------------------------- dates (Eastern)
 const ETF = new Intl.DateTimeFormat('en-US', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
@@ -28,15 +32,20 @@ function dueMs(v) {
   const t = Date.parse(v); return isNaN(t) ? null : t;
 }
 const isDate = d => /^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) && !isNaN(Date.parse(d + 'T12:00:00Z'));
-/** 'DISPO DAILY - Mon 11/30/2026' */
+const iso = ms => (ms ? new Date(ms).toISOString() : null);
+/** Same words, ignoring case, spacing and punctuation (for duplicates). */
+const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+
+function board({ APP, EXT, PREFIX, MEETING }) {
+
+/** 'DISPO DAILY - Mon 11/30/2026' ('TC DAILY - …' for TC) */
 function titleFor(date) {
   const [y, m, d] = date.split('-').map(Number), wd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date(Date.UTC(y, m - 1, d, 12)).getUTCDay()];
   return `${APP} - ${wd} ${String(m).padStart(2, '0')}/${String(d).padStart(2, '0')}/${y}`;
 }
-const iso = ms => (ms ? new Date(ms).toISOString() : null);
 
 // ---------------------------------------------------------------- items (one task each)
-const subId = id => 'dd-' + crypto.createHash('sha1').update(String(id)).digest('hex').slice(0, 12);
+const subId = id => PREFIX + '-' + crypto.createHash('sha1').update(String(id)).digest('hex').slice(0, 12);
 const taskIdOf = subId;
 /** Grok's id for a task: its own id, or 'hub-<task id>' for one that came from elsewhere. */
 const itemIdOf = t => (t.ext && t.ext.app === EXT && t.ext.item) || 'hub-' + String(t.id).split('/').pop();
@@ -54,16 +63,13 @@ const sameState = (last, now) => { const { urgency, ...was } = last || {}; retur
 const mark = (o, was, is, now) => is === was ? o : { ...o, ...(is !== 'todo' && is !== 'cancelled' && !o.startedAt ? { startedAt: now } : {}),
   doneAt: is === 'done' ? now : null, ...(was === 'cancelled' || is === 'cancelled' ? { cancelledAt: is === 'cancelled' ? now : null } : {}) };
 /** The date note on each task: 'Added from the DISPO meeting on Mon 11/30/2026'. */
-const dateNote = date => 'Added from the DISPO meeting on ' + titleFor(date).slice(APP.length + 3);
+const dateNote = date => `Added from the ${MEETING} meeting on ` + titleFor(date).slice(APP.length + 3);
 // Owner 2026-12-14: the meeting date shows beside the "Added by DISPO DAILY" tag (ext.date), never in the notes; notes
 // hold only the real meeting notes. A note that only says when or where it was added (ours from before, or the bot's)
 // is dropped. The page uses the same test (app/app.dc.html ddDateNote).
-const DATE_NOTE = /^(added|created|logged|assigned)\b.{0,40}\b(dispo|meeting)\b|^(dispo )?meeting( date)?\s*[:\-]|^date added\s*[:\-]/i;
+const DATE_NOTE = /^(added|created|logged|assigned)\b.{0,40}\b(dispo|tc|meeting)\b|^((dispo|tc) )?meeting( date)?\s*[:\-]|^date added\s*[:\-]/i;
 const isDateNote = n => !!n && (String(n.id || '').endsWith('-date') || (String(n.text || '').length < 140 && DATE_NOTE.test(String(n.text || '').trim())));
 const realNote = txt => { const v = String(txt || '').trim(); return v && !isDateNote({ text: v }) ? v : ''; };
-/** Same words, ignoring case, spacing and punctuation (for duplicates). */
-const norm = s => String(s || '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
-
 /** Check one item Grok sent. Returns an error message, or ''. */
 function badItem(it, needTitle) {
   if (!it || typeof it !== 'object') return 'each item must be an object';
@@ -193,4 +199,8 @@ function report(tasks, date, view) {
     percent: live.length ? Math.round(done / live.length * 100) : 0, items: todays }, earlier };
 }
 
-module.exports = { APP, EXT, report, sameState, titleFor, dueMs, isDate, badItem, applyMeeting, applyUpdate, diffChanges, stateOf, statusOf, itemIdOf, taskIdOf, subId, dateNote, isDateNote, norm };
+return { APP, EXT, MEETING, report, sameState, titleFor, dueMs, isDate, badItem, applyMeeting, applyUpdate, diffChanges, stateOf, statusOf, itemIdOf, taskIdOf, subId, dateNote, isDateNote, norm };
+}
+
+const TC = board(BOARDS.TC);
+module.exports = { ...board(BOARDS.DISPO), board, BOARDS, TC };
