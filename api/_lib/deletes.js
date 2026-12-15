@@ -8,6 +8,7 @@
 //   - Subtasks: anyone who can work on the task, with the task's department subtask password.
 //   - MGMT tasks and their subtasks (no department): managers only (a confirm).
 //   - Admins: as managers everywhere but MGMT (which they can't see), and not other managers' or admins' lists.
+//   - DISPO DAILY tasks (owner 2026-12-15): anyone whose Sees has DISPO (Dept View or not) deletes them with a confirm.
 // Passwords come from the HUB_DELETE_PASSWORDS setting (Vercel), JSON:
 //   { "leads": { "TC": "…", … }, "subtasks": { "TC": "…", … }, "people": { "brandy@totalchb.com": "…" } }
 const crypto = require('crypto');
@@ -26,10 +27,13 @@ function deleteRule({ me, kind, list, task, people, managers, admins = [], keyOf
   const onTask = (task.members || []).some(m => m === 'tchb:' + me || m === 'kpi:' + me);
   const dept = mgmt ? '' : deptOf(list);
   const full = mgmt ? isMgr(me) : list === me || (isMgr(me) && !isMgr(list)) || (isAdm(me) && !isB(list)) || seesDept(dept);
-  if (!full && !onTask) return { refuse: 'You can\'t see this task.' };
+  // DISPO DAILY (owner 2026-12-15): everyone whose Sees has DISPO, with or without Dept View.
+  const sees = mine.sees || [], ddSee = !mgmt && task.source === 'DISPO DAILY' && (isB(me) || sees.includes('DISPO') || (!sees.length && mine.dept === 'DISPO'));
+  if (!full && !onTask && !ddSee) return { refuse: 'You can\'t see this task.' };
   if (me === ADMIN) return { need: 'confirm' };
   if (kind === 'task') {
     if (!mgmt && list === me) return { need: 'confirm' };
+    if (ddSee) return { need: 'confirm' };
     if (hasOwnPassword) return full ? { need: 'person' } : { refuse: 'Only Team Leaders can delete tasks.' };
     if (mgmt) return isM(me) ? { need: 'confirm' } : { refuse: 'Only managers can delete MGMT tasks.' };
     if (isM(me)) return dept ? { need: 'lead', dept } : { refuse: 'Only Remy or Brandy can delete this task.' };

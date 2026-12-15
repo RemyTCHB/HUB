@@ -28,6 +28,10 @@ service cloud.firestore {
     function deptOf(k) { return people().get(k, {}).get('dept', ''); }
     function seesDept(d) { return d != '' && mine().get('deptView', false) == true && d in mine().get('sees', []); }
     function isLead() { return mine().get('role', '') == 'lead'; }
+    // DISPO DAILY (owner 2026-12-15): everyone whose Sees has DISPO, with or without Dept View, sees and works on its items.
+    function seesDD() {
+      return signedIn() && ('DISPO' in mine().get('sees', []) || (mine().get('sees', []).size() == 0 && mine().get('dept', '') == 'DISPO'));
+    }
 
     // Companies each person can open (meta/companies); managers always both, anyone not listed TCHB only.
     function companies() {
@@ -71,10 +75,15 @@ service cloud.firestore {
           || (isAdmin() && !isMgr(owner) && !isAdm(owner)));
       }
       allow read: if fullAccess()
-        || (signedIn() && seesDept(deptOf(owner)) && resource.data.company in companies())
+        || (signedIn() && seesDept(deptOf(owner)) && (resource == null || resource.data.company in companies()))   // null: a new task (saves read it first)
         || onTask(resource.data);
-      allow create: if fullAccess() || (signedIn() && isLead() && seesDept(deptOf(owner)));
+      allow create: if fullAccess() || (signedIn() && isLead() && seesDept(deptOf(owner)))
+        || (seesDD() && request.resource.data.source == 'DISPO DAILY');
       allow delete: if signedIn() && owner == me();
+      // DISPO DAILY items: read (the page asks for source == 'DISPO DAILY'), add and change, by everyone who sees DISPO.
+      allow get: if seesDD() && (resource == null || resource.data.source == 'DISPO DAILY');
+      allow list: if seesDD() && resource.data.source == 'DISPO DAILY';
+      allow update: if seesDD() && resource.data.source == 'DISPO DAILY' && request.resource.data.source == 'DISPO DAILY' && keepsSubs();
       allow update: if (fullAccess() || (signedIn() && seesDept(deptOf(owner))) || sharedEdit()) && keepsSubs();
     }
 

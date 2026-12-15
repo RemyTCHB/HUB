@@ -85,3 +85,16 @@ test('Help passwords: managers all, Team Leaders their departments (Team view on
   assert.deepEqual(passwordsFor({ me: 'systems@totalchb.com', people: fl, managers, conf: fus }).rows.map(r => r.dept), ['TC', 'DISPO', 'ACQ', 'FUS']);
   assert.deepEqual(passwordsFor({ me: 'will@totalchb.com', people, managers, conf }), { rows: [], own: [] }, 'members: none');
 });
+
+test('DISPO DAILY tasks: anyone whose Sees has DISPO deletes them with a confirm (owner 2026-12-15)', () => {
+  const dd = { source: 'DISPO DAILY', owner: 'Mo' }, P = { ...people, 'tc@totalchb.com': { name: 'Tc Member', role: 'member', dept: 'TC', sees: ['TC', 'DISPO'], deptView: true } };
+  const r = (me, task, own = false) => deleteRule({ me, kind: 'task', list: 'dee@totalchb.com', task: { subs: [], members: [], ...task }, people: P, managers, keyOfName, hasOwnPassword: own });
+  assert.deepEqual(r('tc@totalchb.com', dd), { need: 'confirm' });                  // a member with DISPO in Dept View
+  assert.deepEqual(r('brandy@totalchb.com', dd, true), { need: 'confirm' });        // no password for anyone
+  assert.deepEqual(r('tc@totalchb.com', { owner: 'Mo' }), { refuse: 'Only Team Leaders can delete tasks.' });   // other DISPO tasks: as before
+  assert.deepEqual(r('monz@totalchb.com', dd), { refuse: 'You can\'t see this task.' });                       // doesn't see DISPO
+  const r2 = me => deleteRule({ me, kind: 'task', list: 'dee@totalchb.com', task: { subs: [], members: [], ...dd },
+    people: { ...P, 'sv@totalchb.com': { name: 'Sv', role: 'member', dept: 'DISPO', sees: ['DISPO'], deptView: false }, 'nv@totalchb.com': { name: 'Nv', role: 'member', dept: 'DISPO' } }, managers, keyOfName, hasOwnPassword: false });
+  assert.deepEqual(r2('sv@totalchb.com'), { need: 'confirm' });   // Sees DISPO, Dept View off
+  assert.deepEqual(r2('nv@totalchb.com'), { need: 'confirm' });   // no Sees set: their department counts
+});
