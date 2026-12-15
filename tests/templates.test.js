@@ -1,6 +1,6 @@
 // node --test tests/templates.test.js   (saved task lists, CSV upload templates, the GHL webhook's address)
 const test = require('node:test'), assert = require('node:assert');
-const { STARTER, UPLOADS, listsOf, leadOf, buildTask, ghlAddress, ghlContact } = require('../api/_lib/templates');
+const { STARTER, UPLOADS, listsOf, leadOf, buildTask, ghlAddress, ghlContact, ghlNeedsUrg } = require('../api/_lib/templates');
 
 test('Monz starts with TC Deal Tasks, Wholesale and Novation (Novation split into its own lines)', () => {
   const l = listsOf(null, 'monz@totalchb.com');
@@ -33,4 +33,13 @@ test('GHL: TC - <address1>, <city> <state> <postal_code>, from the body, customD
   assert.equal(ghlAddress({ city: 'Akron' }), '', 'no street, no task');
   assert.equal(ghlContact({ contact_id: 'abc/12 3' }), 'abc123');
   assert.equal(ghlContact({ contact: { id: 'xyz' } }), 'xyz');
+});
+
+test('old GHL tasks with no urgency get one; nothing else does', () => {
+  assert.equal(ghlNeedsUrg({ id: 'ghl-abc-12345678', createdBy: 'GHL CRM' }), true);
+  assert.equal(ghlNeedsUrg({ id: 'ghl-abc-12345678' }), true, 'by its id');
+  assert.equal(ghlNeedsUrg({ id: 'x1', createdBy: 'GHL CRM' }), true, 'by who made it');
+  assert.equal(ghlNeedsUrg({ id: 'ghl-abc', createdBy: 'GHL CRM', urg: 'ni' }), false, 'a picked urgency stays');
+  assert.equal(ghlNeedsUrg({ id: 't1', createdBy: 'Sara Test' }), false);
+  assert.equal(ghlNeedsUrg({ id: 'dd-1', source: 'DISPO DAILY' }), false);
 });

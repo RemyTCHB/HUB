@@ -9,6 +9,7 @@
 // access). Logs counts only.
 const { app, db, rawBody, team, personKey, send } = require('../hub');
 const { personDigest, digestEmail, isEmpty, window } = require('../digest');
+const { ghlNeedsUrg } = require('../templates');
 
 const FROM = () => process.env.HUB_DIGEST_FROM || 'Universal Team Hub <hub@totalchb.com>';
 const resendKey = () => process.env.RESEND_API_KEY || process.env.RESEND_KEY || process.env.RESEND || '';
@@ -42,9 +43,26 @@ async function resend(emails) {
   }
 }
 
+// GHL tasks made before they came in as Urgent & Important get it now (owner 2026-12-15). Runs on every scheduler call,
+// before the digest and whether or not it is live, so Vercel → Cron Jobs → Run does it at once. Only tasks with no
+// urgency are touched, so it does nothing once they are set.
+async function ghlUrgency() {
+  const items = await db().collectionGroup('items').get(), now = Date.now();
+  const todo = items.docs.filter(d => d.ref.path.startsWith('personal/') && ghlNeedsUrg({ id: d.id, ...d.data() }));
+  for (let i = 0; i < todo.length; i += 400) {
+    const b = db().batch();
+    todo.slice(i, i + 400).forEach(d => { const log = [...(d.data().log || []), { at: now, by: 'Universal Team Hub', ev: 'urgency', to: 'ui' }].slice(-300);
+      b.update(d.ref, { urg: 'ui', log }); });
+    await b.commit();
+  }
+  if (todo.length) console.log(`ghl urgency: ${todo.length} tasks set to Urgent & Important`);
+  return todo.length;
+}
+
 async function cron(req, res) {
   const secret = process.env.CRON_SECRET;
   if (!secret || req.headers.authorization !== 'Bearer ' + secret) return send(res, 401, { error: 'Not the scheduler.' });
+  try { await ghlUrgency(); } catch (e) { console.error('ghl urgency failed', e.code || '', e.message || ''); }
   if (process.env.HUB_DIGEST_ENABLED !== 'true') { console.log('digest: not live yet (HUB_DIGEST_ENABLED)'); return send(res, 200, { skipped: 'not live' }); }
   const now = Date.now(), w = window(now);
   if (w.hour < 8) return send(res, 200, { skipped: 'before 8 AM Eastern' });

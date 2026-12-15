@@ -65,4 +65,8 @@ const ghlContact = body => (ghlField(body, 'contact_id', 'contactId') || String(
 const same = (a, b) => crypto.timingSafeEqual(crypto.createHash('sha256').update(String(a)).digest(), crypto.createHash('sha256').update(String(b)).digest());
 const hash = s => crypto.createHash('sha256').update(String(s)).digest('hex').slice(0, 24);
 
-module.exports = { STARTER, UPLOADS, LIMITS, clip, newId, listsOf, leadOf, buildTask, ghlField, ghlAddress, ghlContact, same, hash };
+// A task GHL made (api/hooks/ghl.js) that has no urgency yet: owner 2026-12-15, GHL tasks are Urgent & Important, the old
+// ones too. The 8 AM job sets them (api/_lib/hubops/digest.js), once: after that they have an urgency.
+const ghlNeedsUrg = t => !!t && !t.urg && (t.createdBy === 'GHL CRM' || /^ghl-/.test(String(t.id || '')));
+
+module.exports = { ghlNeedsUrg, STARTER, UPLOADS, LIMITS, clip, newId, listsOf, leadOf, buildTask, ghlField, ghlAddress, ghlContact, same, hash };
