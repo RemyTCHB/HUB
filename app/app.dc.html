@@ -2808,6 +2808,7 @@ class Component extends DCLogic {
   }
   // The big checkbox: Done for the whole task (cancelled subtasks stay cancelled, unless the whole task was cancelled).
   toggleTask(t) {
+    if (t.source === 'DISPO OPS') return;   // updated in DISPO OPS (locked)
     const d = !this.isDone(t), all = statusOf(t) === 'cancelled';
     this.upd(t.id, x => ({ ...x, done: d, ...(x.subs.length ? (d ? {} : { status: 'todo' }) : { status: d ? 'done' : 'todo' }),
       subs: x.subs.map(s => isCancelled(s) && !all ? s : ({ ...s, done: d, status: d ? 'done' : (s.status === 'done' ? 'todo' : s.status === 'cancelled' ? 'todo' : s.status), cancelledFrom: null, ...this.sst() })) }));
@@ -3609,6 +3610,9 @@ class Component extends DCLogic {
         hasWritten: ddAddrRow && this.state.ddView !== 'day' && parts.address !== ds.g.heading, writtenText: 'Written as “' + parts.address + '”',
         hasAddrChip: ddAddrRow && this.state.ddView === 'day', addrChip: ds ? ds.g.heading : '',
         shownTitle: ddPrefix ? t.title.slice(ddPrefix.length) : t.title, ddTeal: ddc });
+      // A DISPO OPS deal is a mirror of DISPO OPS (owner 2026-12-15): its phases, title, owner and status are updated there, until
+      // the two-way sync is agreed. Notes, files, urgency and its due date still work here. The rules refuse the rest too.
+      const dop = t.source === 'DISPO OPS';
       const asg = t.scope === 'assigned', whole = ownsAll(t), mgmtInTeam = scope === 'team' && t.scope === 'mgmt';
       const who = mgmtInTeam ? this.membersOf(t).map(m => this.nameOf(keyOfToken(m))).join(', ') : '';
       // Members with the department toggle can work on their department's tasks but only team leaders and managers delete them.
@@ -3645,15 +3649,15 @@ class Component extends DCLogic {
             detHover: due.hasDue ? due.dueBg : 'var(--tchb-indigo-050)',
             detailsAria: 'Details: ' + [due.hasDue ? due.dueTitle : 'no due date', nn + (nn === 1 ? ' note' : ' notes'), nf + (nf === 1 ? ' file' : ' files')].join(', ') }; })(),
         // A member's view of a MGMT task: no moving, deleting or changing owners; only the task owner can tick or rename the whole task.
-        lockMain: asg && !whole ? 'pointer-events: none; opacity: 0.55;' : '', readOnly: asg && !whole,
-        hideEdit: noDelete ? 'display: none;' : '', hideGrip: asg || ds ? 'visibility: hidden; pointer-events: none;' : '', ownerLock: asg ? 'pointer-events: none;' : '', addSubStyle: asg && !whole ? 'display: none;' : '',
+        lockMain: (asg && !whole) || dop ? 'pointer-events: none; opacity: 0.55;' : '', readOnly: (asg && !whole) || dop,
+        hideEdit: noDelete ? 'display: none;' : '', hideGrip: asg || ds ? 'visibility: hidden; pointer-events: none;' : '', ownerLock: asg || dop ? 'pointer-events: none;' : '', addSubStyle: (asg && !whole) || dop ? 'display: none;' : '',
         hasTag: !!tag && !ds, tagText: tag ? tag[1] : '',
         // Running list: when it was added (not repeated under a day heading), and when it was finished.
         ...(() => { if (!ds) return { hasTagDate: !!ddDate(t), tagDate: ddDate(t) };
           const fin = d ? t.doneAt : gone ? t.cancelledAt : 0, txt = [this.state.ddView === 'day' ? '' : 'Added ' + ddShort(addedD), fin ? (d ? 'Done ' : 'Cancelled ') + ddShort(ddDay(fin)) : ''].filter(Boolean).join(' · ');
           return { hasTagDate: !!txt, tagDate: txt }; })(), tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
         tagEdge: tc && tc[5] ? `box-shadow: inset 0 0 0 1.5px ${tc[dk ? 3 : 1]};` : '',   // outlined (DISPO DAILY)
-        tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
+        tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it: tick phases and change them in DISPO OPS', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
         hasTagRow: !!tag || due.hasDue || !!(t.ext && t.ext.url),
         // The ring sits beside the title on desktop and starts the progress line on phones; the tags share that line.
         ringDesk: live.length > 0 && !this.state.mob, ringPhone: live.length > 0 && this.state.mob,
@@ -3661,7 +3665,7 @@ class Component extends DCLogic {
         // A deployed task can take another template's subtasks (Add Template), if you can work on the whole task.
         canAddTpl: live && !!(t.deployed || []).length && !(asg && !whole) && t.scope !== 'offline' && (this.state.myTpls || []).length > 0,
         openAddTpl: e => this.openMenu(e, { kind: 'addTpl', tid: t.id }),
-        hasExtLink: !!(t.ext && t.ext.url), extUrl: (t.ext && t.ext.url) || '', extLabel: t.source === AGENT_TITLE ? 'Open In Title Agent' : 'Open',
+        hasExtLink: !!(t.ext && t.ext.url), extUrl: (t.ext && t.ext.url) || '', extLabel: t.source === AGENT_TITLE ? 'Open In Title Agent' : dop ? 'Update In DISPO OPS' : 'Open',
         canPushMgmt: live && role === 'manager' && t.scope === 'personal', onPushMgmt: () => this.pushMgmt(t.id),
         titleMatch: hit(t.title) ? MATCH_GLOW : '',
         id: t.id, title: sec.shownTitle, isDone: d, open: !!this.state.openMap[t.id], draft: drafts[t.id] || '',
@@ -3672,7 +3676,7 @@ class Component extends DCLogic {
         statusBg: st === 'done' ? 'var(--tchb-green-050)' : st === 'progress' ? 'var(--tchb-indigo-050)' : st === 'cancelled' ? 'var(--tchb-red-050)' : 'var(--tchb-gray-100)',
         statusFg: st === 'done' ? 'var(--tchb-green-600)' : st === 'progress' ? 'var(--tchb-indigo-700)' : st === 'cancelled' ? 'var(--tchb-red-500)' : 'var(--tchb-gray-700)',
         metaTitle: datesOf(t),
-        meta: ds ? (t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : '') : [deptTag, t.subs.length ? (live.length ? (nc ? `${nc} subtask${nc === 1 ? '' : 's'} cancelled` : '') : 'All subtasks cancelled') : gone ? 'Cancelled' : 'No subtasks',
+        meta: ds ? (t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : '') : [deptTag, dop ? 'Phases are updated in DISPO OPS' : '', t.subs.length ? (live.length ? (nc ? `${nc} subtask${nc === 1 ? '' : 's'} cancelled` : '') : 'All subtasks cancelled') : gone ? 'Cancelled' : 'No subtasks',
           t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : ''].filter(Boolean).join(' · '),
         boxBg: d ? 'var(--tchb-green-500)' : 'var(--surface-card)',
         boxBorder: d ? 'var(--tchb-green-500)' : 'var(--border-strong)',
@@ -3694,9 +3698,9 @@ class Component extends DCLogic {
         subs: t.subs.map(s => ({
           id: s.id,
           // Subtasks a member doesn't own stay visible (done or not) but are blurred and can't be clicked.
-          rowLock: whole || mineName(s.owner) ? '' : 'pointer-events: none;',
+          rowLock: (whole || mineName(s.owner)) && !dop ? '' : 'pointer-events: none;',
           blurStyle: whole || mineName(s.owner) ? '' : 'filter: blur(3px); user-select: none;',
-          subOwnerLock: asg ? 'pointer-events: none;' : '', hideDel: (asg && !whole) || ((t.scope === 'mgmt' || (asg && !t.list)) && role !== 'manager') ? 'display: none;' : '',   // MGMT subtasks: managers only hideGrip: asg ? 'visibility: hidden;' : '',
+          subOwnerLock: asg || dop ? 'pointer-events: none;' : '', hideDel: dop || (asg && !whole) || ((t.scope === 'mgmt' || (asg && !t.list)) && role !== 'manager') ? 'display: none;' : '',   // MGMT subtasks: managers only hideGrip: asg ? 'visibility: hidden;' : '',
           dragOpacity: this.state.subDrag && this.state.subDrag.sid === s.id ? 0.45 : 1,
           dropOutline: this.state.subOver === s.id && this.state.subDrag && this.state.subDrag.sid !== s.id ? '2px solid var(--tchb-indigo-500)' : 'none',
           onDragStart: e => { e.stopPropagation(); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', s.id); } catch (_) {} const row = e.currentTarget.closest('[data-sid]'); if (row) e.dataTransfer.setDragImage(row, 16, 18); this.setState({ subDrag: { tid: t.id, sid: s.id } }); },

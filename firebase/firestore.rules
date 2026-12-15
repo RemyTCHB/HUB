@@ -60,11 +60,19 @@ service cloud.firestore {
       return request.resource.data.get('subs', []).size() >= resource.data.get('subs', []).size();
     }
 
+    // DISPO OPS tasks are a mirror of DISPO OPS (owner 2026-12-15: locked until the two-way sync is agreed): the page may
+    // add notes, files, urgency and a due date, but never change the phases, the title, the owner or the status. The
+    // DISPO OPS sync writes through the server, which these rules don't apply to.
+    function dispoOpsKept() {
+      return resource.data.get('source', '') != 'DISPO OPS'
+        || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['subs', 'title', 'owner', 'members', 'source', 'ext', 'status']);
+    }
+
     // MGMT tasks.
     match /tasks/{taskId} {
       allow read: if isManager() || (onTask(resource.data) && !isAdmin());
       allow create: if isManager();
-      allow update: if (isManager() || (sharedEdit() && !isAdmin())) && keepsSubs();
+      allow update: if (isManager() || (sharedEdit() && !isAdmin())) && keepsSubs() && dispoOpsKept();
     }
 
     // Personal lists. Team leaders (and members with the department toggle) see the lists of people whose
@@ -84,7 +92,7 @@ service cloud.firestore {
       allow get: if seesDD() && (resource == null || resource.data.source == 'DISPO DAILY');
       allow list: if seesDD() && resource.data.source == 'DISPO DAILY';
       allow update: if seesDD() && resource.data.source == 'DISPO DAILY' && request.resource.data.source == 'DISPO DAILY' && keepsSubs();
-      allow update: if (fullAccess() || (signedIn() && seesDept(deptOf(owner))) || sharedEdit()) && keepsSubs();
+      allow update: if (fullAccess() || (signedIn() && seesDept(deptOf(owner))) || sharedEdit()) && keepsSubs() && dispoOpsKept();
     }
 
     match /meta/directory { allow read: if signedIn(); allow write: if isManager() || isAdmin(); }
