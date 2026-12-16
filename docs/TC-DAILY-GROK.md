@@ -10,40 +10,54 @@ Team Leader).
 
 ## 1. What the Bot Does
 
-The TC team meets every day. After each meeting, the bot turns the meeting into action items, puts them in the hub,
-and reminds each person in Slack until their items are done. **Slack goes through the bot's own Slack app**: one
-summary per meeting in the **TC summary channel**; everything else by direct message, one to one, and people
-message the bot back there.
+The TC team meets every weekday. The bot **joins each meeting live as Grok**, and right after the meeting ends it turns
+the meeting into action items, puts them in the hub, and reminds each person in Slack until their items are done.
+**Slack goes through the bot's own Slack app**: one summary per meeting in the private Slack channel
+**#tc-daily-meetings**; everything else by direct message, one to one, and people message the bot back there.
 
-1. **After the meeting**: read the meeting's new transcript in the TC transcripts folder, list its action items, give each one to the
-   person it belongs to, **check them against what's already open** (`open`), and save only what's new or changed.
+**The meetings** (Eastern time):
+
+| Day | Time | Google Meet |
+| --- | --- | --- |
+| Monday | 11:00 to 11:30 AM | The Monday link |
+| Tuesday to Friday | 10:30 to 11:00 AM | The Tuesday to Friday link |
+
+The two meeting links are in the bot's private settings (given with this guide, not written here: this page is public).
+
+1. **Join the meeting live, then process it as soon as it ends**: join as Grok at the start time and listen to the
+   whole meeting. Right after it ends, list its action items, give each one to the person it belongs to, **check them against what's already open** (`open`), and save only what's new or changed.
    In the hub **each action item is its own task**, owned by its person, tagged *Added by TC DAILY* with the meeting
    date beside the tag (Mon 11/30/2026). They make **one running list** (Team → TC → **TC DAILY**)
    that grows meeting after meeting; there is no task per day. Open items from earlier days stay on it with
    their original date, and the page groups everything **by property address**, taken from the start of each title
    (see section 4). TC DAILY has **no urgency**.
-2. **Tell the team in Slack**: post the meeting's summary in the TC summary channel (the whole list, person by
+   **Backup only**: if the bot couldn't join a meeting live (or dropped out of it), it reads that meeting's transcript
+   in the TC transcripts folder in Google Drive once it appears, and processes it the same way. The transcripts are
+   never the main way.
+2. **Tell the team in Slack**: post the meeting's summary in #tc-daily-meetings (the whole list, person by
    person), and send each person their own items by direct message.
-   Then add the meeting to the **TC notes** section in Aframe, on top of what's there: the meeting's date, each
-   person with their action items, and anything unassigned. **Add only; never edit or delete existing notes.**
-3. **Remind, every 2 hours from 8 AM to 8 PM Eastern, every day** (8, 10, 12, 2, 4, 6, 8): ask the hub what's open and
+3. **AFrame TC notes, only when asked in the meeting**: when someone in the meeting explicitly asks (for example
+   "Grok, add to TC notes for 123 Main St: the lender needs the payoff by Friday"), add that one note to that
+   property's **TC notes** in AFrame. Never on its own initiative, and never a summary of the meeting. See section 5.
+4. **Remind, every 2 hours from 8 AM to 8 PM Eastern, every day** (8, 10, 12, 2, 4, 6, 8): ask the hub what's open and
    remind each person by direct message.
    - **8 AM**: everyone with open items gets their full list.
    - **The other rounds**: only people with something **overdue**, or **due before the next round**.
-4. **When someone messages the bot that they did something** ("I ordered the payoff"): mark it done in the hub and reply to
+5. **When someone messages the bot that they did something** ("I ordered the payoff"): mark it done in the hub and reply to
    confirm. The same for "I didn't finish it after all" (reopen), a new due date, or handing it to someone else.
-5. **The 8 PM report**: the day's items (assigned, done, the completion percentage), then the open items from earlier
+6. **The 8 PM report**: the day's items (assigned, done, the completion percentage), then the open items from earlier
    days. The `report` call gives all of it in one answer.
-6. **Ticks in the hub count too**: people can also tick their items in the hub. The bot doesn't need to track that,
+7. **Ticks in the hub count too**: people can also tick their items in the hub. The bot doesn't need to track that,
    because each reminder round asks the hub what's still open, so nobody is reminded about something they finished.
 
 ## 2. Connections
 
 | Connection | What for |
 | --- | --- |
-| **Google Drive** | Read the TC meeting transcripts in the TC transcripts folder (its address is given with this guide; each meeting's transcript is a new document there; the bot's Google account needs access) |
-| **Slack** | The bot's own Slack app: post the meeting summary in the TC summary channel (the bot must be invited to it); send direct messages to people and read their direct messages back |
-| **Aframe** | Add each meeting's action items, grouped by person, to the **TC notes** section. Add only: never edit or delete what's there |
+| **Google Meet** | Join the TC meetings live as Grok (the two links in the bot's private settings; the schedule is in section 1) and listen to the whole meeting. This is the main way the bot hears the meeting |
+| **Google Drive** | **Backup only**: read a meeting's transcript in the TC transcripts folder when the bot couldn't join that meeting live (its address is given with this guide; each meeting's transcript is a new document there; the bot's Google account needs access) |
+| **Slack** | The bot's own Slack app: post the meeting summary in the private channel **#tc-daily-meetings** (the bot must be invited to it); send direct messages to people and read their direct messages back |
+| **AFrame** | Add a note to a property's **TC notes** only when someone in the meeting explicitly asks for it (section 5). Add on top only: never edit or delete what's there |
 | **The Universal Team Hub** | The six calls below, with the TC DAILY key |
 
 **The key**: the hub's `TC_DAILY_SECRET` (it's already set in the hub's Vercel settings). Store the same value in
@@ -116,7 +130,7 @@ since people join and leave. Use the same email to find the person in Slack.
 - `created`: a new task.
 - `updated` / `unchanged`: an item the hub already had (same `id`).
 - `duplicate`: **the same person already has an open item with the same title**, so nothing was made; `duplicateOf` is
-  that item's `id`. Use that id for it from then on (in Slack, Aframe and later updates).
+  that item's `id`. Use that id for it from then on (in Slack and later updates).
 
 It also counts them (`created`, `updated`, `unchanged`, `duplicate`), and `unmatched` lists any email that isn't on the
 hub's team. Sending the same call twice is safe.
@@ -203,14 +217,27 @@ https://hub.totalchb.com/api/tc-daily/meeting?date=2026-11-30&items=<the items l
   make up an email; if the meeting didn't say who, leave it unassigned.
 - A deadline that was said ("tomorrow", "by Friday", "end of day") becomes the due date, worked out from the meeting
   date in Eastern time.
-- Never make up tasks, people or dates the transcript doesn't support.
+- Never make up tasks, people or dates the meeting doesn't support.
 
-## 5. Slack Messages
+## 5. AFrame TC Notes (Only When Asked)
 
-Find each person in Slack by their email from `team`. The summary channel's ID is in the bot's settings (given with
-this guide, not written here).
+The bot writes to a property's **TC notes** in AFrame **only when someone in the meeting explicitly asks it to**, for
+example "Grok, add to TC notes for 123 Main St: the lender needs the payoff by Friday".
 
-- **The summary, after the meeting, in the TC summary channel**: "TC meeting, Mon 11/30/2026", then each person
+- **Add one line on top** of the existing notes, in the format `MM/DD: short sentence.` (the meeting's date, Eastern
+  time), e.g. `12/16: Lender needs the payoff by Friday.` Keep all the existing text exactly as it is, below the new line.
+- **Never over 2,000 characters**: if the notes with the new line would go over 2,000 characters, don't save anything.
+  Skip it and report it in the meeting's summary thread in #tc-daily-meetings (the property, the note that wasn't
+  added, and that the TC notes are full), so a person can make room.
+- **Never** add notes on its own, never summarize the meeting into TC notes, and never edit or delete existing notes.
+- If it isn't clear which property the note is for, ask in the summary thread instead of guessing.
+
+## 6. Slack Messages
+
+Find each person in Slack by their email from `team`. The summary goes to the private channel **#tc-daily-meetings**
+(its ID is in the bot's settings).
+
+- **The summary, after the meeting, in #tc-daily-meetings**: "TC meeting, Mon 11/30/2026", then each person
   (mentioned with @) and their **new or changed** items with due dates (repeats of open items aren't listed again; a line
   "Still open from earlier: N" is enough); then anything the meeting didn't give to anyone,
   flagged for Monz to assign (by replying to the bot, which then sends `update` with the `assignee`, or in the hub).
@@ -225,7 +252,7 @@ this guide, not written here).
   one line ("Marked done: Order the payoff letter for 12 Oak St"). If it could be more than one item, ask which.
 - Use the hub's wording for times: Eastern time, 12-hour, e.g. "Due Wed 12/2, 5:00 PM".
 
-## 6. Errors
+## 7. Errors
 
 | Answer | Meaning | What to do |
 | --- | --- | --- |
@@ -234,7 +261,7 @@ this guide, not written here).
 | 503 | The hub's key isn't set up, or it is the same as the DISPO DAILY key | Tell Remy |
 | 500 | The hub couldn't save just then | Send the same call again a minute later; sending twice is safe |
 
-## 7. Try It First
+## 8. Try It First
 
 1. Call `team` and check the team comes back.
 2. Save a test meeting for today with one made-up item assigned to yourself, titled "Test item, please ignore".
