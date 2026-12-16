@@ -192,6 +192,21 @@ earlier days' open items; read only). Key: `DISPO_DAILY_SECRET`, sent as a Beare
 (`tests/dispodaily.test.js`). The bot maker's guide: [`docs/DISPO-DAILY-GROK.md`](docs/DISPO-DAILY-GROK.md), with the
 OpenAPI description [`docs/dispo-daily-openapi.json`](docs/dispo-daily-openapi.json).
 
+### TC DAILY (Grok)
+
+The same for the daily TC meeting (2026-12-16): a second Grok bot, the same six calls with the same answers (v1.1.0) at
+`/api/tc-daily/<action>`. There is no second function file (the plan allows 12): vercel.json rewrites `/api/tc-daily/*`
+to `api/dispo-daily.js` with `daily=tc`, and the handler picks the daily from the path (`kindOf`). The two dailies are
+described once in `api/_lib/dailies.js`; `dispodaily.forKind('tc')` and `ddstore.forKind('tc')` give TC DAILY's rules
+and storage. Its items: one task each in Monz's list (`HUB_TC_DAILY_OWNER`, default monz@totalchb.com), `source:
+"TC DAILY"`, task ids `tcd-…`, links `hubsync/tc-daily-<id>`, the changes log `tcDailyChanges`, all apart from DISPO's.
+**Its own key, `TC_DAILY_SECRET`**: the DISPO DAILY key doesn't open it and its key doesn't open DISPO DAILY; if the
+two keys are ever the same, both answer 503 until one is changed. Team → TC gets the same **Team Tasks / TC DAILY**
+buttons and running list; the tag is outlined plum. Everyone whose Sees has TC works on the whole TC DAILY list as
+DISPO's do (firestore.rules `seesDaily` / `onDaily`, `api/_lib/deletes.js`), and the 8 AM email gives it its own
+section (`tests/tcdaily.test.js`). The bot maker's guide: [`docs/TC-DAILY-GROK.md`](docs/TC-DAILY-GROK.md), with the
+OpenAPI description [`docs/tc-daily-openapi.json`](docs/tc-daily-openapi.json).
+
 ### Title Commitment & Lien Agent
 
 Only **Closing Blockers** come over: one task per deal, **Title - &lt;address&gt;**, in Monz's list (TC), tagged *Added by Title Commitment & Lien Agent* (stored as `source: "Title Commitment Agent"`, its name before 2026-11, so existing tasks stay linked) with a link back to the deal. Each blocker is a subtask (the item; a note with the action needed and the source; its due date at 9:00 AM Eastern). Ticking or unticking a blocker in either app updates the other.
