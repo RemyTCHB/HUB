@@ -1213,7 +1213,7 @@ h1, h2, h3, h4 {
       <div style="display: flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; {{ mo.filterLeft }} {{ ddWrap }} {{ row1.left }}">
       <button sc-camel-on-click="{{ openFolders }}" title="Task folders: every file and link in this view" aria-label="Files" style="flex: none; display: flex; align-items: center; gap: 6px; height: 44px; padding: 0 14px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 14px; color: var(--tchb-indigo-700); border: 1px solid var(--border-strong); background: var(--surface-card);" style-hover="background: var(--tchb-indigo-050);" style-focus="box-shadow: var(--focus-ring);"><svg width="17" height="17" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"></path></svg><span style="{{ mo.hide }}">Files</span><span style="font-weight: 600; opacity: 0.7;">{{ folderCount }}</span></button>
       <sc-if value="{{ showDd }}" hint-placeholder-val="{{ false }}">
-        <div role="group" aria-label="DISPO view" style="flex: none; display: flex; gap: 6px; align-items: center;">
+        <div role="group" aria-label="{{ ddGroupLabel }}" style="flex: none; display: flex; gap: 6px; align-items: center;">
           <sc-for list="{{ ddTabs }}" as="d" hint-placeholder-count="2">
             <button sc-camel-on-click="{{ d.onClick }}" aria-pressed="{{ d.on }}" title="{{ d.hint }}" style="cursor: pointer; display: inline-flex; gap: 7px; align-items: center; height: 40px; box-sizing: border-box; border-radius: 999px; padding: 0 14px; font-family: var(--font-display); font-weight: 800; font-size: 13px; white-space: nowrap; border: 1.5px solid {{ d.edge }}; background: {{ d.bg }}; color: {{ d.color }};"><sc-if value="{{ d.cal }}" hint-placeholder-val="{{ false }}"><svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18M9 16l2 2 4-4"></path></svg></sc-if>{{ d.label }}<span style="font-weight: 700; font-size: 12px; border-radius: 999px; padding: 0 8px; background: {{ d.countBg }};">{{ d.count }}</span></button>
           </sc-for>
@@ -1255,7 +1255,7 @@ h1, h2, h3, h4 {
         <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 18px 22px;">
           <span aria-hidden="true" style="width: 40px; height: 40px; flex: none; border-radius: 12px; display: flex; align-items: center; justify-content: center; color: {{ dd.teal }}; border: 1.5px solid currentColor;"><svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4"></path></svg></span>
           <div style="display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 220px;">
-            <span role="heading" aria-level="2" style="font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--tchb-indigo-700);">DISPO DAILY Running List</span>
+            <span role="heading" aria-level="2" style="font-family: var(--font-display); font-weight: 800; font-size: 20px; color: var(--tchb-indigo-700);">{{ dd.title }}</span>
             <span style="font-size: 13px; color: var(--text-muted);">{{ dd.sub }}</span>
           </div>
           <label style="display: flex; align-items: center; gap: 8px; flex: 1 1 220px; max-width: 320px; min-width: 0; height: 38px; padding: 0 6px 0 12px; box-sizing: border-box; border-radius: 999px; background-color: var(--glass-bg, rgba(255,255,255,0.55)); border: 1px solid var(--border-default); color: var(--tchb-gray-500);">
@@ -1311,7 +1311,7 @@ h1, h2, h3, h4 {
                       <sc-if value="{{ t.hasBar }}" hint-placeholder-val="{{ false }}"><div style="display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; flex: 1 1 260px; max-width: 420px; min-width: 0; {{ mo.barBlock }}"><div style="flex: 1 1 120px; min-width: 60px; height: 6px; border-radius: 999px; background: var(--tchb-gray-100); overflow: hidden;"><i style="display: block; height: 100%; width: {{ t.pct }}; border-radius: 999px; background: {{ t.barColor }}; transition: width 400ms cubic-bezier(0.2,0.8,0.3,1);"></i></div><span style="font-size: 13px; font-weight: 700; color: var(--text-muted); white-space: nowrap;">{{ t.barLabel }}</span></div></sc-if>
                       <sc-if value="{{ t.hasTag }}" hint-placeholder-val="{{ false }}"><span title="{{ t.tagTitle }}" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 4px 10px; box-sizing: border-box; max-width: 100%; line-height: 1.3; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; white-space: normal; text-transform: uppercase; background: {{ t.tagBg }}; color: {{ t.tagFg }}; {{ t.tagEdge }}"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path sc-camel-d="{{ t.tagIcon }}"></path></svg>{{ t.tagText }}</span></sc-if>
                       <sc-if value="{{ t.hasTagDate }}" hint-placeholder-val="{{ false }}"><span title="The DISPO meeting this was added in" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 0 2px; font-family: var(--font-display); font-weight: 700; font-size: 12px; white-space: nowrap; color: var(--text-muted); font-variant-numeric: tabular-nums;"><svg width="13" height="13" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><rect x="3" y="4" width="18" height="18" rx="2"></rect><path d="M16 2v4M8 2v4M3 10h18"></path></svg>{{ t.tagDate }}</span></sc-if>
-                      <sc-if value="{{ t.hasCarry }}" hint-placeholder-val="{{ false }}"><span title="Added on an earlier day and still open" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; background: color-mix(in srgb, #2dd4bf 16%, transparent); color: {{ t.ddTeal }};"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>Carried Over</span></sc-if>
+                      <sc-if value="{{ t.hasCarry }}" hint-placeholder-val="{{ false }}"><span title="Added on an earlier day and still open" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; font-family: var(--font-display); font-weight: 800; font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; background: color-mix(in srgb, {{ t.ddTeal }} 14%, transparent); color: {{ t.ddTeal }};"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"></path><path d="M21 3v5h-5"></path></svg>Carried Over</span></sc-if>
                       <sc-if value="{{ t.hasWritten }}" hint-placeholder-val="{{ false }}"><span title="How this item's title writes the address" style="font-size: 13px; font-style: italic; color: var(--text-muted); overflow-wrap: anywhere;">{{ t.writtenText }}</span></sc-if>
                       <sc-if value="{{ t.hasAddrChip }}" hint-placeholder-val="{{ false }}"><span title="The property" style="display: inline-flex; align-items: center; gap: 5px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; max-width: 100%; border-radius: 999px; font-family: var(--font-display); font-weight: 700; font-size: 12px; background: var(--tchb-gray-100); color: var(--tchb-indigo-700); overflow-wrap: anywhere;"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="var(--tchb-red-500)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>{{ t.addrChip }}</span></sc-if>
                       <sc-if value="{{ t.canAddTpl }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ t.openAddTpl }}" title="Add another template's subtasks to this task" style="display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 3px 10px; box-sizing: border-box; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: {{ t.tagFg }}; background: transparent; border: 1px dashed {{ t.tagFg }};" style-hover="background: {{ t.tagBg }};"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M12 5v14M5 12h14"></path></svg>Template</button></sc-if>
@@ -2130,10 +2130,20 @@ const isCancelled = s => s.status === 'cancelled';
 // DISPO DAILY (owner 2026-12-14): the meeting date shows beside the "Added by DISPO DAILY" tag, never in the notes, so
 // the notes hold only the real meeting notes. Older tasks had it as a note (and the bot sometimes wrote its own):
 // those notes are left out as tasks arrive, and drop out of the database with the task's next save.
-const DD_DATE_NOTE = /^(added|created|logged|assigned)\b.{0,40}\b(dispo|meeting)\b|^(dispo )?meeting( date)?\s*[:\-]|^date added\s*[:\-]/i;
-const ddDateNote = n => !!n && (String(n.id || '').endsWith('-date') || (String(n.text || '').length < 140 && DD_DATE_NOTE.test(String(n.text || '').trim())));
-const ddClean = t => t && t.source === 'DISPO DAILY' && (t.notes || []).some(ddDateNote) ? { ...t, notes: t.notes.filter(n => !ddDateNote(n)) } : t;
-const ddDate = t => { const d = t && t.source === 'DISPO DAILY' && t.ext && t.ext.date; if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
+// The meeting bots' running lists, as api/_lib/dailies.js: DISPO DAILY, and TC DAILY (2026-12-16) for the TC meetings.
+// Each lives in its department owner's list; Team → <dept> has Team Tasks / <name>; everyone whose Sees has the
+// department (with or without Dept View) works on the whole list. fill: the pressed button; tag: its TAGS entry.
+const DAILIES = [
+  { dept: 'DISPO', src: 'DISPO DAILY', ext: 'dispo-daily', tag: 'dispodaily', word: 'DISPO', owner: 'carlos@totalchb.com', fill: '#0f766e' },
+  { dept: 'TC', src: 'TC DAILY', ext: 'tc-daily', tag: 'tcdaily', word: 'TC', owner: 'monz@totalchb.com', fill: '#a3216f' },
+];
+const dailyOf = t => (t && DAILIES.find(D => D.src === t.source)) || null;
+const dailyFor = dept => DAILIES.find(D => D.dept === dept) || null;
+DAILIES.forEach(D => { const w = D.word.toLowerCase();
+  D.note = new RegExp(`^(added|created|logged|assigned)\\b.{0,40}\\b(${w}|meeting)\\b|^(${w} )?meeting( date)?\\s*[:\\-]|^date added\\s*[:\\-]`, 'i'); });
+const ddDateNote = (n, D = DAILIES[0]) => !!n && (String(n.id || '').endsWith('-date') || (String(n.text || '').length < 140 && D.note.test(String(n.text || '').trim())));
+const ddClean = t => { const D = dailyOf(t); return D && (t.notes || []).some(n => ddDateNote(n, D)) ? { ...t, notes: t.notes.filter(n => !ddDateNote(n, D)) } : t; };
+const ddDate = t => { const d = dailyOf(t) && t.ext && t.ext.date; if (!d || !/^\d{4}-\d{2}-\d{2}$/.test(d)) return '';
   const dt = new Date(d + 'T12:00:00Z'); return dt.toLocaleDateString('en-US', { timeZone: 'UTC', weekday: 'short' }) + ' ' + dt.toLocaleDateString('en-US', { timeZone: 'UTC', month: 'numeric', day: 'numeric', year: 'numeric' }); };
 // DISPO DAILY running list (owner 2026-12-15): items grouped by property address, worked out from their titles each
 // time (nothing stored, no title changed). The same code as api/_lib/ddaddress.js (tests/ddaddress.test.js checks).
@@ -2349,10 +2359,12 @@ const TAGS = {
   // DISPO apps share teal, DISPO OPS filled with a pipeline icon, DISPO DAILY outlined (6th value) with a calendar-check.
   title: ['#fdf1d6', '#8a6100', 'rgba(253,177,26,0.16)', '#f5c451', 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M9 15l2 2 4-4'],
   dispo: ['#d7f3ee', '#0f6e64', 'rgba(45,212,191,0.15)', '#5fe0cc', 'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6'],
-  dispodaily: ['transparent', '#0f6e64', 'transparent', '#5fe0cc', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4', true]
+  dispodaily: ['transparent', '#0f6e64', 'transparent', '#5fe0cc', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4', true],
+  // TC DAILY (2026-12-16): outlined like DISPO DAILY, in its own plum.
+  tcdaily: ['transparent', '#a3216f', 'transparent', '#f37ec0', 'M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 16l2 2 4-4', true]
 };   // tasks other apps create (api/title-agent, api/dispo-ops, api/dispo-daily); CSV uploads and template deployments
 // Which tag a connected app's task gets; any other app: 'agent' (gold).
-const SOURCE_TAG = { [AGENT_TITLE]: 'title', 'DISPO OPS': 'dispo', 'DISPO DAILY': 'dispodaily' };
+const SOURCE_TAG = { [AGENT_TITLE]: 'title', 'DISPO OPS': 'dispo', 'DISPO DAILY': 'dispodaily', 'TC DAILY': 'tcdaily' };
 // Urgency (owner, 2026-12-14): every new task needs one; tasks from other apps come in as Urgent & Important; older
 // tasks have none until someone sets it. Task lists show a section per level, No Urgency Set first.
 // key: [label, short label, colour (light), colour (dark), what it means]
@@ -2580,7 +2592,8 @@ class Component extends DCLogic {
   roleOf(k) { return this.isMgr(k) ? 'manager' : this.isAdm(k) ? 'admin' : this.rec(k).role === 'lead' ? 'lead' : 'member'; }
   // Departments whose tasks this person sees in Team: managers all; others only with the department toggle on.
   // DISPO DAILY (owner 2026-12-15): everyone whose Sees has DISPO, with or without Dept View, sees and works on the whole list.
-  ddSees(k) { if (this.isBoss(k)) return true; const r = this.rec(k), s = r.sees || []; return s.includes('DISPO') || (!s.length && r.dept === 'DISPO'); }
+  // TC DAILY (2026-12-16) the same for everyone whose Sees has TC.
+  dailySees(k, D) { if (this.isBoss(k)) return true; const r = this.rec(k), s = r.sees || []; return s.includes(D.dept) || (!s.length && r.dept === D.dept); }
   seesOf(k) { if (this.isBoss(k)) return DEPTS; const r = this.rec(k); return r.deptView ? (r.sees || []).filter(d => DEPTS.includes(d)) : []; }
   nameOf(k) { return this.rec(k).name || (this.state.people || {})[k] || k; }
   keyOfName(n) { n = (n || '').trim().toLowerCase(); if (!n) return ''; const d = this.state.dir || {}; return Object.keys(d).find(k => (d[k].name || '').trim().toLowerCase() === n) || ''; }
@@ -2635,7 +2648,7 @@ class Component extends DCLogic {
   //  (managers: everyone but managers). assigned: tasks elsewhere where they own the task or a subtask ('members').
   syncListeners() {
     if (!this.db || !['dir', 'mgrs', 'adms', 'cos'].every(k => this._meta[k])) return;
-    const db = this.db, key = this._key, mgr = this._mgr = this.isMgr(key), adm = this.isAdm(key), myCos = this.cosOf(key), sees = this.seesOf(key), ddWatch = !mgr && !adm && this.ddSees(key);
+    const db = this.db, key = this._key, mgr = this._mgr = this.isMgr(key), adm = this.isAdm(key), myCos = this.cosOf(key), sees = this.seesOf(key), ddWatch = mgr || adm ? [] : DAILIES.filter(D => this.dailySees(key, D));
     const listOf = (who, scope) => s => s.docs.map(d => ({ ...d.data(), scope, list: who }));
     const lost = (kind, id) => e => { console.warn('Could not load ' + kind + ' tasks', e); if (kind !== 'assigned') this.setState(st => ({ errs: { ...st.errs, [kind]: true } })); this.part(kind, id, []); };
     const want = {};
@@ -2646,15 +2659,15 @@ class Component extends DCLogic {
     everyone.forEach(k => {
       const team = mgr ? !this.isMgr(k) || (MANAGER_CAN_SEE[key] || []).includes(k) : adm ? !this.isBoss(k) : !this.isBoss(k) && sees.includes(this.deptOf(k));
       if (team) { const id = 't:' + k; want[id] = () => (mgr || adm ? this.pcol(k) : this.pcol(k).where('company', 'in', myCos)).onSnapshot(s => this.part('team', id, listOf(k, 'team')(s)), lost('team', id)); }
-      else if (!mgr) { const dd = ddWatch && this.deptOf(k) === 'DISPO';   // the DISPO DAILY list lives in a DISPO person's list
-        if (dd) { const id = 'd:' + k; want[id] = () => this.pcol(k).where('source', '==', 'DISPO DAILY').onSnapshot(s => this.part('team', id, listOf(k, 'team')(s)), lost('team', id)); }
-        myCos.forEach(co => { const id = 'a:' + k + ':' + co; want[id] = () => this.pcol(k).where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, listOf(k, 'assigned')(s).filter(t => !dd || t.source !== 'DISPO DAILY')), lost('assigned', id)); }); }
+      else if (!mgr) { const dd = ddWatch.find(D => this.deptOf(k) === D.dept);   // a daily's list lives in a person's list in its department
+        if (dd) { const id = 'd:' + k; want[id] = () => this.pcol(k).where('source', '==', dd.src).onSnapshot(s => this.part('team', id, listOf(k, 'team')(s)), lost('team', id)); }
+        myCos.forEach(co => { const id = 'a:' + k + ':' + co; want[id] = () => this.pcol(k).where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, listOf(k, 'assigned')(s).filter(t => !dd || t.source !== dd.src)), lost('assigned', id)); }); }
     });
     const open = this._dyn;
     Object.keys(open).forEach(id => { if (want[id]) return; open[id](); delete open[id];
       const kind = id[0] === 't' || id[0] === 'd' ? 'team' : 'assigned'; if (this._parts[kind] && id in this._parts[kind]) { delete this._parts[kind][id]; this.part(kind); } });
     Object.keys(want).forEach(id => { if (!open[id]) open[id] = want[id](); });
-    this._need = mgr ? ['mgmt', 'personal', 'team'] : adm ? ['personal', 'assigned', 'team'] : ['personal', 'assigned', ...(sees.length || ddWatch ? ['team'] : [])];
+    this._need = mgr ? ['mgmt', 'personal', 'team'] : adm ? ['personal', 'assigned', 'team'] : ['personal', 'assigned', ...(sees.length || ddWatch.length ? ['team'] : [])];
     ['team', 'assigned'].forEach(k => this.part(k));
   }
   part(kind, id, list) {
@@ -2783,8 +2796,9 @@ class Component extends DCLogic {
     if (this.state.scope === 'team' && !this.state.forWho) return this.say('Assign this task to someone first');
     const ddL = this._dd && this.state.scope === 'team' ? this._dd.list : '';
     if (!ddL && !URG[this.state.newUrg]) return this.say('Pick an urgency first');
-    if (ddL) return this.setState(st => {   // owner 2026-12-15: a DISPO DAILY item, added today, no urgency; the bot hears of it
-      let t = { ...mk(st.company, title, this.nameOf(st.forWho)), scope: 'team', list: ddL, source: 'DISPO DAILY', ext: { app: 'dispo-daily', date: ddToday() }, order: hubNow(), ...(this.me() ? { updatedBy: this.me(), updatedAt: hubNow() } : {}) };
+    if (ddL) return this.setState(st => {   // owner 2026-12-15: a DISPO DAILY (or TC DAILY) item, added today, no urgency; the bot hears of it
+      const D = this._dd.D;
+      let t = { ...mk(st.company, title, this.nameOf(st.forWho)), scope: 'team', list: ddL, source: D.src, ext: { app: D.ext, date: ddToday() }, order: hubNow(), ...(this.me() ? { updatedBy: this.me(), updatedAt: hubNow() } : {}) };
       t.subs = [...st.newSubs, { title: st.newSubDraft.trim(), owner: null }].filter(s => s.title).map(s => ({ id: id(), title: s.title, owner: s.owner ?? t.owner, status: 'todo', done: false, ...this.sst() }));
       t = stamp(null, t, this.me());
       return { tasks: [...st.tasks, t], newTask: '', newUrg: '', newSubs: [], newSubDraft: '', openMap: t.subs.length ? { ...st.openMap, [t.id]: true } : st.openMap };
@@ -3054,7 +3068,7 @@ class Component extends DCLogic {
   askDelete(kind, t, s) {
     if (this.state.cloud !== 'ready') return this.say('Sign in to delete');
     const mgmt = t.scope === 'mgmt' || (t.scope === 'assigned' && !t.list), dept = mgmt ? '' : this.deptOf(t.list || this._key);
-    const pw = this._key === ADMIN || (kind === 'task' && (this.ownList(t) || t.source === 'DISPO DAILY')) ? '' : OWN_DELETE_PW.includes(this._key) ? 'Enter your delete password'
+    const pw = this._key === ADMIN || (kind === 'task' && (this.ownList(t) || !!dailyOf(t))) ? '' : OWN_DELETE_PW.includes(this._key) ? 'Enter your delete password'
       : !dept ? '' : 'Enter the ' + dept + (kind === 'task' ? ' Team Leader password' : ' subtask password');
     this.setState({ menu: null, del: { kind, tid: t.id, sid: s ? s.id : '', list: mgmt ? '' : t.list || this._key, title: (s || t).title || '', pw, value: '', err: '', busy: false } });
   }
@@ -3435,13 +3449,15 @@ class Component extends DCLogic {
     // Everyone else: Personal only. Offline appears while this device holds offline tasks.
     const role = live ? this.roleOf(this._key) : 'member', seen = live ? this.seesOf(this._key) : [], myDept = live ? this.deptOf(this._key) : '';
     const boss = role === 'manager' || role === 'admin';   // Admins: Manager powers, but no MGMT
-    // Sees DISPO without Dept View (owner 2026-12-15): Team shows only DISPO → DISPO DAILY.
-    const ddOnly = live && !boss && !seen.length && this.ddSees(this._key), teamDepts = ddOnly ? ['DISPO'] : seen;
+    // Sees DISPO without Dept View (owner 2026-12-15): Team shows only DISPO → DISPO DAILY; Sees TC: TC → TC DAILY.
+    const onlyDaily = live && !boss && !seen.length ? DAILIES.filter(D => this.dailySees(this._key, D)).map(D => D.dept) : [];
+    const teamDepts = onlyDaily.length ? onlyDaily : seen;
     const views = !live ? ['offline'] : [...(role === 'manager' ? ['mgmt', 'team', 'personal'] : teamDepts.length ? ['team', 'personal'] : ['personal']), ...(hasOffline ? ['offline'] : [])];
     const scope = views.includes(this.state.scope) ? this.state.scope : views[0];
     const dept = teamDepts.includes(this.state.dept) ? this.state.dept : teamDepts.length > 1 ? 'all' : teamDepts[0] || 'all';
-    // Team → DISPO (owner 2026-12-14): Team Tasks (everything else) or DISPO DAILY (only the Grok bot's action items).
-    const SRC_DD = 'DISPO DAILY', ddTab = ddOnly || this.state.ddTab === 'daily' ? 'daily' : 'team', isDD = t => t.source === SRC_DD;
+    // Team → DISPO (owner 2026-12-14): Team Tasks (everything else) or DISPO DAILY (only the Grok bot's action items);
+    // Team → TC the same with TC DAILY (2026-12-16).
+    const DY = dailyFor(dept), ddTab = DY && (onlyDaily.includes(dept) || this.state.ddTab === 'daily') ? 'daily' : 'team', isDD = t => !!dailyOf(t);
     const keyOfToken = m => m.slice(m.indexOf(':') + 1);
     // A personal list's tasks belong to its owner's main department; a MGMT task to the departments of the members on it.
     const deptsOf = t => t.scope === 'mgmt' ? [...new Set(this.membersOf(t).map(m => this.deptOf(keyOfToken(m))))] : [this.deptOf(t.list || this._key)];
@@ -3450,16 +3466,16 @@ class Component extends DCLogic {
     const inDept = (t, d) => d === 'all' ? boss || deptsOf(t).some(x => teamDepts.includes(x)) : deptsOf(t).includes(d);
     const inScope = t => { const sc = t.scope || 'mgmt';
       if (scope === 'personal') return sc === 'personal' || sc === 'assigned';             // plus tasks elsewhere they own parts of
-      if (scope === 'team') return inTeam(t) && inDept(t, dept) && (dept !== 'DISPO' || (t.source === SRC_DD) === (ddTab === 'daily'));
+      if (scope === 'team') return inTeam(t) && inDept(t, dept) && (!DY || (t.source === DY.src) === (ddTab === 'daily'));
       return sc === scope; };
     // Completion % is hidden on the sign-in screen; when shown it counts the list being viewed (team or personal).
     const companyTabs = COMPANIES.filter(c => myCos.includes(c.key)).map(c => ({ label: c.label, pct: gate ? '' : pctOf(allTasks.filter(t => (t.company || 'tchb') === c.key && inScope(t))),
       onClick: () => this.setState({ company: c.key, ownerFilter: '', filter: 'pending' }),
       bg: company === c.key ? 'var(--action-secondary)' : 'transparent', color: company === c.key ? '#fff' : 'var(--tchb-gray-700)', shadow: company === c.key ? 'var(--shadow-button)' : 'none' }));
     const tasks = allTasks.filter(t => (t.company || 'tchb') === company && inScope(t));
-    // Team → DISPO → DISPO DAILY: one running list, no urgency (owner 2026-12-15).
-    const ddMode = scope === 'team' && dept === 'DISPO' && ddTab === 'daily';
-    this._dd = ddMode ? { list: (allTasks.find(t => isDD(t) && t.list) || {}).list || 'carlos@totalchb.com' } : null;
+    // Team → DISPO → DISPO DAILY (and Team → TC → TC DAILY): one running list, no urgency (owner 2026-12-15).
+    const ddMode = scope === 'team' && !!DY && ddTab === 'daily';
+    this._dd = ddMode ? { D: DY, list: (allTasks.find(t => t.source === DY.src && t.list) || {}).list || DY.owner } : null;
     const owners = this.state.team;
     if (this._savedTeam !== owners) { this._savedTeam = owners; try { localStorage.setItem(KEY + '-team', JSON.stringify(owners)); } catch (e) {} }
     if (this._themed !== company + mode) { this._themed = company + mode; this.applyTheme(company, mode); try { localStorage.setItem(KEY + '-co', company); localStorage.setItem(KEY + '-mode', mode); } catch (e) {} }
@@ -3528,8 +3544,10 @@ class Component extends DCLogic {
     let list = tasks.filter(t => inFilter(t) && ownerMatch(t) && searchMatch(t));
     // Group by status (In Progress, then Not Started, then Done); within a group keep the saved drag order.
     // Then by urgency section (No Urgency Set first, then Urgent & Important … Not Urgent & Not Important). DISPO DAILY
-    // items have no urgency (owner 2026-12-15): outside their own view they sit in a DISPO DAILY section after the rest.
-    const RANK = { progress: 0, todo: 1, done: 2, cancelled: 3 }, secKey = t => isDD(t) ? 'dd' : urgOf(t), UR = t => isDD(t) ? URG_ORDER.length : URG_ORDER.indexOf(urgOf(t));
+    // items have no urgency (owner 2026-12-15): outside their own view they sit in a DISPO DAILY section after the rest,
+    // then TC DAILY's.
+    const RANK = { progress: 0, todo: 1, done: 2, cancelled: 3 }, secKey = t => isDD(t) ? 'dd:' + t.source : urgOf(t);
+    const UR = t => isDD(t) ? URG_ORDER.length + DAILIES.indexOf(dailyOf(t)) : URG_ORDER.indexOf(urgOf(t));
     list = list.map((t, i) => [t, i]).sort((a, b) => UR(a[0]) - UR(b[0]) || RANK[statusOf(a[0])] - RANK[statusOf(b[0])] || a[1] - b[1]).map(([t]) => t);
     const secCount = {}; list.forEach(t => { secCount[secKey(t)] = (secCount[secKey(t)] || 0) + 1; });
     // The DISPO DAILY running list: by property address (or by the day added), oldest first unless flipped; Done and
@@ -3539,7 +3557,7 @@ class Component extends DCLogic {
     let dd = { on: false };
     if (ddMode) {
       const fin = filter === 'done' || filter === 'cancelled', newest = this.state.ddSort ? this.state.ddSort === 'new' : fin, byDay = this.state.ddView === 'day';
-      const groups = ddGroup(allTasks.filter(t => (t.company || 'tchb') === company && isDD(t))), gOf = new Map();
+      const groups = ddGroup(allTasks.filter(t => (t.company || 'tchb') === company && t.source === DY.src)), gOf = new Map();
       groups.forEach(g => g.items.forEach(t => gOf.set(t.id, g)));
       const ddq = (this.state.ddQ || '').trim(), pad = n => String(n || 0).padStart(15, '0');
       const key = t => fin ? pad(t.doneAt || t.cancelledAt || t.updatedAt) : ((t.ext && t.ext.date) || '') + pad(t.createdAt) + ((t.ext && t.ext.item) || '');
@@ -3558,7 +3576,7 @@ class Component extends DCLogic {
       const ddAll = tasks, open = ddAll.filter(t => !['done', 'cancelled'].includes(statusOf(t)));
       const last = ddAll.reduce((m, t) => ((t.ext && t.ext.date) || '') > m ? t.ext.date : m, '');
       const seg = (on) => on ? 'background: var(--surface-card); color: var(--tchb-indigo-700); box-shadow: var(--shadow-button);' : 'background: transparent; color: var(--tchb-gray-700); box-shadow: none;';
-      dd = { on: true, teal: TAGS.dispodaily[mode === 'dark' ? 3 : 1], q: this.state.ddQ || '', hasQ: !!ddq,
+      dd = { on: true, title: DY.src + ' Running List', teal: TAGS[DY.tag][mode === 'dark' ? 3 : 1], q: this.state.ddQ || '', hasQ: !!ddq,
         sub: fin ? (filter === 'done' ? 'Finished items' : 'Cancelled items') + ' · ' + list.length + ' shown · ' + (newest ? 'newest finished first' : 'oldest finished first')
           : [last ? 'After the ' + ddShort(last) + ' meeting' : 'No meetings yet', open.length + ' open',
             open.filter(t => ((t.ext && t.ext.date) || '') < today).length + ' carried over from earlier days'].join(' · '),
@@ -3584,15 +3602,15 @@ class Component extends DCLogic {
     const noteBtn = (o, idle) => { const n = (o.notes || []).length; return { hasNotes: n > 0, notesCount: n, noteColor: n ? 'var(--tchb-indigo-700)' : idle, notesAria: n ? n + (n === 1 ? ' note' : ' notes') : 'Add a note' }; };
     const visibleTasks = list.map((t, i) => {
       const d = this.isDone(t), st = statusOf(t), gone = st === 'cancelled', uk = urgOf(t), U = URG[uk], uc = U ? U[mode === 'dark' ? 3 : 2] : '';
-      const ddT = isDD(t), ddc = TAGS.dispodaily[mode === 'dark' ? 3 : 1], ds = ddSec.get(t.id);
+      const TD = dailyOf(t), ddT = !!TD, ddc = TD ? TAGS[TD.tag][mode === 'dark' ? 3 : 1] : '', ds = ddSec.get(t.id);
       const sec = ds ? (() => { const b = ds.b, day = b.k.startsWith('day:'), gen = !day && b.g.key === 'general', amb = !day && b.g.flag === 'ambiguous';
           return { secHead: ds.head, secLabel: day ? (b.date ? 'Added ' + ddShort(b.date) : 'No Date') : b.g.heading, secCount: b.items.length,
             secColor: amb ? 'var(--tchb-red-500)' : 'var(--tchb-indigo-700)', secBar: 'display: none;', secHasIcon: true,
             secIcon: DD_ICON[day ? 'day' : gen ? 'general' : amb ? 'flag' : 'pin'], secIconColor: gen ? 'var(--text-muted)' : 'var(--tchb-red-500)',
             secHint: amb ? 'Check Address: could be ' + b.g.candidates.join(' or ') : gen ? 'No property address in the title' : '',
             secTop: 'margin: 0; padding: 18px 22px 2px; border-top: 1px solid var(--border-default);' }; })()
-        : ddT ? { secHead: i === 0 || secKey(list[i - 1]) !== 'dd', secLabel: 'DISPO DAILY', secCount: secCount.dd || 0, secColor: ddc, secBar: 'background: ' + ddc + ';',
-            secHasIcon: false, secIcon: '', secIconColor: '', secHint: 'Action items from the DISPO meetings (no urgency)', secTop: i === 0 ? 'margin-top: 0;' : '' }
+        : ddT ? { secHead: i === 0 || secKey(list[i - 1]) !== secKey(t), secLabel: TD.src, secCount: secCount[secKey(t)] || 0, secColor: ddc, secBar: 'background: ' + ddc + ';',
+            secHasIcon: false, secIcon: '', secIconColor: '', secHint: 'Action items from the ' + TD.word + ' meetings (no urgency)', secTop: i === 0 ? 'margin-top: 0;' : '' }
         : { secHead: i === 0 || secKey(list[i - 1]) !== uk, secLabel: U ? U[0] : 'No Urgency Set', secCount: secCount[uk] || 0,
         secColor: U ? uc : 'var(--text-muted)', secBar: U ? 'background: ' + uc + ';' : 'background: repeating-linear-gradient(180deg, var(--tchb-gray-300) 0 5px, transparent 5px 8px);',
         secHasIcon: false, secIcon: '', secIconColor: '',
@@ -3657,7 +3675,7 @@ class Component extends DCLogic {
           const fin = d ? t.doneAt : gone ? t.cancelledAt : 0, txt = [this.state.ddView === 'day' ? '' : 'Added ' + ddShort(addedD), fin ? (d ? 'Done ' : 'Cancelled ') + ddShort(ddDay(fin)) : ''].filter(Boolean).join(' · ');
           return { hasTagDate: !!txt, tagDate: txt }; })(), tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
         tagEdge: tc && tc[5] ? `box-shadow: inset 0 0 0 1.5px ${tc[dk ? 3 : 1]};` : '',   // outlined (DISPO DAILY)
-        tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it: tick phases and change them in DISPO OPS', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
+        tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it: tick phases and change them in DISPO OPS', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', tcdaily: 'An action item from the daily TC meeting (the TC DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
         hasTagRow: !!tag || due.hasDue || !!(t.ext && t.ext.url),
         // The ring sits beside the title on desktop and starts the progress line on phones; the tags share that line.
         ringDesk: live.length > 0 && !this.state.mob, ringPhone: live.length > 0 && this.state.mob,
@@ -3804,13 +3822,13 @@ class Component extends DCLogic {
       showScopes: views.length > 1, isMember: live && views.length === 1,
       // Team is split by department: All plus each department this person sees (one department: just that one).
       showDepts: scope === 'team' && teamDepts.length > 1,
-      showDd: scope === 'team' && dept === 'DISPO',
+      showDd: scope === 'team' && !!DY, ddGroupLabel: DY ? DY.dept + ' view' : '',
       // phones: with the two DISPO buttons beside Files, the status filters get their own line below them
-      ddWrap: scope === 'team' && dept === 'DISPO' && this.state.mob ? 'flex-wrap: wrap;' : '', ddPills: scope === 'team' && dept === 'DISPO' && this.state.mob ? 'flex: 1 1 100%;' : '',
-      ddTabs: [['team', 'Team Tasks', 'Everything in DISPO except the DISPO DAILY action items'], ['daily', 'DISPO DAILY', 'Every action item from the DISPO meetings, one task each']].filter(([k]) => !ddOnly || k === 'daily').map(([k, label, hint]) => {
-        const on = k === ddTab, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, 'DISPO') && (t.source === SRC_DD) === (k === 'daily')).length;
+      ddWrap: scope === 'team' && !!DY && this.state.mob ? 'flex-wrap: wrap;' : '', ddPills: scope === 'team' && !!DY && this.state.mob ? 'flex: 1 1 100%;' : '',
+      ddTabs: (DY ? [['team', 'Team Tasks', 'Everything in ' + DY.dept + ' except the ' + DY.src + ' action items'], ['daily', DY.src, 'Every action item from the ' + DY.word + ' meetings, one task each']] : []).filter(([k]) => !onlyDaily.includes(dept) || k === 'daily').map(([k, label, hint]) => {
+        const on = k === ddTab, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, dept) && (t.source === DY.src) === (k === 'daily')).length;
         return { label, hint, on, cal: k === 'daily', count: n, onClick: () => this.setState({ ddTab: k, ownerFilter: '', filter: 'pending' }),
-          bg: on ? '#0f766e' : 'var(--surface-card)', color: on ? '#fff' : 'var(--tchb-indigo-700)', edge: on ? '#0f766e' : 'var(--border-strong)', countBg: on ? 'rgba(255,255,255,0.25)' : 'var(--tchb-gray-100)' }; }),
+          bg: on ? DY.fill : 'var(--surface-card)', color: on ? '#fff' : 'var(--tchb-indigo-700)', edge: on ? DY.fill : 'var(--border-strong)', countBg: on ? 'rgba(255,255,255,0.25)' : 'var(--tchb-gray-100)' }; }),
       deptTabs: [...(teamDepts.length > 1 ? ['all'] : []), ...teamDepts].map(d => { const on = d === dept, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, d)).length;
         return { label: d === 'all' ? 'All' : d, count: n, onClick: () => this.setState({ dept: d, ownerFilter: '', filter: 'pending' }),
           bg: on ? 'var(--surface-card)' : 'transparent', color: on ? 'var(--tchb-indigo-700)' : 'var(--tchb-gray-700)', shadow: on ? 'var(--shadow-button)' : 'none' }; }),
@@ -4017,7 +4035,7 @@ class Component extends DCLogic {
       // when it's tight the status pills scroll (with the fade) instead of pushing the tools onto a line of their own.
       row1: !this.state.mob && !this.state.mid ? { sec: 'flex-wrap: nowrap; gap: 8px;', left: 'flex: 1 1 auto; gap: 6px;', tools: 'flex: none; gap: 0;',
         pills: 'flex: 0 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none;',
-        btn: 'flex: none; white-space: nowrap;' + (scope === 'team' && dept === 'DISPO' ? ' padding: 8px 10px;' : '') } : { sec: '', left: '', tools: '', pills: '', btn: '' },
+        btn: 'flex: none; white-space: nowrap;' + (scope === 'team' && !!DY ? ' padding: 8px 10px;' : '') } : { sec: '', left: '', tools: '', pills: '', btn: '' },
       closeSearch: () => this.setState({ search: '', searchOpen: false }),
       onSearch: e => { const v = e.target.value, w = searchTest(v);
         this.setState(st => { const o = { ...st.openMap }; if (w) st.tasks.forEach(t => { if (t.subs.some(y => w(y.title))) o[t.id] = true; }); return { search: v, openMap: o }; }); },

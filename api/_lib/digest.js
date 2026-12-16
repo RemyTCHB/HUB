@@ -34,17 +34,19 @@ const live = subs => (subs || []).filter(s => s.status !== 'cancelled');
 // Urgency (owner, 2026-12-14), as in the app: Still Open comes in a section per level, No Urgency Set last.
 const URG = { ui: ['Urgent & Important', '#BD2239', '#FBF0F2'], un: ['Urgent & Not Important', '#C2410C', '#FFF1E6'],
   ni: ['Not Urgent & Important', '#4D458A', '#F5F4FA'], nn: ['Not Urgent & Not Important', '#5B6170', '#F0F1F4'] };
-// DISPO DAILY items have no urgency (owner 2026-12-15): their own section, after the rest.
-const DD_SEC = ['DISPO DAILY', '#0F6E64', '#E3F6F2'];
-const URG_ORDER = ['ui', 'un', 'ni', 'nn', '', 'dd'];
-const urgOf = t => (t.source === 'DISPO DAILY' ? 'dd' : URG[t.urg] ? t.urg : '');
+// DISPO DAILY items have no urgency (owner 2026-12-15): their own section, after the rest. TC DAILY (2026-12-16) the same,
+// in its own colour, after DISPO DAILY.
+const DAILY_SEC = { dd: ['DISPO DAILY', '#0F6E64', '#E3F6F2'], td: ['TC DAILY', '#A3216F', '#FBEAF3'] };
+const DAILY_KEY = { 'DISPO DAILY': 'dd', 'TC DAILY': 'td' };
+const URG_ORDER = ['ui', 'un', 'ni', 'nn', '', 'dd', 'td'];
+const urgOf = t => DAILY_KEY[t.source] || (URG[t.urg] ? t.urg : '');
 const statusOf = t => { const s = t.subs || [];
   if (s.length) { const l = live(s); return !l.length ? 'cancelled' : l.every(x => x.done) ? 'done' : l.some(x => x.done || x.status === 'progress') || t.status === 'progress' ? 'progress' : 'todo'; }
   return t.status === 'cancelled' ? 'cancelled' : t.done ? 'done' : t.status === 'progress' ? 'progress' : 'todo'; };
 
 /** Where a task comes from, seen by this person (the app's card tags). */
 function tagOf(t, key, nameOf) {
-  if (t.source) return [{ [AGENT_TITLE]: 'title', 'DISPO OPS': 'dispo', 'DISPO DAILY': 'dispodaily' }[t.source] || 'agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)];
+  if (t.source) return [{ [AGENT_TITLE]: 'title', 'DISPO OPS': 'dispo', 'DISPO DAILY': 'dispodaily', 'TC DAILY': 'tcdaily' }[t.source] || 'agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)];
   if (t.upload) return ['upload', 'CSV Upload ' + (t.upload.template || '')];
   if ((t.deployed || []).length) return ['deploy', 'Task Deployment ' + t.deployed.join(' + ')];
   if (!t.list) return ['mgmt', 'Added by MGMT'];
@@ -102,8 +104,9 @@ const INK = '#211E33', BODY = '#47445A', MUTED = '#767388', LINE = '#EEEDF2', PA
 const RED_BG = '#FBF0F2', GREEN_BG = '#EAF7EF', ORANGE_BG = '#FFF1E0', INDIGO_BG = '#F5F4FA';
 const HEAD = "font-family:'Baloo 2','Nunito Sans',Arial,sans-serif;font-weight:700", TEXT = "font-family:'Nunito Sans',Arial,sans-serif";
 const FONTS = 'https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito+Sans:wght@400;600;700&display=swap';
-// The hub's card tags (owner 2026-12-03): apps gold, the DISPO apps teal (DISPO DAILY outlined), CSV uploads slate.
-const TAG = { agent: ['#8A6100', '#FDF1D6'], title: ['#8A6100', '#FDF1D6'], dispo: ['#0F6E64', '#D7F3EE'], dispodaily: ['#0F6E64', '#FFFFFF'], upload: ['#3F4B5E', '#E6EBF2'], deploy: ['#2D669F', '#E6F0FA'], mgmt: [RED, RED_BG], shared: ['#2E7D4F', '#E3F4EA'], person: [INDIGO, INDIGO_BG] };
+// The hub's card tags (owner 2026-12-03): apps gold, the DISPO apps teal (DISPO DAILY outlined), CSV uploads slate;
+// TC DAILY (2026-12-16) outlined plum.
+const TAG = { agent: ['#8A6100', '#FDF1D6'], title: ['#8A6100', '#FDF1D6'], dispo: ['#0F6E64', '#D7F3EE'], dispodaily: ['#0F6E64', '#FFFFFF'], tcdaily: ['#A3216F', '#FFFFFF'], upload: ['#3F4B5E', '#E6EBF2'], deploy: ['#2D669F', '#E6F0FA'], mgmt: [RED, RED_BG], shared: ['#2E7D4F', '#E3F4EA'], person: [INDIGO, INDIGO_BG] };
 const esc = x => String(x == null ? '' : x).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 const chip = (text, fg, bg, size = 11) => `<span style="${HEAD};display:inline-block;font-size:${size}px;letter-spacing:.04em;color:${fg};background:${bg};border-radius:999px;padding:3px 10px;white-space:nowrap">${esc(text)}</span>`;
 const table = (rows, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:separate;${style}">${rows}</table>`;
@@ -142,7 +145,7 @@ function digestEmail(d, { first, now, site = SITE, company = 'tchb' }) {
       + `<td valign="top" align="right" style="white-space:nowrap">${dueChip(o.due, now, w)}</td></tr>`);
     const prog = o.total ? table(`<tr><td width="150" valign="middle" style="padding:8px 10px 6px 0">${bar(Math.round(100 * o.done / o.total), RED)}</td>`
       + `<td valign="middle" style="${TEXT};font-size:12px;font-weight:700;color:${MUTED};padding:6px 0 4px;white-space:nowrap">${o.done} of ${o.total} Subtasks Done</td></tr>`, 'width:auto') : '';
-    const tags = `<div style="padding:${o.total ? 0 : 8}px 0 ${o.items.length ? 8 : 0}px">${o.tag[0] === 'dispodaily' ? chip(o.tag[1].toUpperCase(), tf, tb, 10).replace('border-radius:999px', `border-radius:999px;border:1.5px solid ${tf}`) : chip(o.tag[1].toUpperCase(), tf, tb, 10)} ${st}${kpi(o)}</div>`;
+    const tags = `<div style="padding:${o.total ? 0 : 8}px 0 ${o.items.length ? 8 : 0}px">${['dispodaily', 'tcdaily'].includes(o.tag[0]) ? chip(o.tag[1].toUpperCase(), tf, tb, 10).replace('border-radius:999px', `border-radius:999px;border:1.5px solid ${tf}`) : chip(o.tag[1].toUpperCase(), tf, tb, 10)} ${st}${kpi(o)}</div>`;
     const lines = o.items.map(i => `<tr><td width="18" valign="top" style="padding:8px 0 0"><span style="display:inline-block;width:10px;height:10px;border:2px solid ${i.due && i.due <= now ? RED : '#B9B6C6'};border-radius:3px"></span></td>`
       + `<td valign="top" style="${TEXT};font-size:14px;line-height:1.4;color:${INK};padding:4px 8px 4px 0">${esc(i.title)}</td>`
       + `<td valign="top" align="right" style="padding:3px 0;white-space:nowrap">${dueChip(i.due, now, w)}</td></tr>`).join('');
@@ -150,7 +153,7 @@ function digestEmail(d, { first, now, site = SITE, company = 'tchb' }) {
   };
   // A heading per urgency section (only the ones with something in them).
   const openCards = URG_ORDER.map(k => { const g = open.filter(o => (o.urg || '') === k); if (!g.length) return '';
-    const [label, fg, bg] = k === 'dd' ? DD_SEC : URG[k] || ['No Urgency Set', MUTED, LINE];
+    const [label, fg, bg] = DAILY_SEC[k] || URG[k] || ['No Urgency Set', MUTED, LINE];
     return `<tr><td style="padding:4px 0 8px"><span style="display:inline-block;width:5px;height:16px;border-radius:3px;vertical-align:-3px;background:${k ? fg : '#C9C7D4'}"></span>`
       + `<span style="${HEAD};font-size:15px;color:${fg};padding-left:8px">${esc(label)}</span> ${chip(String(g.length), fg, bg, 11)}`
       + (k ? '' : `<span style="${TEXT};font-size:12px;color:${MUTED}"> &nbsp;Set its urgency in the hub</span>`) + `</td></tr>` + g.map(openCard).join(''); }).join('');

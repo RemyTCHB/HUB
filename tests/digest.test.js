@@ -124,3 +124,17 @@ test('DISPO DAILY items: their own section after the urgency ones, no urgency sh
   assert.ok(at('>Urgent &amp; Important<') > 0 && at('>Urgent &amp; Important<') < at('>DISPO DAILY<') && at('>DISPO DAILY<') < at('123 Main St'));
   assert.ok(!html.includes('Get quotes</b> <span style="font-size:12px;color:#') || !/Get quotes[^<]*<\/b>[^<]*<span[^>]*>[^<]*Urgent/.test(html), 'a done DISPO DAILY item shows no urgency');
 });
+
+test('TC DAILY items: a section of their own after DISPO DAILY\'s, plum, no urgency shown', () => {
+  const base = { owner: 'Sam Test', subs: [], status: 'todo', done: false };
+  const tasks = [{ id: 'a', title: 'Fire', list: 'sam@totalchb.com', owner: 'Sam Test', urg: 'ui', subs: [sub('z')] },
+    { ...base, id: 't', title: '88 Example Rd - Order the payoff', list: 'monz@totalchb.com', source: 'TC DAILY' },
+    { ...base, id: 'd', title: '123 Main St - Call the seller', list: 'carlos@totalchb.com', source: 'DISPO DAILY' }];
+  const d = digest(tasks);
+  assert.deepEqual(d.open.map(o => o.title), ['Fire', '123 Main St - Call the seller', '88 Example Rd - Order the payoff']);
+  const { html } = digestEmail(d, { first: 'Sam', now: NOW });
+  const at = s => html.indexOf(s);
+  assert.ok(at('>DISPO DAILY<') > 0 && at('>DISPO DAILY<') < at('>TC DAILY<') && at('>TC DAILY<') < at('88 Example Rd'));
+  assert.ok(/#A3216F/i.test(html), 'TC DAILY in plum');
+  assert.ok(!/Order the payoff[^<]*<\/b>[^<]*<span[^>]*>[^<]*Urgent/.test(html));
+});

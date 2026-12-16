@@ -98,3 +98,15 @@ test('DISPO DAILY tasks: anyone whose Sees has DISPO deletes them with a confirm
   assert.deepEqual(r2('sv@totalchb.com'), { need: 'confirm' });   // Sees DISPO, Dept View off
   assert.deepEqual(r2('nv@totalchb.com'), { need: 'confirm' });   // no Sees set: their department counts
 });
+
+test('TC DAILY tasks: anyone whose Sees has TC deletes them with a confirm, as DISPO DAILY (2026-12-16)', () => {
+  const td = { source: 'TC DAILY', owner: 'Mo' };
+  const P = { ...people, 'tv@totalchb.com': { name: 'Tv', role: 'member', dept: 'TC', sees: ['TC'], deptView: false }, 'tn@totalchb.com': { name: 'Tn', role: 'member', dept: 'TC' } };
+  const r = (me, task) => deleteRule({ me, kind: 'task', list: 'monz@totalchb.com', task: { subs: [], members: [], ...task }, people: P, managers, keyOfName, hasOwnPassword: false });
+  assert.deepEqual(r('tv@totalchb.com', td), { need: 'confirm' });     // Sees TC, Dept View off
+  assert.deepEqual(r('tn@totalchb.com', td), { need: 'confirm' });     // no Sees set: their department counts
+  assert.deepEqual(r('dee@totalchb.com', td), { refuse: 'You can\'t see this task.' });   // DISPO only
+  assert.deepEqual(r('mo@totalchb.com', { owner: 'Tia Lead' }), { refuse: 'Only Team Leaders can delete tasks.' });   // other TC tasks: as before
+  assert.deepEqual(r('tv@totalchb.com', { owner: 'Tia Lead' }), { refuse: 'You can\'t see this task.' });   // Dept View off: ordinary TC tasks stay hidden
+  assert.deepEqual(r('tv@totalchb.com', { source: 'DISPO DAILY', owner: 'Mo' }), { refuse: 'You can\'t see this task.' });
+});
