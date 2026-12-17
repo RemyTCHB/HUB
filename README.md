@@ -24,7 +24,7 @@
 Plan the work, assign it, and watch it move — by department, in real time.
 
 - **Departments** — TC, DISPO, ACQ, OPS and FUS. Everyone's personal list belongs to their main department.
-- **Roles** — Managers see everything; **Admins** (owner 2026-12-14) have a manager's powers in every department but no MGMT tasks, and Login As only for Team Leaders and Members (`meta/admins`, set by Remy); Team Leaders see and assign within their departments; Members see their own list (plus their department when a manager turns that on).
+- **Roles** — Managers see everything; **Admins** (owner 2026-12-14) have a manager's powers in every department but no MGMT tab (they see only MGMT tasks assigned to them), and Login As only for Team Leaders and Members (`meta/admins`, set by Remy); Team Leaders see and assign within their departments; Members see their own list (plus their department when a manager turns that on).
 - **Urgency** (owner 2026-12-14) — every new task needs one: Urgent & Important, Urgent & Not Important, Not Urgent & Important or Not Urgent & Not Important (task field `urg`: `ui`/`un`/`ni`/`nn`). Lists are split into a section per level, with older tasks under No Urgency Set until someone picks one on the card; tasks from connected apps come in as Urgent & Important; the Daily Digest uses the same sections.
 - **Shared Work** — own a subtask on anyone's task and that task shows in your list, with the parts you don't own blurred.
 - **Tasks & Subtasks** — check off subtasks and the main task closes itself, or complete the whole task in one click.
@@ -169,6 +169,16 @@ The hub is built so other tools can create and update tasks. Each task records:
 | `source`, `ext` | The app that created it (shown as a tag on the card) and that app's link back |
 
 Tasks live in a person's list (`personal/<login>/items`) and belong to that person's main department; MGMT tasks live in `tasks`. People, roles and departments are in `meta/directory`.
+
+**MGMT tasks assigned to someone who isn't a manager** (owner 2026-12-17): the task's owner and each subtask's owner are
+in its `members`, so their page reads it from `tasks` and shows it in Personal and in their own department under Team
+(for someone without Dept View, a Team Tasks button beside the daily appears only for these), labelled **From
+Management**. It's the same task: what they change is saved on it, and the managers see it in MGMT. Someone who only has a
+subtask sees just their own subtasks under the task's title (no task notes, files or activity). Admins count as
+non-managers here. Rules: anyone but a manager reads and updates only MGMT tasks they're on; only the task's owner
+renames it; no new owners, members or removed subtasks; deletes stay with the managers. The page logic is shared with
+`api/_lib/mgmtview.js` (`tests/mgmtview.test.js`). Firestore reads whole documents, so the other subtasks are hidden by
+the page, not by the rules.
 
 ### DISPO DAILY (Grok)
 

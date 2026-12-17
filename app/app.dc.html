@@ -1336,7 +1336,7 @@ h1, h2, h3, h4 {
                   </button>
             <sc-if value="{{ t.canStatus }}" hint-placeholder-val="{{ false }}"><button sc-camel-on-click="{{ t.openStatus }}" title="Task status" style="display: flex; align-items: center; gap: 6px; flex: none; border-radius: 999px; padding: 5px 10px 5px 12px; font-family: var(--font-display); font-weight: 700; font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; cursor: pointer; white-space: nowrap; background-image: var(--glass-sheen, linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(255,255,255,0.2) 100%)); backdrop-filter: blur(12px) saturate(160%); -webkit-backdrop-filter: blur(12px) saturate(160%); border: 1px solid var(--glass-border, rgba(255,255,255,0.85)); box-shadow: var(--glass-shadow, inset 0 1px 0 rgba(255,255,255,0.95), inset 0 -1px 0 rgba(17,29,44,0.06), 0 1px 2px rgba(34,29,84,0.10), 0 4px 14px rgba(34,29,84,0.10)); background-color: {{ t.statusBg }}; color: {{ t.statusFg }}; {{ mo.subStatus }} {{ t.lockMain }} {{ mo.taskStatus }}" style-focus="box-shadow: var(--focus-ring);">{{ t.status }}<svg width="14" height="14" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="flex: none; opacity: 0.7;"><path d="m6 9 6 6 6-6"></path></svg></button></sc-if>
             <sc-if value="{{ t.noStatusPick }}" hint-placeholder-val="{{ true }}"><span style="display: flex; {{ mo.taskStatus }}"><x-import component-from-global-scope="TotalCashHomeBuyersDesignSystem_161e1a.Badge" tone="{{ t.tone }}" hint-size="100px,26px">{{ t.status }}</x-import></span></sc-if>
-            <button sc-camel-on-click="{{ t.openDetails }}" title="Due date, notes, activity and files" aria-label="{{ t.detailsAria }}" aria-haspopup="true" style="height: 36px; min-width: 36px; padding: 0 9px; border: none; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-family: var(--font-display); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; color: {{ t.detColor }}; background: {{ t.detBg }}; {{ mo.noteBtn }} {{ mo.taskDetails }}" style-hover="filter: brightness(0.96); background: {{ t.detHover }};"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><rect width="8" height="4" x="8" y="2" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg><sc-if value="{{ t.hasDetCount }}" hint-placeholder-val="{{ false }}"><span>{{ t.detCount }}</span></sc-if></button>
+            <button sc-camel-on-click="{{ t.openDetails }}" title="Due date, notes, activity and files" aria-label="{{ t.detailsAria }}" aria-haspopup="true" style="height: 36px; min-width: 36px; padding: 0 9px; border: none; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 5px; font-family: var(--font-display); font-weight: 700; font-size: 13px; font-variant-numeric: tabular-nums; color: {{ t.detColor }}; background: {{ t.detBg }}; {{ mo.noteBtn }} {{ mo.taskDetails }} {{ t.hideDetails }}" style-hover="filter: brightness(0.96); background: {{ t.detHover }};"><svg width="18" height="18" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><rect width="8" height="4" x="8" y="2" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path><path d="M12 11h4"></path><path d="M12 16h4"></path><path d="M8 11h.01"></path><path d="M8 16h.01"></path></svg><sc-if value="{{ t.hasDetCount }}" hint-placeholder-val="{{ false }}"><span>{{ t.detCount }}</span></sc-if></button>
             <button sc-camel-on-click="{{ t.onExpand }}" title="Show subtasks" style="width: 36px; height: 36px; border: none; background: transparent; border-radius: 10px; cursor: pointer; color: var(--tchb-indigo-700); display: flex; align-items: center; justify-content: center; {{ mo.iconBtn }} {{ mo.taskExpand }}" style-hover="background: var(--tchb-indigo-050);">
               <svg width="20" height="20" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="transition: transform 160ms; transform: {{ t.chevron }};"><path d="m6 9 6 6 6-6"></path></svg>
             </button>
@@ -2130,6 +2130,14 @@ const isCancelled = s => s.status === 'cancelled';
 // DISPO DAILY (owner 2026-12-14): the meeting date shows beside the "Added by DISPO DAILY" tag, never in the notes, so
 // the notes hold only the real meeting notes. Older tasks had it as a note (and the bot sometimes wrote its own):
 // those notes are left out as tasks arrive, and drop out of the database with the task's next save.
+// MGMT tasks assigned to non-managers (owner 2026-12-17), as api/_lib/mgmtview.js (tests/mgmtview.test.js keeps them the same).
+// MGMT-VIEW-START
+/** A MGMT task as a non-manager's page holds it (read through 'members'): scope 'assigned' and no personal list. */
+const fromMgmt = t => !!t && t.scope === 'assigned' && !t.list;
+/** The subtasks a non-manager sees on a MGMT task: all of them when the task is theirs, else only their own.
+ *  mine(name) says whether a name is the person viewing. */
+const mgmtSubsFor = (t, mine) => (fromMgmt(t) && !mine(t.owner) ? (t.subs || []).filter(s => mine(s.owner)) : (t.subs || []));
+// MGMT-VIEW-END
 // The meeting bots' running lists, as api/_lib/dailies.js: DISPO DAILY, and TC DAILY (2026-12-16) for the TC meetings.
 // Each lives in its department owner's list; Team → <dept> has Team Tasks / <name>; everyone whose Sees has the
 // department (with or without Dept View) works on the whole list. fill: the pressed button; tag: its TAGS entry.
@@ -2654,7 +2662,8 @@ class Component extends DCLogic {
     const want = {};
     want.personal = () => this.pcol(key).onSnapshot(s => this.applyRemote('personal', listOf(key, 'personal')(s)), e => { lost('personal')(e); this.applyRemote('personal', []); });
     if (mgr) want.mgmt = () => db.collection('tasks').onSnapshot(s => this.applyRemote('mgmt', s.docs.map(d => ({ ...d.data(), scope: 'mgmt' }))), e => { lost('mgmt')(e); this.applyRemote('mgmt', []); });
-    else if (!adm) myCos.forEach(co => { const id = 'a:tasks:' + co; want[id] = () => db.collection('tasks').where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, s.docs.map(d => ({ ...d.data(), scope: 'assigned' }))), lost('assigned', id)); });
+    // Everyone but managers (Admins too, owner 2026-12-17) reads the MGMT tasks they're on, and only those.
+    else myCos.forEach(co => { const id = 'a:tasks:' + co; want[id] = () => db.collection('tasks').where('members', 'array-contains', co + ':' + key).onSnapshot(s => this.part('assigned', id, s.docs.map(d => ({ ...d.data(), scope: 'assigned' }))), lost('assigned', id)); });
     const everyone = [...new Set([...Object.keys(this.state.dir || {}), ...Object.keys(this.state.people || {})])].filter(k => k && k.includes('@') && k !== key);
     everyone.forEach(k => {
       const team = mgr ? !this.isMgr(k) || (MANAGER_CAN_SEE[key] || []).includes(k) : adm ? !this.isBoss(k) : !this.isBoss(k) && sees.includes(this.deptOf(k));
@@ -2683,7 +2692,7 @@ class Component extends DCLogic {
   membersOf(t) {
     const co = t.company || 'tchb';
     return [...new Set([t.owner, ...t.subs.map(s => s.owner)].map(n => this.keyOfName(n))
-      .filter(k => k && k !== t.list && !this.isMgr(k) && !(!t.list && ['mgmt', 'assigned'].includes(t.scope) && this.isAdm(k))).map(k => co + ':' + k))].sort();
+      .filter(k => k && k !== t.list && !this.isMgr(k)).map(k => co + ':' + k))].sort();
   }
   // Keep 'members' up to date on every task this person can fully edit, so shared tasks reach their owners.
   fixMembers() {
@@ -3457,12 +3466,16 @@ class Component extends DCLogic {
     const dept = teamDepts.includes(this.state.dept) ? this.state.dept : teamDepts.length > 1 ? 'all' : teamDepts[0] || 'all';
     // Team → DISPO (owner 2026-12-14): Team Tasks (everything else) or DISPO DAILY (only the Grok bot's action items);
     // Team → TC the same with TC DAILY (2026-12-16).
-    const DY = dailyFor(dept), ddTab = DY && (onlyDaily.includes(dept) || this.state.ddTab === 'daily') ? 'daily' : 'team', isDD = t => !!dailyOf(t);
+    // Sees DISPO / TC without Dept View: Team Tasks appears beside the daily only to show their own MGMT items (owner 2026-12-17).
+    const mgmtMine = allTasks.some(t => (t.company || 'tchb') === company && fromMgmt(t) && this.deptOf(this._key) === dept);
+    const onlyDay = onlyDaily.includes(dept) && !mgmtMine;
+    const DY = dailyFor(dept), ddTab = DY && (onlyDay || this.state.ddTab === 'daily') ? 'daily' : 'team', isDD = t => !!dailyOf(t);
     const keyOfToken = m => m.slice(m.indexOf(':') + 1);
     // A personal list's tasks belong to its owner's main department; a MGMT task to the departments of the members on it.
     const deptsOf = t => t.scope === 'mgmt' ? [...new Set(this.membersOf(t).map(m => this.deptOf(keyOfToken(m))))] : [this.deptOf(t.list || this._key)];
+    // A MGMT task assigned to this person (not a manager) also shows in their own department (owner 2026-12-17).
     const inTeam = t => { const sc = t.scope || 'mgmt';
-      return sc === 'team' || (sc === 'mgmt' && this.membersOf(t).length > 0) || (sc === 'personal' && !boss && teamDepts.includes(myDept)); };
+      return sc === 'team' || (sc === 'mgmt' && this.membersOf(t).length > 0) || (sc === 'personal' && !boss && teamDepts.includes(myDept) && !onlyDaily.includes(myDept)) || fromMgmt(t); };   // no Dept View: just the daily and their MGMT items
     const inDept = (t, d) => d === 'all' ? boss || deptsOf(t).some(x => teamDepts.includes(x)) : deptsOf(t).includes(d);
     const inScope = t => { const sc = t.scope || 'mgmt';
       if (scope === 'personal') return sc === 'personal' || sc === 'assigned';             // plus tasks elsewhere they own parts of
@@ -3632,17 +3645,19 @@ class Component extends DCLogic {
       // the two-way sync is agreed. Notes, files, urgency and its due date still work here. The rules refuse the rest too.
       const dop = t.source === 'DISPO OPS';
       const asg = t.scope === 'assigned', whole = ownsAll(t), mgmtInTeam = scope === 'team' && t.scope === 'mgmt';
+      // A MGMT task someone only has a subtask on: just their own subtasks, under the task's title (owner 2026-12-17).
+      const fromM = fromMgmt(t), subsShown = mgmtSubsFor(t, mineName), partOnly = fromM && !whole;
       const who = mgmtInTeam ? this.membersOf(t).map(m => this.nameOf(keyOfToken(m))).join(', ') : '';
       // Members with the department toggle can work on their department's tasks but only team leaders and managers delete them.
       const noDelete = asg || (t.scope === 'team' && role === 'member' && !(ddMode && ddT));   // owner 2026-12-15: anyone in DISPO DAILY may delete its items
       const deptTag = scope === 'team' ? deptsOf(t).filter(Boolean).join(', ') : '';
       // Tasks created by another app (the Title Agent, later the EOD tools) carry source: '<app name>'.
       // Where it comes from: MGMT red, Title Commitment Agent gold, shared from someone's list green, someone's own list indigo.
-      const tag = t.source ? [SOURCE_TAG[t.source] || 'agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)] : t.upload ? ['upload', 'CSV Upload ' + t.upload.template]
-        : (t.deployed || []).length ? ['deploy', 'Task Deployment ' + t.deployed.join(' + ')] : asg ? (t.list ? ['shared', 'Shared by ' + this.nameOf(t.list)] : ['mgmt', 'Added by MGMT'])
+      const tag = fromM ? ['mgmt', 'From Management'] : t.source ? [SOURCE_TAG[t.source] || 'agent', 'Added by ' + (t.source === AGENT_TITLE ? AGENT_NAME : t.source)] : t.upload ? ['upload', 'CSV Upload ' + t.upload.template]
+        : (t.deployed || []).length ? ['deploy', 'Task Deployment ' + t.deployed.join(' + ')] : asg ? (t.list ? ['shared', 'Shared by ' + this.nameOf(t.list)] : ['mgmt', 'From Management'])
         : mgmtInTeam ? ['mgmt', 'Added by MGMT for ' + who] : t.scope === 'team' ? ['person', this.nameOf(t.list) + "'s Task"] : scope === 'team' ? ['person', 'Your Task'] : null;
       const tc = tag && TAGS[tag[0]], dk = mode === 'dark', due = { ...dueOf(t, d || gone), ...(ds ? { dueEdge: '' } : {}) };
-      const live = liveSubs(t.subs), n = live.filter(s => s.done).length, nc = t.subs.length - live.length;
+      const live = liveSubs(subsShown), n = live.filter(s => s.done).length, nc = subsShown.length - live.length;
       // A DISPO OPS deal: the ring shows the deal's overall % from DISPO OPS (its subtasks are phases, not equal steps).
       const dispoPct = t.ext && t.ext.app === 'dispo-ops' && typeof t.ext.percent === 'number' ? Math.max(0, Math.min(100, Math.round(t.ext.percent))) : null;
       const pct = dispoPct !== null ? dispoPct : live.length ? Math.round(n / live.length * 100) : (d ? 100 : 0);
@@ -3662,6 +3677,7 @@ class Component extends DCLogic {
         // One Details button for Due Date, Notes, Activity and Files: it opens on the part you used last and shows the
         // notes + files count; with a due date it takes the due date's colour (deepening red as it nears, red when late).
         openDetails: e => this.openMenu(e, { kind: this._panel || 'notes', tid: t.id, group: true, due: t.due }),
+        hideDetails: partOnly ? 'display: none;' : '',   // the task's own notes, files and activity stay with its owner and the managers
         ...(() => { const nn = (t.notes || []).length, nf = (t.files || []).length, k = nn + nf;
           return { hasDetCount: k > 0, detCount: k, detColor: due.hasDue ? due.dueColor : k ? 'var(--tchb-indigo-700)' : 'var(--tchb-gray-500)', detBg: due.hasDue ? due.dueBg : 'transparent',
             detHover: due.hasDue ? due.dueBg : 'var(--tchb-indigo-050)',
@@ -3675,7 +3691,7 @@ class Component extends DCLogic {
           const fin = d ? t.doneAt : gone ? t.cancelledAt : 0, txt = [this.state.ddView === 'day' ? '' : 'Added ' + ddShort(addedD), fin ? (d ? 'Done ' : 'Cancelled ') + ddShort(ddDay(fin)) : ''].filter(Boolean).join(' · ');
           return { hasTagDate: !!txt, tagDate: txt }; })(), tagIcon: tc ? tc[4] : '', tagBg: tc ? tc[dk ? 2 : 0] : '', tagFg: tc ? tc[dk ? 3 : 1] : '',
         tagEdge: tc && tc[5] ? `box-shadow: inset 0 0 0 1.5px ${tc[dk ? 3 : 1]};` : '',   // outlined (DISPO DAILY)
-        tagTitle: tag ? { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it: tick phases and change them in DISPO OPS', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', tcdaily: 'An action item from the daily TC meeting (the TC DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
+        tagTitle: tag ? fromM ? 'Assigned to you in the Management tab. Changes you make here update it there' : { upload: 'Made from a CSV file (Upload Tasks)', deploy: 'Made from a task template', title: 'Created by the Title Commitment & Lien Agent and kept in step with it', dispo: 'Created by DISPO OPS and kept in step with it: tick phases and change them in DISPO OPS', dispodaily: 'An action item from the daily DISPO meeting (the DISPO DAILY bot), kept in step with it', tcdaily: 'An action item from the daily TC meeting (the TC DAILY bot), kept in step with it', agent: 'Created by ' + (t.source || 'another app') + ' and kept in step with it', mgmt: 'A MGMT task', shared: 'From someone else\'s list: you own part of it', person: 'From this person\'s own list' }[tag[0]] : '',
         hasTagRow: !!tag || due.hasDue || !!(t.ext && t.ext.url),
         // The ring sits beside the title on desktop and starts the progress line on phones; the tags share that line.
         ringDesk: live.length > 0 && !this.state.mob, ringPhone: live.length > 0 && this.state.mob,
@@ -3694,7 +3710,7 @@ class Component extends DCLogic {
         statusBg: st === 'done' ? 'var(--tchb-green-050)' : st === 'progress' ? 'var(--tchb-indigo-050)' : st === 'cancelled' ? 'var(--tchb-red-050)' : 'var(--tchb-gray-100)',
         statusFg: st === 'done' ? 'var(--tchb-green-600)' : st === 'progress' ? 'var(--tchb-indigo-700)' : st === 'cancelled' ? 'var(--tchb-red-500)' : 'var(--tchb-gray-700)',
         metaTitle: datesOf(t),
-        meta: ds ? (t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : '') : [deptTag, dop ? 'Phases are updated in DISPO OPS' : '', t.subs.length ? (live.length ? (nc ? `${nc} subtask${nc === 1 ? '' : 's'} cancelled` : '') : 'All subtasks cancelled') : gone ? 'Cancelled' : 'No subtasks',
+        meta: ds ? (t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : '') : [deptTag, dop ? 'Phases are updated in DISPO OPS' : '', subsShown.length ? (live.length ? (nc ? `${nc} subtask${nc === 1 ? '' : 's'} cancelled` : '') : 'All subtasks cancelled') : gone ? 'Cancelled' : 'No subtasks',
           t.updatedBy ? `Edited by ${this.canon(t.updatedBy)} · ${ago(t.updatedAt)}` : ''].filter(Boolean).join(' · '),
         boxBg: d ? 'var(--tchb-green-500)' : 'var(--surface-card)',
         boxBorder: d ? 'var(--tchb-green-500)' : 'var(--border-strong)',
@@ -3713,7 +3729,7 @@ class Component extends DCLogic {
         onTitle: e => { const v = e.target.value; this.upd(t.id, x => ({ ...x, title: ddPrefix && x.title.startsWith(ddPrefix) ? ddPrefix + v : v })); },
         onDraft: e => { const v = e.target.value; this.setState(s => ({ drafts: { ...s.drafts, [t.id]: v } })); },
         onDraftKey: e => { if (e.key === 'Enter') this.addSub(t.id); },
-        subs: t.subs.map(s => ({
+        subs: subsShown.map(s => ({
           id: s.id,
           // Subtasks a member doesn't own stay visible (done or not) but are blurred and can't be clicked.
           rowLock: (whole || mineName(s.owner)) && !dop ? '' : 'pointer-events: none;',
@@ -3825,7 +3841,7 @@ class Component extends DCLogic {
       showDd: scope === 'team' && !!DY, ddGroupLabel: DY ? DY.dept + ' view' : '',
       // phones: with the two DISPO buttons beside Files, the status filters get their own line below them
       ddWrap: scope === 'team' && !!DY && this.state.mob ? 'flex-wrap: wrap;' : '', ddPills: scope === 'team' && !!DY && this.state.mob ? 'flex: 1 1 100%;' : '',
-      ddTabs: (DY ? [['team', 'Team Tasks', 'Everything in ' + DY.dept + ' except the ' + DY.src + ' action items'], ['daily', DY.src, 'Every action item from the ' + DY.word + ' meetings, one task each']] : []).filter(([k]) => !onlyDaily.includes(dept) || k === 'daily').map(([k, label, hint]) => {
+      ddTabs: (DY ? [['team', 'Team Tasks', 'Everything in ' + DY.dept + ' except the ' + DY.src + ' action items'], ['daily', DY.src, 'Every action item from the ' + DY.word + ' meetings, one task each']] : []).filter(([k]) => !onlyDay || k === 'daily').map(([k, label, hint]) => {
         const on = k === ddTab, n = allTasks.filter(t => (t.company || 'tchb') === company && inTeam(t) && inDept(t, dept) && (t.source === DY.src) === (k === 'daily')).length;
         return { label, hint, on, cal: k === 'daily', count: n, onClick: () => this.setState({ ddTab: k, ownerFilter: '', filter: 'pending' }),
           bg: on ? DY.fill : 'var(--surface-card)', color: on ? '#fff' : 'var(--tchb-indigo-700)', edge: on ? DY.fill : 'var(--border-strong)', countBg: on ? 'rgba(255,255,255,0.25)' : 'var(--tchb-gray-100)' }; }),
