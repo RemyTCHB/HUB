@@ -2,6 +2,11 @@
 <html><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- No flash on load (2026-12-19): the page's raw template (every screen at once: the sign-in card, the board, the add form)
+     was painted for a moment before the app drew itself. Hide it until then (the app draws into #dc-root, not x-dc), on the
+     loading screen's colour for the person's theme. -->
+<style>x-dc { display: none !important; } body { background: #f7f7f9; } html.__hub_dark body { background: #141323; }</style>
+<script>try { if (localStorage.getItem('q4-sprint-tracker-v2-mode') === 'dark') document.documentElement.classList.add('__hub_dark'); } catch (e) {}</script>
 <script src="0094393b-445d-4ddb-a809-f87e75f542df"></script>
 </head>
 <body>
