@@ -73,10 +73,16 @@ service cloud.firestore {
     }
 
     // MGMT tasks.
+    // Managers see and change all of them. Anyone else, Admins too (owner 2026-12-17), reads and works on only the
+    // MGMT tasks assigned to them, as the task's owner or a subtask's ('members'), never the rest of the list. They
+    // can't add MGMT tasks, give them new owners, remove subtasks or delete them; only the task's owner renames it.
     match /tasks/{taskId} {
-      allow read: if isManager() || (onTask(resource.data) && !isAdmin());
+      function ownsMgmtTask() { return resource.data.get('owner', '') != '' && resource.data.get('owner', '') == mine().get('name', ''); }
+      allow read: if isManager() || onTask(resource.data);
       allow create: if isManager();
-      allow update: if (isManager() || (sharedEdit() && !isAdmin())) && keepsSubs() && dispoOpsKept();
+      allow update: if (isManager() || (sharedEdit()
+          && (ownsMgmtTask() || request.resource.data.get('title', '') == resource.data.get('title', ''))))
+        && keepsSubs() && dispoOpsKept();
     }
 
     // Personal lists. Team leaders (and members with the department toggle) see the lists of people whose
