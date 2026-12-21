@@ -1,18 +1,18 @@
-// POST /api/hub/relink-photos { apply }: Remy gives each person in Team Members who has no photo their newest photo from
+// POST /api/hub/relink-photos { apply }: Remy (or ai@, owner 2026-12-21) gives each person in Team Members who has no photo their newest photo from
 // Storage (avatars/<email>/). Without apply it only says what it would do. Never replaces a photo someone has, never
 // adds people. Logs counts only.
 const { randomUUID } = require('crypto');
 const { app, db, rawBody, personKey, send } = require('../hub');
 const { BUCKET, photoUrl, newestPhotos, relinkPlan } = require('../photos');
 
-const ADMIN = 'systems@totalchb.com';
+const RELINKERS = ['systems@totalchb.com', 'ai@totalchb.com'];   // who may relink photos (owner 2026-12-21); everyone else is refused
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') return send(res, 405, { error: 'POST only' });
   let claims;
   try { claims = await app().auth().verifyIdToken(String(req.headers.authorization || '').replace(/^Bearer\s+/i, '')); }
   catch (e) { return send(res, 401, { error: 'Sign in again.' }); }
-  if (personKey(String(claims.email || '').toLowerCase()) !== ADMIN || claims.imp) return send(res, 403, { error: 'Only Remy can relink photos.' });
+  if (!RELINKERS.includes(personKey(String(claims.email || '').toLowerCase())) || claims.imp) return send(res, 403, { error: 'Only Remy and ai@totalchb.com can relink photos.' });
   let p; try { p = JSON.parse((await rawBody(req)) || '{}') || {}; } catch (e) { return send(res, 400, { error: 'Not JSON.' }); }
   try {
     const bucket = app().storage().bucket(BUCKET);

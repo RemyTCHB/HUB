@@ -116,7 +116,7 @@ happens only when the server itself says there is no directory. Before this, a m
 browser while Firestore was briefly unreachable got "no such document" from the empty cache, and the page wrote the
 starter list over the real one (people and photos lost, no click needed).
 
-**Relink Photos** (Team Members, Remy only; `POST /api/hub/relink-photos`, `api/_lib/photos.js`): everyone in Team
+**Relink Photos** (Team Members, Remy and ai@totalchb.com only; `POST /api/hub/relink-photos`, `api/_lib/photos.js`): everyone in Team
 Members with no photo gets their newest photo from Storage (`avatars/<email>/`) back. It shows who first; it never
 replaces a photo or adds people, and lists photo folders for people who aren't in Team Members (re-add them, then
 relink again).
@@ -238,7 +238,7 @@ Only **Closing Blockers** come over: one task per deal, **Title - &lt;address&gt
 | --- | --- |
 | `POST /api/title-agent` | The agent sends a deal's Closing Blockers (after each review, re-run or change, and every 15 minutes); the hub creates or updates the task and answers with blockers ticked or unticked here. |
 | `POST /api/title-agent/team` | The agent asks who is on the team (signed the same way, body `{}`); the hub answers `{"people": [{name, email, role, dept, photo}]}` with the Managers and the TC department from the team directory. Another app can add departments with `{"depts": ["TC", "DISPO"]}` (TC Checklist and Dispo Ops do, for names, each signed with its own secret: `TC_CHECKLIST_SYNC_SECRET` / `TC_CHECKLIST_SECRET` or `DISPO_OPS_SECRET`). Logs counts only. |
-| `POST /api/hub/relink-photos` | Remy only. `{}` previews, `{apply: true}` gives each person in Team Members with no photo their newest one from Storage (`avatars/<email>/`). Never replaces a photo or adds people. |
+| `POST /api/hub/relink-photos` | Remy and ai@totalchb.com only; everyone else gets 403. `{}` previews, `{apply: true}` gives each person in Team Members with no photo their newest one from Storage (`avatars/<email>/`). Never replaces a photo or adds people. |
 | `POST /api/hub/team-push` | After Team Members change (Save Changes, Change Name / Email), the page asks the hub to send its whole team (`{event: 'team', by, at, people}`, `people` as `/api/title-agent/team` `{"all": true}` answers) to the Title Agent engine (`/v1/hub/team`), TC Checklist (`/api/team`) and DISPO OPS (the `hubTeam` function), each signed with that app's own secret; an app without its secret here is skipped. Managers and Admins only. Owner 2026-12-15: the apps never refresh their team on a timer; only this push or Remy's Refresh From Hub in each app. Logs counts only. |
 | `POST /api/title-agent/passwords` | The agent's in-app Help asks which delete passwords a person may see: body `{"email": "..."}` (team domains only, else 400), signed with `TITLE_AGENT_SYNC_SECRET` only. The answer is the same as `/api/hub/passwords` for that person (`{rows: [{dept, lead, sub}], own: [{name, pw}]}`: managers all, Team Leaders their departments, members none), sent with `Cache-Control: no-store`. Logs counts only. |
 | `POST /api/title-agent/hub` | The hub page calls it after saving one of these tasks; the server sends the agent any blocker ticked or unticked here. |

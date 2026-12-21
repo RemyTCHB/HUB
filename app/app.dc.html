@@ -2096,6 +2096,8 @@ const dsChanges = (base, next) => { base = base || {}; next = next || {}; const 
   return { set, del, any: Object.keys(set).length > 0 || del.length > 0 }; };
 // DIR-SAVE-END
 // Companies each person can open (meta/companies); anyone not listed sees TCHB only. Managers always see both.
+// Who may use Relink Photos in Team Members (owner 2026-12-21); the server checks the same list.
+const RELINKERS = ['systems@totalchb.com', 'ai@totalchb.com'];
 const DEFAULT_COMPANIES = Object.fromEntries(['brandy@totalchb.com', 'systems@totalchb.com', 'info@totalchb.com', 'crm@kpidriver.com', 'billing@kpidriver.com'].map(k => [k, ['tchb', 'kpi']]));
 const MAX_FILE = 25 * 1024 * 1024;   // per upload; keep in step with the Storage rules
 // Profile photos: centre-cropped to a 256px square JPEG before upload, so avatars stay small and quick to load.
@@ -3339,9 +3341,10 @@ class Component extends DCLogic {
       .catch(e => this.say('Could not save: ' + e.message));
     this.setState({ dir, ...(this._key === ADMIN ? { mgrs: pd.mgrs, admins: pd.adms, cos: pd.cos } : {}), pd: null }, () => this.syncListeners());
   };
-  // Remy only (owner 2026-12-21): everyone in Team Members with no photo gets their newest one from Storage back
+  // Remy and ai@ (owner 2026-12-21; api/_lib/hubops/relink-photos.js RELINKERS): everyone in Team Members with no photo gets their newest one from Storage back
   // (api/hub/relink-photos). It shows what it would do first; it never replaces a photo or adds people.
   relinkPhotos = () => {
+    if (!RELINKERS.includes(this._key) || this._imp) return;
     const u = this.auth && this.auth.currentUser; if (!u || this._relinking) return;
     const call = apply => u.getIdToken().then(token => fetch('/api/hub/relink-photos', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ apply }) }))
       .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'Could not relink the photos. Try again.'); return b; }));
@@ -3537,7 +3540,7 @@ class Component extends DCLogic {
       onNpName: e => setNp('name', e.target.value), onNpEmail: e => setNp('email', e.target.value), npRoleLabel: ROLE_LABEL[np.role], npDeptLabel: np.dept || 'No Dept',
       openNpRole: e => this.openPd(e, { k: '#new', field: 'role', opts: roleOpts(admin) }), openNpDept: e => this.openPd(e, { k: '#new', field: 'dept', opts: deptOpts }),
       onNpKey: e => { if (e.key === 'Enter') this.addPerson(); },
-      addPerson: this.addPerson, savePeople: this.savePeople, pdRelink: this._key === ADMIN && !this._imp, relinkPhotos: this.relinkPhotos, closePeople: () => this.setState({ pd: null, pdMenu: null }),
+      addPerson: this.addPerson, savePeople: this.savePeople, pdRelink: RELINKERS.includes(this._key) && !this._imp, relinkPhotos: this.relinkPhotos, closePeople: () => this.setState({ pd: null, pdMenu: null }),
       peopleKey: e => { if (e.key === 'Escape') this.setState(st => st.pdMenu ? { pdMenu: null } : { pd: null }); },
       ...(() => { const m = this.state.pdMenu, cur = m ? (m.k === '#new' ? np[m.field] : m.field === 'role' ? (pd.mgrs.includes(m.k) || ROOT_MANAGERS.includes(m.k) ? 'manager' : pd.adms.includes(m.k) ? 'admin' : (pd.dir[m.k] || {}).role) : (pd.dir[m.k] || {}).dept || '') : '';
         return { pdMenuOpen: !!m, pdMenuTop: m ? m.top + 'px' : '0px', pdMenuLeft: m ? m.left + 'px' : '0px', pdMenuTransform: m && m.flip ? 'translateY(-100%)' : 'none',

@@ -34,9 +34,14 @@ test('the link is the one Firebase Storage makes', () => {
     'https://firebasestorage.googleapis.com/v0/b/b.example/o/avatars%2Fada%40example.com%2Fnew.jpg?alt=media&token=tok');
 });
 
-test('Remy only, preview first, never replaces a photo', () => {
+test('Remy and ai@ only, preview first, never replaces a photo', () => {
   const op = fs.readFileSync(path.join(__dirname, '..', 'api', '_lib', 'hubops', 'relink-photos.js'), 'utf8');
-  assert.match(op, /!== ADMIN \|\| claims\.imp\) return send\(res, 403/);
+  const who = l => JSON.parse(l.replace(/'/g, '"'));
+  assert.deepEqual(who(/const RELINKERS = (\[[^\]]*\])/.exec(op)[1]), ['systems@totalchb.com', 'ai@totalchb.com'], 'Remy and ai@, nobody else');
+  assert.match(op, /if \(!RELINKERS\.includes\(personKey\(String\(claims\.email \|\| ''\)\.toLowerCase\(\)\)\) \|\| claims\.imp\) return send\(res, 403/, 'everyone else, and Login As, refused');
+  const page = fs.readFileSync(path.join(__dirname, '..', 'app', 'app.dc.html'), 'utf8');
+  assert.deepEqual(who(/const RELINKERS = (\[[^\]]*\])/.exec(page)[1]), ['systems@totalchb.com', 'ai@totalchb.com'], 'the page shows the button to the same people');
+  assert.match(page, /pdRelink: RELINKERS\.includes\(this\._key\) && !this\._imp/);
   assert.match(op, /if \(!p\.apply\)/);
   assert.match(op, /people\[x\.email\] && !people\[x\.email\]\.photo/, 'checked again inside the write');
   assert.match(op, /tx\.update\(dirRef/);
