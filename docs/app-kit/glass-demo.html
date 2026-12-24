@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en" class="glass">
+<head>
+<meta charset="utf-8">
+<title>TCHB glass controls</title>
+<meta name="claude:search" content="A gallery of the glass buttons, dropdowns, menus, checkboxes, switches, fields, windows, tooltips and messages shared by the Total Cash Home Buyers and KPI DRIVER apps. Try each control, switch between light and dark and between the two companies, and copy the markup. A UI kit or component library.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="tokens.css"><link rel="stylesheet" href="glass.css">
+<style>
+*{box-sizing:border-box;min-width:0}body{background:var(--surface-subtle);font-size:16px;line-height:1.55;overflow-x:clip}
+.wrap{max-width:1180px;margin:auto;padding:0 24px}h2{font:800 30px/1.1 var(--font-display);margin:0 0 6px}h3{font:700 17px/1.3 var(--font-display);margin:0 0 12px}p{margin:0 0 14px;max-width:66ch}
+section{padding:56px 0 0}.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.card{background:var(--surface-card);border:1px solid var(--border-default);border-radius:18px;box-shadow:var(--shadow-card);padding:22px}
+label.f{display:block;font:700 14px/1.3 var(--font-display);color:var(--text-heading)}label.f>*{display:block;width:100%;margin-top:5px}
+label.c{display:flex;gap:10px;align-items:center;min-height:32px;cursor:pointer}
+details.code{margin-top:16px;border-top:1px solid var(--border-default);padding-top:10px}details.code>summary{cursor:pointer;font:700 14px/1.4 var(--font-display);color:var(--text-heading);min-height:28px}
+pre{margin:8px 0 10px;padding:14px;border-radius:12px;background:var(--surface-accent-tint);overflow-x:auto;font:13.5px/1.55 ui-monospace,Menlo,Consolas,monospace;color:var(--text-body)}
+</style>
+</head>
+<body>
+<style>
+.top{position:relative;overflow:hidden;padding:26px 0 60px;background:radial-gradient(60% 90% at 12% 0,color-mix(in srgb,var(--tchb-red-500) 34%,transparent),transparent 70%),radial-gradient(60% 100% at 92% 10%,color-mix(in srgb,var(--tchb-indigo-500) 48%,transparent),transparent 70%),radial-gradient(34% 44% at 56% 58%,color-mix(in srgb,var(--tchb-green-500) 30%,transparent),transparent 70%)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between}.top h1{font:800 clamp(36px,6vw,60px)/1.02 var(--font-display);margin:44px 0 12px;max-width:18ch}.top p{font-size:18px;max-width:52ch;color:var(--text-body)}
+.stage{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-top:28px;padding:22px;border:1px solid var(--glass-border);border-radius:26px;background:var(--glass-bg);box-shadow:var(--glass-shadow);backdrop-filter:blur(16px)}
+</style>
+<header class="top"><div class="wrap">
+  <div class="bar"><div class="g-tabs" id="co" role="group" aria-label="Company"><button aria-pressed="true" data-v="">TCHB</button><button aria-pressed="false" data-v="kpi">KPI DRIVER</button></div><div class="g-tabs" id="th" role="group" aria-label="Theme"><button aria-pressed="true" data-v="light">Light</button><button aria-pressed="false" data-v="dark">Dark</button></div></div>
+  <h1>One set of controls for every app</h1>
+  <p>The Company Brain buttons, dropdowns and interactions, ready for the Hub and the other apps. Try them here first.</p>
+  <div class="stage"><button class="g-btn g-primary" data-t="Task added">Add Task</button><button class="g-btn g-indigo" data-t="Saved">Save Changes</button><button class="g-btn" data-t="Uploading 3 tasks">Upload Tasks</button><select class="g-pill" aria-label="Owner" id="hero"><option>All owners</option><option>Acquisitions</option><option>Follow-Up</option><option>Transaction Coordination</option><option>Dispositions</option></select><button class="g-switch" role="switch" aria-checked="true">Daily digest</button></div>
+</div></header>
+<main class="wrap">
+
+<section id="buttons"><h2>Buttons</h2><p>One red button per area, for the main action. Indigo is for confirming, and glass is for everything else.</p>
+<div class="two"><div class="card"><h3>Kinds</h3><div class="row"><button class="g-btn g-primary">Main action</button><button class="g-btn g-indigo">Confirm</button><button class="g-btn">Everything else</button><button class="g-btn g-danger">Remove</button><button class="g-btn g-primary" disabled>Not ready</button></div>
+<details class="code"><summary>Markup</summary><pre>&lt;button class="g-btn g-primary"&gt;Add Task&lt;/button&gt;
+&lt;button class="g-btn g-indigo"&gt;Save Changes&lt;/button&gt;
+&lt;button class="g-btn"&gt;Cancel&lt;/button&gt;
+&lt;button class="g-btn g-danger"&gt;Remove&lt;/button&gt;</pre></details></div>
+<div class="card"><h3>Sizes and tabs</h3><div class="row"><button class="g-btn g-sm">Small</button><button class="g-btn g-pill">Pill</button><button class="g-btn g-icon" title="Search tasks"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button><div class="g-tabs" id="tabs" role="group" aria-label="View"><button aria-pressed="true">Board</button><button aria-pressed="false">List</button></div></div>
+<details class="code"><summary>Markup</summary><pre>&lt;button class="g-btn g-sm"&gt;Small&lt;/button&gt;
+&lt;button class="g-btn g-icon" title="Search tasks"&gt;…icon…&lt;/button&gt;
+&lt;div class="g-tabs" role="group" aria-label="View"&gt;
+  &lt;button aria-pressed="true"&gt;Board&lt;/button&gt;
+  &lt;button aria-pressed="false"&gt;List&lt;/button&gt;
+&lt;/div&gt;</pre></details></div></div></section>
+
+<section id="dropdowns"><h2>Dropdowns and menus</h2><p>Lists open above windows, turn upward when there's no room below, and work with arrows, typing, Enter and Escape.</p>
+<div class="two"><div class="card"><h3>Pick one</h3><div class="row"><select id="stage" aria-label="Status"><option>Not Started</option><option selected>In Progress</option><option>Waiting On Someone</option><option disabled>Archived</option><option>Done</option></select><select class="g-pill" aria-label="Department"><optgroup label="Sales"><option>ACQ</option><option>FUS</option></optgroup><optgroup label="After the contract"><option>TC</option><option>DISPO</option></optgroup></select></div><p id="picked" style="margin:12px 0 0">Status: In Progress</p>
+<details class="code"><summary>Markup</summary><pre>&lt;!-- a normal select. Its value and events don't change --&gt;
+&lt;select class="g-select"&gt;
+  &lt;option&gt;Not Started&lt;/option&gt;
+  &lt;option&gt;In Progress&lt;/option&gt;
+&lt;/select&gt;</pre></details></div>
+<div class="card"><h3>Pick several, or a menu of actions</h3><div class="row"><details class="g-menu"><summary class="g-btn" id="several">Who uses it: 2</summary><div class="g-pop" popover="manual"><h4>Departments</h4><label><input type="checkbox" checked> Acquisitions</label><label><input type="checkbox" checked> Follow-Up</label><label><input type="checkbox"> Dispositions</label><label><input type="checkbox"> Operations</label></div></details>
+<details class="g-menu" data-end><summary class="g-btn">More</summary><div class="g-pop" popover="manual"><button class="g-item" data-t="Copied">Copy link</button><button class="g-item" data-t="Moved to next week">Move to next week</button><button class="g-item" data-ask>Delete…</button></div></details></div>
+<details class="code"><summary>Markup</summary><pre>&lt;details class="g-menu"&gt;
+  &lt;summary class="g-btn"&gt;More&lt;/summary&gt;
+  &lt;div class="g-pop" popover="manual"&gt;
+    &lt;button class="g-item"&gt;Copy link&lt;/button&gt;
+    &lt;label&gt;&lt;input type="checkbox"&gt; Acquisitions&lt;/label&gt;
+  &lt;/div&gt;
+&lt;/details&gt;</pre></details></div></div></section>
+
+<section id="fields"><h2>Fields and choices</h2><p>Leave the name empty and press Add to see a message under the field in place of the browser's bubble.</p>
+<div class="two"><form class="card" id="form"><h3>A form</h3><div style="display:grid;gap:14px"><label class="f" for="nm">Full name<input id="nm" required data-error="Enter their full name."></label><label class="f" for="em">Work email<input id="em" type="email" required data-error="Enter an email, like name@company.com."></label><label class="f" for="nt">Notes<textarea id="nt" placeholder="Grows as you type"></textarea></label><div><button class="g-btn g-primary">Add</button></div></div></form>
+<div class="card"><h3>Choices and progress</h3><label class="c"><input type="checkbox" id="c1" checked> Email me when it's done</label><label class="c"><input type="checkbox" id="c2"> Only my department</label><div role="radiogroup" aria-label="Priority" style="margin:10px 0"><label class="c"><input type="radio" name="pr" id="r1" checked> Normal</label><label class="c"><input type="radio" name="pr" id="r2"> Urgent</label></div><button class="g-switch" role="switch" aria-checked="false">Can draft</button><h3 style="margin-top:22px">4 of 6 done</h3><div class="g-bar" role="progressbar" aria-label="Tasks done" aria-valuemin="0" aria-valuemax="6" aria-valuenow="4"><span style="width:66.7%"></span></div>
+<details class="code"><summary>Markup</summary><pre>&lt;input type="checkbox" class="g-check"&gt;
+&lt;button class="g-switch" role="switch" aria-checked="false"&gt;Can draft&lt;/button&gt;
+&lt;input class="g-field" required data-error="Enter their full name."&gt;
+&lt;div class="g-bar"&gt;&lt;span style="width:66.7%"&gt;&lt;/span&gt;&lt;/div&gt;</pre></details></div></div></section>
+
+<section id="feedback" style="padding-bottom:90px"><h2>Windows, messages and tips</h2><p>Dangerous actions ask first, with Cancel already selected. Anything that can be undone offers Undo.</p>
+<div class="card"><div class="row"><button class="g-btn" id="win">Open a window</button><button class="g-btn" data-ask>Ask before deleting</button><button class="g-btn" id="undo">Message with Undo</button><button class="g-btn" title="Tips appear after a short pause">Rest here for a tip</button></div>
+<details class="code"><summary>Code</summary><pre>Glass.toast('Task added');
+Glass.toast('Task deleted', { action: 'Undo', onAction: restore });
+
+if (await Glass.confirm({ title: 'Delete this task?', text: 'You can’t undo this.', ok: 'Delete', danger: true })) remove();
+
+Glass.invalid(field, 'Enter their full name.');</pre></details></div></section>
+</main>
+<dialog class="g-window" id="dlg" aria-labelledby="dt"><h2 id="dt">Edit task</h2><div style="display:grid;gap:14px;margin:14px 0 20px"><label class="f" for="t1">Title<input id="t1" value="Call the title company"></label><label class="f" for="t2">Owner<select id="t2"><option>Transaction Coordination</option><option>Dispositions</option><option>Acquisitions</option></select></label></div><div class="g-actions"><button class="g-btn" data-x>Cancel</button><button class="g-btn g-primary" data-x data-t="Saved">Save Changes</button></div></dialog>
+<script src="glass.js"></script>
+<script>{
+const $=s=>document.querySelector(s),R=document.documentElement;
+const tabs=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...b.parentElement.children].forEach(x=>x.setAttribute('aria-pressed',x===b));f?.(b.dataset.v)});
+const theme=v=>{R.dataset.theme=v;[...$('#th').children].forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v))};
+theme(R.dataset.theme==='dark'||(!R.dataset.theme&&matchMedia('(prefers-color-scheme:dark)').matches)?'dark':'light');
+tabs('#co',v=>v?R.dataset.company=v:delete R.dataset.company);tabs('#th',theme);tabs('#tabs');
+document.addEventListener('click',async e=>{const t=e.target.closest('[data-t]'),s=e.target.closest('.g-switch'),x=e.target.closest('[data-x]');if(x)$('#dlg').close();if(t)Glass.toast(t.dataset.t);if(s)s.setAttribute('aria-checked',s.getAttribute('aria-checked')!=='true');if(e.target.closest('[data-ask]')&&await Glass.confirm({title:'Delete this task?',text:'Its notes and files go with it.',ok:'Delete',danger:true}))Glass.toast('Task deleted',{action:'Undo',onAction:()=>Glass.toast('Task is back')})});
+$('#stage').addEventListener('change',e=>$('#picked').textContent='Status: '+e.target.value);$('#several').parentElement.addEventListener('change',e=>$('#several').textContent='Who uses it: '+e.currentTarget.querySelectorAll(':checked').length);
+$('#win').onclick=()=>$('#dlg').showModal();$('#undo').onclick=()=>Glass.toast('Task deleted',{action:'Undo',onAction:()=>Glass.toast('Task is back')});
+$('#form').addEventListener('submit',e=>{e.preventDefault();Glass.toast($('#nm').value+' is added');e.target.reset()});
+}</script>
+</body></html>
