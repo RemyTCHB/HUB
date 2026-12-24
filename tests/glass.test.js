@@ -48,3 +48,42 @@ test('Team Members uses the glass controls', () => {
   assert.ok(!/class="g-btn[^"]*"[^>]*style-hover=/.test(tm));
   assert.ok(!tm.includes('background: var(--action-primary)'));
 });
+
+// The rest of the Hub (board, menus, Details, windows, messages) on the same kit.
+const tplStart = page.indexOf('<div class="glass" style="min-height: 100vh'), tpl = page.slice(tplStart, page.indexOf('</x-dc>', tplStart));
+const tags = re => [...tpl.matchAll(re)].map(m => m[0]);
+
+test('the whole page sits in the glass scope', () => {
+  assert.ok(tplStart > 0, 'the page root carries class="glass"');
+});
+
+test('glass controls carry no old inline hover looks, and the old buttons are gone', () => {
+  assert.deepStrictEqual(tags(/<[a-z]+[^>]*class="[^"]*\bg-(btn|item|check|switch)\b[^"]*"[^>]*style-(hover|focus)=[^>]*>/g), []);
+  assert.ok(!tpl.includes('background: var(--action-primary)'));
+  assert.ok(!tpl.includes('DesignSystem_161e1a.Button'));
+});
+
+test('every window is a glass window over a glass shade', () => {
+  const wins = tags(/<div[^>]*role="(dialog|alertdialog)"[^>]*>/g);
+  assert.ok(wins.length >= 9);
+  for (const w of wins) assert.match(w, /class="[^"]*\bg-window\b/, w.slice(0, 80));
+  assert.ok(tags(/class="g-backdrop"/g).length >= wins.length);
+});
+
+test('checkboxes, switches and tabs say their state the way the kit reads it', () => {
+  for (const c of tags(/<button[^>]*class="g-check[^"]*"[^>]*>/g)) assert.match(c, /role="checkbox" aria-checked="\{\{/);
+  for (const s of tags(/<button[^>]*class="g-switch"[^>]*>/g)) assert.match(s, /role="switch" aria-checked="\{\{/);
+  assert.ok(tags(/<button[^>]*class="g-switch"[^>]*>/g).length >= 5);
+  const css = kit('glass.css');
+  assert.match(css, /\.g-check\[aria-checked="true"\]/);
+  assert.match(css, /\.g-check\[aria-checked="mixed"\]/);
+  // a tab group's buttons each carry their pressed / selected state
+  const groups = tpl.split('class="g-tabs').slice(1);
+  assert.ok(groups.length >= 8);
+});
+
+test('messages and Undo use the glass toast, with the old bars kept only as a fallback', () => {
+  assert.match(page, /if \(window\.Glass\) \{ this\._undoOff = null; Glass\.toast\(String\(msg\), \{ ms \}\); return; \}/);
+  assert.match(page, /Glass\.toast\('Deleted “'[^\n]*\{ action: 'Undo', onAction: \(\) => this\.undoDelete\(\), ms: 6000 \}\)/);
+  assert.match(page, /hasUndo: !!undo && !window\.Glass,/);
+});

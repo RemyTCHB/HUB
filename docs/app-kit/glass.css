@@ -67,7 +67,8 @@
 }
 :is(.g-field, .glass input, .glass textarea)::placeholder { color: var(--text-muted); opacity: 1; }
 :is(.g-field, .g-select, .glass input, .glass textarea, .glass select):hover { border-color: var(--tchb-indigo-500); }
-.g-field:focus, .glass :is(input:not([type="checkbox"], [type="radio"]), textarea):focus { border-color: var(--tchb-indigo-500); background-color: var(--surface-card); box-shadow: var(--g-ring); }
+.g-field.g-pill { border-radius: 999px; }
+label.g-field:focus-within, .g-field:focus, .glass :is(input:not([type="checkbox"], [type="radio"]), textarea):focus { border-color: var(--tchb-indigo-500); background-color: var(--surface-card); box-shadow: var(--g-ring); }
 textarea.g-field, .glass textarea:not([data-native], [data-plain]) { resize: none; field-sizing: content; min-height: 84px; max-height: 42vh; }
 .g-invalid, .g-invalid:focus { border-color: var(--status-error) !important; box-shadow: 0 0 0 4px color-mix(in srgb, var(--status-error) 18%, transparent) !important; }
 .g-error { margin: 6px 2px 0; color: var(--status-error); font: 700 14px/1.35 var(--font-body); }
@@ -84,6 +85,11 @@ textarea.g-field, .glass textarea:not([data-native], [data-plain]) { resize: non
 :is(.g-check, .glass input)[type="radio"]:checked { border-color: transparent; background: radial-gradient(circle, #fff 0 4px, transparent 4.6px), var(--g-ind); }
 :is(.g-check, .glass input[type="checkbox"], .glass input[type="radio"]):active { transform: scale(.88); }
 :is(.g-check, .glass input[type="checkbox"], .glass input[type="radio"]):disabled { opacity: .5; cursor: not-allowed; }
+/* an app's own checkbox drawn as a button: role="checkbox" aria-checked="true|false"; g-done makes a finished task's tick green */
+button.g-check { display: inline-flex; padding: 0; }
+.g-check[aria-checked="true"] { border-color: transparent; background: var(--g-tick) center / 15px no-repeat, linear-gradient(180deg, color-mix(in srgb, var(--g-ind) 90%, white), var(--g-ind)); }
+.g-check[aria-checked="mixed"] { border-color: transparent; background: linear-gradient(#fff, #fff) center / 10px 2.5px no-repeat, var(--g-ind); }
+.g-check.g-done:is(:checked, [aria-checked="true"]) { background: var(--g-tick) center / 15px no-repeat, linear-gradient(180deg, color-mix(in srgb, var(--tchb-green-500) 90%, white), var(--tchb-green-500)); }
 .g-switch { display: inline-flex; align-items: center; gap: 9px; min-height: 32px; padding: 0; border: 0; background: none; cursor: pointer; font: 700 14px/1.2 var(--font-display); color: var(--text-body); }
 .g-switch::before { content: ""; width: 40px; height: 24px; border-radius: 999px; transition: background-color .15s; box-shadow: inset 0 1px 3px rgba(0, 0, 0, .28); background: radial-gradient(circle, #fff 0 8.6px, transparent 9.2px) 0 / 24px 24px no-repeat, var(--tchb-gray-500); transition: background-position .16s, background-color .15s; }
 .g-switch[aria-checked="true"]::before { background-position: 16px 0; background-color: var(--g-ind); }
