@@ -8,6 +8,8 @@ in this document is shared.** When you start a new app, give it this document fi
 - The header, page width, cards and phone layout in full detail: [`docs/HEADER.md`](HEADER.md)
   (https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/HEADER.md)
 - The colours, fonts, light and dark: [`docs/app-kit/tokens.css`](app-kit/tokens.css), the hub's own tokens in one file
+- The controls: [`docs/GLASS-UI.md`](GLASS-UI.md), with [`docs/app-kit/glass.css`](app-kit/glass.css) and [`glass.js`](app-kit/glass.js)
+  (https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/GLASS-UI.md)
 - The brand itself (logos, voice, colour names): the Total Cash Home Buyers Design System in Claude
   (https://claude.ai/artifact/HWebf8nYjBXDA9jvif1ZRK). Where it and this file differ for an app, this file wins: the
   design system was written for the marketing website.
@@ -17,15 +19,15 @@ in this document is shared.** When you start a new app, give it this document fi
 
 | | Rule |
 | --- | --- |
-| Tokens | Load `docs/app-kit/tokens.css` first and use its variables for every colour, font, radius and shadow. Never type a hex colour into a component. |
+| Tokens | Load `docs/app-kit/tokens.css` first and use its variables for every colour, font, radius and shadow. Load `glass.css` after it. Never type a hex colour into a component. |
 | Fonts | Baloo 2 for headings, buttons and numbers; Nunito Sans for text. |
 | Colours | Indigo `--tchb-indigo-700` (#4d458a) for headings and the main structure, red `--tchb-red-500` (#bd2239) for the primary action and the second half of titles, green `--tchb-green-500` only for money, success and 100%. |
 | Writing | Title Case for titles, buttons and labels. Plain words, no emoji. Times in Eastern time, 12-hour (`7:42 PM EST`). |
 | Light and dark | Both, always. Light is the default; the person's choice is remembered on their device. `data-theme="dark"` on `<html>` switches every token. |
 | KPI DRIVER | An app used by both companies switches to KPI DRIVER's colours with `data-company="kpi"` on `<html>`, and shows the KPI DRIVER logo. Write the name **KPI DRIVER** in capitals, as the hub's company switch does. |
-| Glass | The header, menus and pills are frosted glass (`--glass-*` tokens, `backdrop-filter: blur(10px)`). Cards are solid `--surface-card` with `--border-default` and `--shadow-card`. |
+| Glass | The header, controls, menus, pills and windows are frosted glass, from `glass.css`. Cards are solid `--surface-card` with `--border-default` and `--shadow-card`. |
 | Background | `--surface-subtle`, with the soft moving colour glow behind it (the hub's background canvas; DISPO OPS calls it the aurora). |
-| Motion | Short and quiet: 120 to 200 ms fades and lifts. Only the Live clock pulses and shines. |
+| Motion | Short and quiet, as in `glass.css`. Buttons get one soft shine on hover. Only the Live clock keeps moving. |
 | Icons | 16 to 24 px line icons (Lucide style, 2 px stroke, `currentColor`). |
 
 ## 2. Page Width and Spacing
@@ -189,6 +191,7 @@ photo menu; cards use the three-part phone card; nothing scrolls sideways. HEADE
 - Signed in as a Manager, a Team Leader and a Member (Login As makes this quick).
 - Nothing scrolls sideways; no errors in the browser console.
 - The app's tests pass against the Firebase emulators with made-up data, never the live database.
+- The controls pass the checklist in `docs/GLASS-UI.md` (Before It Goes Live).
 - Screenshots to the owner before anything goes live; the owner says go.
 
 ## Starting a New App
@@ -201,7 +204,8 @@ Build <App Name> for Total Cash Home Buyers.
 First read our app standard and follow it for everything shared (look, header, Live clock, Active, photo menu,
 My Settings, Team Members from the hub, Help and guides, light/dark, spacing, phones, privacy):
 https://raw.githubusercontent.com/RemyTCHB/HUB/main/docs/APP-STANDARD.md
-and the details it links to (docs/HEADER.md, docs/app-kit/tokens.css). The live example is hub.totalchb.com.
+and the details it links to (docs/HEADER.md, docs/app-kit/tokens.css, docs/GLASS-UI.md with docs/app-kit/glass.css
+and glass.js). The live example is hub.totalchb.com.
 
 What this app does: <the job, in a few sentences>
 Who uses it: <departments / roles; which roles can do what>
