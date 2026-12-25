@@ -2371,7 +2371,8 @@ const SEED = [
   ['Jessie Uvino', 'jessie@totalchb.com', 'member', 'ACQ'], ['Bryan Lopez', 'bryan@totalchb.com', 'member', 'ACQ'],
   ['Shawn Reddy', 'shawn@totalchb.com', 'member', 'ACQ'],
   ['Motz Curran', 'billing@kpidriver.com', 'member', 'OPS'], ['Anas Abid', 'crm@kpidriver.com', 'member', 'OPS'],
-  ['Jan Arpilleda', 'info@totalchb.com', 'lead', 'FUS', ['OPS', 'FUS']], ['Nate Baker', 'nate@totalchb.com', 'member', 'FUS']];
+  ['Jan Arpilleda', 'info@totalchb.com', 'lead', 'FUS', ['OPS', 'FUS']], ['Nate Baker', 'nate@totalchb.com', 'member', 'FUS'],
+  ['Bart Ambeguia', 'bart.totalchb@gmail.com', 'member', 'FUS'], ['Ismael Aquino', 'ismael.totalchb@gmail.com', 'member', 'FUS']];
 const DEFAULT_DIRECTORY = Object.fromEntries(SEED.map(([name, email, role, dept = '', sees, deptView], i) =>
   [email, { name, role, dept, sees: sees || (dept ? [dept] : []), deptView: deptView == null ? role === 'lead' : deptView, order: i + 1 }]));
 // DEFAULT_DIRECTORY only names people until the real directory arrives; it is never saved over it (owner 2026-12-21).
