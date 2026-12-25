@@ -2359,18 +2359,22 @@ const personKey = email => SAME_PERSON[email] || email;
 const DEPTS = ['TC', 'DISPO', 'ACQ', 'OPS', 'FUS'];
 const ROLE_LABEL = { manager: 'Manager', admin: 'Admin', lead: 'Team Leader', member: 'Member' };
 // The team directory (meta/directory), written once if none is saved yet; managers change it later in People.
-// [name, sign-in email, role, main department, departments a team leader sees]
+// [name, sign-in email, role, main department, departments they see, Dept View (default: on for team leaders)]
+// As Team Members was on 2026-12-25.
 const SEED = [
   ['Brandy Pollack', 'brandy@totalchb.com', 'manager'], ['Remy Ahmed', 'systems@totalchb.com', 'manager'],
-  ['Monz Miller', 'monz@totalchb.com', 'lead', 'TC', ['TC', 'DISPO']], ['Motz Curran', 'billing@kpidriver.com', 'member', 'OPS'],
-  ['Anas Abid', 'crm@kpidriver.com', 'member', 'OPS'], ['Jan Arpilleda', 'info@totalchb.com', 'member', 'OPS'],
-  ['Tracksion', 'crm@totalchb.com', 'member', 'OPS'], ['Luke Pollack', 'luke@totalchb.com', 'lead', 'ACQ'],
-  ['Jessie Uvino', 'jessie@totalchb.com', 'member', 'ACQ'], ['Bryan Lopez', 'bryan@totalchb.com', 'member', 'ACQ'],
-  ['Nate Baker', 'nate@totalchb.com', 'member', 'TC'], ['Chris Williams', 'chris@totalchb.com', 'member', 'TC'],
+  ['Abdullah Siddiqui', 'ai@totalchb.com', 'manager'],
+  ['Monz Miller', 'monz@totalchb.com', 'lead', 'TC', ['TC', 'DISPO']], ['Grace Prior', 'grace@totalchb.com', 'member', 'TC', ['TC', 'DISPO']],
   ['Carlos Caballero', 'carlos@totalchb.com', 'lead', 'DISPO', ['TC', 'DISPO']], ['Moe Al Amir', 'moe@totalchb.com', 'member', 'DISPO'],
-  ['Sara Albert', 'sara@totalchb.com', 'member', 'DISPO'], ['Yanna Howard', 'yanna@totalchb.com', 'member', 'DISPO']];
-const DEFAULT_DIRECTORY = Object.fromEntries(SEED.map(([name, email, role, dept = '', sees], i) =>
-  [email, { name, role, dept, sees: sees || (dept ? [dept] : []), deptView: role === 'lead', order: i + 1 }]));
+  ['Sara Albert', 'sara@totalchb.com', 'member', 'DISPO'], ['Yanna Howard', 'yanna@totalchb.com', 'member', 'DISPO'],
+  ['Justin Meyers', 'justin@totalchb.com', 'lead', 'ACQ'], ['Luke Pollack', 'luke@totalchb.com', 'member', 'ACQ', null, true],
+  ['Jessie Uvino', 'jessie@totalchb.com', 'member', 'ACQ'], ['Bryan Lopez', 'bryan@totalchb.com', 'member', 'ACQ'],
+  ['Shawn Reddy', 'shawn@totalchb.com', 'member', 'ACQ'],
+  ['Motz Curran', 'billing@kpidriver.com', 'member', 'OPS'], ['Anas Abid', 'crm@kpidriver.com', 'member', 'OPS'],
+  ['Jan Arpilleda', 'info@totalchb.com', 'lead', 'FUS', ['OPS', 'FUS']], ['Nate Baker', 'nate@totalchb.com', 'member', 'FUS'],
+  ['Bart Ambeguia', 'bart.totalchb@gmail.com', 'member', 'FUS'], ['Ismael Aquino', 'ismael.totalchb@gmail.com', 'member', 'FUS']];
+const DEFAULT_DIRECTORY = Object.fromEntries(SEED.map(([name, email, role, dept = '', sees, deptView], i) =>
+  [email, { name, role, dept, sees: sees || (dept ? [dept] : []), deptView: deptView == null ? role === 'lead' : deptView, order: i + 1 }]));
 // DEFAULT_DIRECTORY only names people until the real directory arrives; it is never saved over it (owner 2026-12-21).
 // Team Members saves only what changed, as api/_lib/dirsave.js (tests/dirsave.test.js keeps them the same).
 // DIR-SAVE-START
