@@ -2148,6 +2148,24 @@ button.g-check { display: inline-flex; padding: 0; }
     </div>
   </sc-if>
 
+  <sc-if value="{{ mvOpen }}" hint-placeholder-val="{{ false }}">
+    <div class="g-backdrop" sc-camel-on-click="{{ mvCancel }}" style="position: fixed; inset: 0; z-index: 84;"></div>
+    <div class="g-window" role="dialog" aria-label="Move Tasks" sc-camel-on-key-down="{{ mvKey }}" style="position: fixed; z-index: 85; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 440px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 14px;">
+      <h2 style="margin: 0; font-family: var(--font-display); font-weight: 800; font-size: 21px; color: var(--tchb-indigo-700);">{{ mvTitle }}</h2>
+      <p style="margin: 0; font-size: 14px; line-height: 1.5; color: var(--text-body);">{{ mvText }}</p>
+      <div role="listbox" aria-label="Who gets the tasks" class="g-pop" style="position: static; max-height: 260px; display: flex; flex-direction: column; gap: 2px;">
+        <sc-for list="{{ mvPeople }}" as="o" hint-placeholder-count="4">
+          <button role="option" aria-selected="{{ o.selected }}" class="g-item" sc-camel-on-click="{{ o.onClick }}"><span style="flex: 1; min-width: 0; text-transform: capitalize; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">{{ o.label }}</span><span style="flex: none; font-size: 12px; font-weight: 600; color: var(--text-muted);">{{ o.note }}</span></button>
+        </sc-for>
+      </div>
+      <sc-if value="{{ mvHasErr }}" hint-placeholder-val="{{ false }}"><p role="alert" style="margin: 0; font-size: 13px; color: var(--status-error);">{{ mvErr }}</p></sc-if>
+      <div style="display: flex; gap: 8px; justify-content: flex-end;">
+        <button class="g-btn" sc-camel-on-click="{{ mvCancel }}">Cancel</button>
+        <button class="g-btn g-indigo" sc-camel-on-click="{{ mvGo }}" style="{{ mvBusy }}">{{ mvOk }}</button>
+      </div>
+    </div>
+  </sc-if>
+
   <sc-if value="{{ delOpen }}" hint-placeholder-val="{{ false }}">
     <div class="g-backdrop" sc-camel-on-click="{{ delCancel }}" style="position: fixed; inset: 0; z-index: 70;"></div>
     <div class="g-window" role="dialog" aria-label="{{ delHead }}" style="position: fixed; z-index: 71; left: 50%; top: 50%; transform: translate(-50%, -50%); width: calc(100% - 32px); max-width: 400px; box-sizing: border-box; padding: 20px; display: flex; flex-direction: column; gap: 12px;">
@@ -2201,6 +2219,9 @@ button.g-check { display: inline-flex; padding: 0; }
                   </sc-if>
                   <sc-if value="{{ pr.canRename }}" hint-placeholder-val="{{ false }}">
                     <button sc-camel-on-click="{{ pr.onRename }}" title="Change this person's name or sign-in email everywhere in the hub" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tchb-indigo-700); background: var(--tchb-indigo-050); border: 1px solid var(--border-strong);" style-hover="filter: brightness(0.96);"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"></path></svg>Change Name / Email</button>
+                  </sc-if>
+                  <sc-if value="{{ pr.canRename }}" hint-placeholder-val="{{ false }}">
+                    <button sc-camel-on-click="{{ pr.onMove }}" title="Give every task and subtask of theirs to someone else, before removing them" style="align-self: flex-start; display: inline-flex; align-items: center; gap: 5px; margin-top: 4px; padding: 3px 10px; border-radius: 999px; cursor: pointer; font-family: var(--font-display); font-weight: 700; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--tchb-indigo-700); background: var(--tchb-indigo-050); border: 1px solid var(--border-strong);" style-hover="filter: brightness(0.96);"><svg width="12" height="12" sc-camel-view-box="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"></path></svg>Move Tasks</button>
                   </sc-if>
                 </div>
               </div>
@@ -3559,8 +3580,19 @@ class Component extends DCLogic {
     this.setState({ rn: { ...rn, busy: true, err: '' } });
     u.getIdToken().then(token => fetch('/api/hub/rename-person', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ from: rn.k, to, name }) }))
       .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'Could not make the change. Try again.'); return b; }))
-      .then(b => { this.setState({ rn: null, pd: null }); this.pushTeam(); this.say(`${b.name} (${b.email}) is set everywhere: ${b.renamed} task${b.renamed === 1 ? '' : 's'} updated${b.moved ? ', ' + b.moved + ' moved to their new list' : ''}`); })
+      .then(b => { this.setState({ rn: null, mv: null, pd: null }); this.pushTeam(); this.say(`${b.name} (${b.email}) is set everywhere: ${b.renamed} task${b.renamed === 1 ? '' : 's'} updated${b.moved ? ', ' + b.moved + ' moved to their new list' : ''}`); })
       .catch(e => this.setState(st => ({ rn: st.rn && { ...st.rn, busy: false, err: e.message || 'Could not make the change. Try again.' } })));
+  };
+  // Move Tasks (Remy): everything of one person's goes to another before they're removed (api/_lib/hubops/move-tasks.js).
+  moveTasks = () => {
+    const mv = this.state.mv, u = this.auth && this.auth.currentUser;
+    if (!mv || mv.busy || !u) return;
+    if (!mv.to) return this.setState({ mv: { ...mv, err: 'Pick who gets the tasks.' } });
+    this.setState({ mv: { ...mv, busy: true, err: '' } });
+    u.getIdToken().then(token => fetch('/api/hub/move-tasks', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ from: mv.k, to: mv.to }) }))
+      .then(r => r.json().catch(() => ({})).then(b => { if (!r.ok) throw new Error(b.error || 'Could not move the tasks. Try again.'); return b; }))
+      .then(b => { this.setState({ mv: null }); this.say(`${b.from}'s tasks now belong to ${b.name}: ${b.changed} task${b.changed === 1 ? '' : 's'} updated${b.moved ? ', ' + b.moved + ' moved to their list' : ''}. Remove ${b.from} and Save Changes when you're ready.`); })
+      .catch(e => this.setState(st => ({ mv: st.mv && { ...st.mv, busy: false, err: e.message || 'Could not move the tasks. Try again.' } })));
   };
   // After Team Members changes, the hub tells the other apps (Title Agent, TC Checklist, DISPO OPS), which save the
   // team as it is now (api/_lib/hubops/team-push.js). Quiet unless an app couldn't be reached.
@@ -3790,6 +3822,7 @@ class Component extends DCLogic {
     const row = k => {
       const r = d[k], mgr = isM(k), adm = isA(k), boss = mgr || adm, root = ROOT_MANAGERS.includes(k), cos = mgr ? ['tchb', 'kpi'] : pd.cos[k] || ['tchb'];
       return { canRename: admin && !this._imp && !ROOT_MANAGERS.includes(k), onRename: () => this.setState({ rn: { k, name: r.name || '', email: k, busy: false, err: '' } }),
+        onMove: () => this.setState({ mv: { k, to: '', busy: false, err: '' } }),
         canLoginAs: !this._imp && ((admin && k !== ADMIN) || (meAdm && !boss)), onLoginAs: () => this.loginAs(k), loginLabel: this.state.loginAsBusy === k ? 'Signing In…' : 'Login As User', loginBusy: this.state.loginAsBusy ? 'opacity: 0.6; pointer-events: none;' : '',
         key: k, name: r.name || '', email: k, initials: initials(r.name || k) || '?', photo: r.photo || '', hasPhoto: !!r.photo,
         canPhoto: admin, photoCursor: admin ? 'cursor: pointer;' : '', photoTitle: admin ? 'Upload a profile photo' : '',
@@ -4519,6 +4552,15 @@ class Component extends DCLogic {
       emptyTitle: dd.emptyQ ? 'No matching property' : tasks.length ? (filter === 'pending' && !q && !ownerSel.length ? 'All caught up' : 'Nothing here') : { personal: 'No personal tasks yet', team: 'No team tasks yet', mgmt: 'No MGMT tasks yet', offline: 'No offline tasks' }[scope] || 'No tasks yet',
       emptyBody: dd.emptyQ ? dd.emptyQ : tasks.length ? (q ? 'No tasks or subtasks match “' + this.state.search.trim() + '”.' : filter === 'pending' && !ownerSel.length ? 'Every task here is done. They are under Done.' : 'No tasks match these filters.') : scope === 'team' ? 'Personal tasks in this department show up here as people add them.' : 'Add your first task above to get started.',
       hasUndo: !!undo && !window.Glass, undoLabel: undo ? undo.t.title : '',
+      ...(() => { const mv = this.state.mv;   // Move Tasks (Remy): api/_lib/hubops/move-tasks.js
+        if (!mv) return { mvOpen: false, mvPeople: [] };
+        const dir = this.state.dir, was = (dir[mv.k] || {}).name || mv.k, cancel = () => { if (!mv.busy) this.setState({ mv: null }); };
+        const others = Object.keys(dir).filter(k => k !== mv.k).sort((a, b) => String(dir[a].name || a).localeCompare(String(dir[b].name || b)));
+        return { mvOpen: true, mvTitle: 'Move ' + was + '\u2019s Tasks', mvErr: mv.err, mvHasErr: !!mv.err, mvBusy: mv.busy ? 'opacity: 0.6; pointer-events: none;' : '',
+          mvOk: mv.busy ? 'Moving…' : 'Move All Tasks', mvCancel: cancel, mvGo: this.moveTasks,
+          mvText: `Every task and subtask ${was} owns, open or finished, goes to the person you pick, and ${was}\u2019s own list joins theirs. Notes and activity keep ${was}\u2019s name. Team Members doesn\u2019t change: remove ${was} there afterwards.`,
+          mvPeople: others.map(k => ({ label: dir[k].name || k, note: dir[k].dept || '', selected: mv.to === k, onClick: () => this.setState(st => ({ mv: st.mv && { ...st.mv, to: k, err: '' } })) })),
+          mvKey: e => { if (e.key === 'Escape') cancel(); } }; })(),
       ...(() => { const rn = this.state.rn;   // Change Name / Email (Remy): api/_lib/hubops/rename-person.js
         if (!rn) return { rnOpen: false };
         const was = (this.state.dir[rn.k] || {}).name || rn.k, cancel = () => { if (!rn.busy) this.setState({ rn: null }); };

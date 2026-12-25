@@ -1,7 +1,7 @@
 // node --test tests/   (changing a person's name and email: tasks and checks; made-up people)
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { renameInTask, badChange } = require('../api/_lib/people');
+const { renameInTask, badChange, badMove, planMove } = require('../api/_lib/people');
 
 test('owners, subtask owners and members move to the new name and email; history stays', () => {
   const t = { id: 'a', title: 'Deal', owner: 'Will Test', members: ['tchb:will@totalchb.com', 'kpi:will@totalchb.com', 'tchb:sara@totalchb.com'],
@@ -29,4 +29,50 @@ test('checks before a change', () => {
   assert.match(badChange({ ...ok, name: '  ' }), /full name/);
   assert.match(badChange({ ...ok, to: 'will@totalchb.com', name: 'Will Test' }), /Nothing to change/);
   assert.equal(badChange({ ...ok, to: 'will@totalchb.com', name: 'William Test' }), '', 'a new name alone is fine');
+});
+
+// Move Tasks (api/_lib/hubops/move-tasks.js): made-up people only.
+const people = { 'ann@totalchb.com': { name: 'Ann Test' }, 'bea@totalchb.com': { name: 'Bea Test' }, 'cal@totalchb.com': { name: 'Cal Test' } };
+
+test('move tasks: checks before moving', () => {
+  assert.equal(badMove({ from: 'zed@totalchb.com', to: 'bea@totalchb.com', people }), 'Pick the person whose tasks move.');
+  assert.equal(badMove({ from: 'ann@totalchb.com', to: '', people }), 'Pick who gets the tasks.');
+  assert.equal(badMove({ from: 'ann@totalchb.com', to: 'ann@totalchb.com', people }), 'Pick someone else to get the tasks.');
+  assert.match(badMove({ from: 'cal@totalchb.com', to: 'bea@totalchb.com', people, locked: ['cal@totalchb.com'] }), /connected app/);
+  assert.equal(badMove({ from: 'ann@totalchb.com', to: 'bea@totalchb.com', people, locked: ['cal@totalchb.com'] }), '');
+});
+
+test('move tasks: every task and subtask of theirs, open or finished, and their whole list go to the new person', () => {
+  const docs = [
+    { path: 'personal/ann@totalchb.com/items/t1', id: 't1', data: { id: 't1', title: 'Open', owner: 'Ann Test', done: false, subs: [{ id: 's1', owner: 'Ann Test' }, { id: 's2', owner: 'Cal Test' }], notes: [{ by: 'Ann Test', text: 'x' }] } },
+    { path: 'personal/ann@totalchb.com/items/t2', id: 't2', data: { id: 't2', title: 'Finished', owner: 'Ann Test', done: true, status: 'done' } },
+    { path: 'personal/ann@totalchb.com/items/dup', id: 'dup', data: { id: 'dup', title: 'Same id as one of Bea\'s', owner: 'Cal Test' } },
+    { path: 'personal/bea@totalchb.com/items/dup', id: 'dup', data: { id: 'dup', title: 'Bea\'s own', owner: 'Bea Test' } },
+    { path: 'personal/cal@totalchb.com/items/c1', id: 'c1', data: { id: 'c1', title: 'Cal\'s, a subtask is Ann\'s', owner: 'Cal Test', subs: [{ id: 's3', owner: 'Ann Test', done: true }], members: ['tchb:ann@totalchb.com'] } },
+    { path: 'tasks/m1', id: 'm1', data: { id: 'm1', title: 'MGMT, not hers', owner: 'Cal Test' } },
+  ];
+  const plan = planMove(docs, { from: 'ann@totalchb.com', to: 'bea@totalchb.com', oldNames: ['Ann Test'], toName: 'Bea Test' });
+  const at = path => (plan.sets.find(x => x.path === path) || {}).data;
+  assert.equal(at('personal/bea@totalchb.com/items/t1').owner, 'Bea Test');
+  assert.deepEqual(at('personal/bea@totalchb.com/items/t1').subs.map(x => x.owner), ['Bea Test', 'Cal Test']);
+  assert.equal(at('personal/bea@totalchb.com/items/t1').notes[0].by, 'Ann Test');   // history keeps the old name
+  assert.equal(at('personal/bea@totalchb.com/items/t2').owner, 'Bea Test');          // finished ones too
+  assert.equal(at('personal/bea@totalchb.com/items/dup-m').id, 'dup-m');             // an id already in Bea's list
+  assert.equal(at('personal/bea@totalchb.com/items/dup'), undefined);                // Bea's own is left alone
+  assert.equal(at('personal/cal@totalchb.com/items/c1').subs[0].owner, 'Bea Test');
+  assert.deepEqual(at('personal/cal@totalchb.com/items/c1').members, ['tchb:bea@totalchb.com']);
+  assert.equal(at('tasks/m1'), undefined);
+  assert.deepEqual(plan.deletes.sort(), ['personal/ann@totalchb.com/items/dup', 'personal/ann@totalchb.com/items/t1', 'personal/ann@totalchb.com/items/t2']);
+  assert.equal(plan.moved['personal/ann@totalchb.com/items/dup'], 'personal/bea@totalchb.com/items/dup-m');
+  assert.equal(plan.changed, 3);
+});
+
+test('move tasks: the endpoint is Remy only and the button is wired', () => {
+  const fs = require('node:fs'), path = require('node:path');
+  const op = fs.readFileSync(path.join(__dirname, '../api/_lib/hubops/move-tasks.js'), 'utf8');
+  assert.match(op, /!== ADMIN \|\| claims\.imp\) return send\(res, 403/);
+  assert.match(fs.readFileSync(path.join(__dirname, '../api/hub/[op].js'), 'utf8'), /'move-tasks': \(\) => require\('\.\.\/_lib\/hubops\/move-tasks'\)/);
+  const page = fs.readFileSync(path.join(__dirname, '../app/app.dc.html'), 'utf8');
+  assert.match(page, /sc-camel-on-click="\{\{ pr\.onMove \}\}"/);
+  assert.match(page, /fetch\('\/api\/hub\/move-tasks'/);
 });
